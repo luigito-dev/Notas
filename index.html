@@ -433,6 +433,28 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .hueco-ops{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
 .hueco-op{text-align:left;background:var(--tinte);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink);cursor:pointer;line-height:1.35;font-family:inherit}
 .hueco-op:hover{border-color:var(--acento)}
+
+.busq-global{display:flex;align-items:center;gap:10px;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:14px;padding:0 14px;margin-bottom:14px;color:var(--muted)}
+.busq-global input{border:0!important;outline:0;background:transparent!important;flex:1;min-height:48px;font-size:15px;color:var(--ink);box-shadow:none!important;padding:0!important}
+.busq-global:focus-within{border-color:var(--acento)}
+.busq-res{margin-bottom:14px}
+.busq-res[hidden]{display:none}
+.busq-fila{display:flex;gap:10px;align-items:flex-start;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;cursor:pointer;color:var(--ink);font:inherit}
+.busq-fila mark{background:#FDE68A;color:inherit;border-radius:3px;padding:0 2px}
+.aviso-resp{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:#FFFBEB;border:1.5px solid #FCD34D;color:#78350F;margin-bottom:14px;font-size:14px}
+.aviso-resp[hidden]{display:none}
+.aviso-resp b{font-size:15px}
+.aviso-resp-ic{font-size:24px;line-height:1}
+.agenda-hoy{margin:16px 0}
+.ag-fila{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14.5px}
+.ag-fila .btn{min-height:40px;padding:0 14px;font-size:13.5px}
+.tlinea{border-left:2px solid var(--line);margin-left:8px;padding-left:18px}
+.tl-it{position:relative;padding:0 0 14px}
+.tl-pt{position:absolute;left:-25px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--cc);border:2px solid var(--card,#fff)}
+.tl-it.fut .tl-pt{background:var(--card,#fff);border:2px solid var(--cc)}
+.tl-f{font-size:12.5px;color:var(--muted);font-weight:600}
+.tl-t{font-size:14.5px}
+.tl-tipo{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--cc)}
 </style>
 </head>
 <body class="tema-pupr">
@@ -476,12 +498,16 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 
 <!-- ============ INICIO ============ -->
 <section class="tab act" id="tab-inicio">
+  <div class="busq-global"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="busqGlobal" type="search" placeholder="Buscar: nombre, ID o palabra" aria-label="Buscar en todas tus notas" autocomplete="off"></div>
+  <div class="card busq-res" id="busqRes" hidden></div>
+  <div class="aviso-resp" id="avisoResp" hidden></div>
   <div class="atajos">
     <button class="atajo t2" id="tPlantilla"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6.3A6.5 6.5 0 0 1 20 11.1V9z" opacity=".95"/><path d="M13 2v7h7" fill="#fff" opacity=".35"/><circle cx="17.5" cy="17.5" r="5" /><path d="M17.5 15v5M15 17.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><b>Nueva Nota</b><span>desde plantilla</span></button>
     <button class="atajo t3" id="tCalendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01" stroke-width="3"/></svg><b>Agregar al Calendario</b></button>
     <button class="atajo t4" id="tAdjuntar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg><b>Adjuntar Archivos</b></button>
     <button class="atajo t5" id="tExportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19.5h16"/></svg><b>Exportar Notas</b></button>
   </div>
+  <div class="card agenda-hoy" id="agendaHoy"></div>
   <div class="widgets">
 
   <div class="card mini">
@@ -1813,12 +1839,12 @@ function respaldo(){
 }
 async function descargarRespaldo(protegido){
   const nombre=`Respaldo_notas_${isoDe(new Date())}`;
-  if(!protegido){descargar(nombre+".json",JSON.stringify({version:2,cfg,...datosRespaldo()},null,1),"application/json");cerrarModal();toast("Respaldo descargado (sin contraseña)");return}
+  if(!protegido){descargar(nombre+".json",JSON.stringify({version:2,cfg,...datosRespaldo()},null,1),"application/json");LS.set("np_ultRespaldo",isoDe(new Date()));try{renderAvisoResp()}catch(e){}cerrarModal();toast("Respaldo descargado (sin contraseña)");return}
   const a=$("resPass").value,b=$("resPass2").value;
   if(a.length<4){toast("Usa al menos 4 caracteres");return}if(a!==b){toast("Las contraseñas no coinciden");return}
   const salt=crypto.getRandomValues(new Uint8Array(16));const clave=await derivarClave(a,salt);
   const c=await cifrarObj(clave,datosRespaldo());
-  descargar(nombre+"_protegido.json",JSON.stringify({version:2,protegido:true,salt:b64(salt),...c}),"application/json");cerrarModal();toast("Respaldo protegido descargado");
+  descargar(nombre+"_protegido.json",JSON.stringify({version:2,protegido:true,salt:b64(salt),...c}),"application/json");LS.set("np_ultRespaldo",isoDe(new Date()));try{renderAvisoResp()}catch(e){}cerrarModal();toast("Respaldo protegido descargado");
 }
 function unirDatos(d){
   const nuevas=Array.isArray(d)?d:(d.notas||[]);if(!Array.isArray(nuevas))throw 0;
@@ -1868,7 +1894,9 @@ function abrirCarpeta(gid){
   <h2>${estrellaHTML(g)}${esc(g.nombre||"[sin nombre]")}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
   <div class="hint">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.programa?esc(g.programa)+" · ":""}${g.notas.length} nota(s)</div>
   <div class="btns"><button class="btn" id="nuevaCarp">Nueva nota para este estudiante</button><button class="btn sec" id="impCarp">Imprimir expediente</button><button class="btn sec" id="wordCarp">Expediente en Word</button></div>
-  <div style="margin-top:18px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
+  ${lineaTiempo(g)}
+  <h3 style="margin:22px 0 4px">Notas completas</h3>
+  <div style="margin-top:8px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
   $("volverCarp").onclick=renderCarpetas;
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
   $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
@@ -2467,6 +2495,62 @@ $("modalCont").addEventListener("click",e=>{const b=e.target.closest("button");i
   if(b.id==="btnHuecoOk"){const v=$("huecoPropio").value.trim();if(!v){toast("Escribe el texto o escoge una opción");return}ponerHueco(v);return}
   if(b.id==="btnHuecoQuitar"){ponerHueco("")}});
 new MutationObserver(()=>{if(!marcarHuecos._b){marcarHuecos._b=true;requestAnimationFrame(()=>{marcarHuecos();marcarHuecos._b=false})}}).observe($("resultado"),{childList:true});
+
+// ===== 1. Agenda de hoy =====
+function renderAgendaHoy(){const el=$("agendaHoy");if(!el)return;const hoy=isoDe(new Date());
+  const cs=citasEnRango(hoy,hoy).sort((a,b)=>(a.c.todoDia?"":a.c.hora||"").localeCompare(b.c.todoDia?"":b.c.hora||""));
+  const ps=pendientes().filter(p=>!p.esCita&&p.fecha===hoy);window._pendHoy=ps;
+  const n=cs.length+ps.length;
+  el.innerHTML=`<div class="card-cab" style="margin-bottom:4px"><h2 style="margin:0">${n?`Hoy tienes ${n} ${n>1?(cs.length&&!ps.length?"citas":"asuntos"):(cs.length?"cita":"asunto")}`:"Tu día de hoy"}</h2><button class="btn-borde" id="agendaNueva" style="min-height:40px">+ Cita</button></div>
+  ${n?cs.map(o=>{const c=o.c;return `<div class="ag-fila" style="--cc:${esc(c.color||"#F59E0B")}"><span class="cita-barra"></span><div style="flex:1;min-width:0"><b>${esc(c.estudiante||"Cita")}</b>${c.motivo?" · "+esc(c.motivo):""}<div class="hint" style="margin:0">${c.todoDia?"Todo el día":esc(horaTxt(c.hora||"09:00"))}${c.lugar?" · "+esc(c.lugar):""}</div></div><button class="btn" data-agatender="${esc(c.id)}">Atender</button></div>`}).join("")+ps.map((p,i)=>`<div class="ag-fila" style="--cc:#8B5CF6"><span class="cita-barra"></span><div style="flex:1;min-width:0"><b>${esc(p.g.nombre||p.g.numero||"")}</b><div class="hint" style="margin:0">${esc(p.txt)}</div></div><button class="btn" data-agpend="${i}">Atender</button></div>`).join(""):'<div class="hint" style="margin:6px 0 0">No tienes citas para hoy. Toca <b>+ Cita</b> para añadir una.</div>'}`;
+}
+function atenderCita(c){limpiarSinPreguntar();const g=grupoDe(c.estudiante,"");
+  $("estudiante").value=c.estudiante||"";if(g){$("numero").value=g.numero||"";if(g.genero)$("genero").value=g.genero}
+  autocompletarEst._silencio=true;try{autocompletarEst()}catch(e){}autocompletarEst._silencio=false;
+  $("fecha").value=isoDe(new Date());if(!c.todoDia&&c.hora){$("hora").value=c.hora;if(c.horaFin)$("horaFin").value=c.horaFin}
+  if(c.motivo)$("nota").value=c.motivo.charAt(0).toLowerCase()+c.motivo.slice(1)+"\n";
+  irTab("nueva");try{actualizarPanel();renderFrases()}catch(e){}setTimeout(()=>{const t=$("nota");t.focus();t.setSelectionRange(t.value.length,t.value.length)},80);
+  toast("Escribe lo que se trabajó y pulsa Redactar nota")}
+document.addEventListener("click",e=>{
+  const a=e.target.closest&&e.target.closest("[data-agatender]");if(a){const c=citas().find(x=>x.id===a.dataset.agatender);if(c)atenderCita(c);return}
+  const p=e.target.closest&&e.target.closest("[data-agpend]");if(p){const it=(window._pendHoy||[])[+p.dataset.agpend];if(it){window._pend=[it];const b=document.createElement("button");b.dataset.atender=it.id;onPendiente({target:b})}return}
+  if(e.target.closest&&e.target.closest("#agendaNueva"))modalCita(null,isoDe(new Date()));
+});
+// ===== 3. Aviso de respaldo =====
+function renderAvisoResp(){const el=$("avisoResp");if(!el)return;const ns=LS.get("np_notas",[]);const ult=LS.get("np_ultRespaldo",""),pos=LS.get("np_respPosponer","");const hoy=isoDe(new Date());
+  let dias=null,mostrar=false;
+  if(ult){dias=Math.round((new Date(hoy+"T12:00")-new Date(ult+"T12:00"))/864e5);mostrar=dias>=14&&ns.length>0}
+  else{const prim=ns.reduce((m,n)=>{const f=(n.creado||"").slice(0,10)||n.fecha||hoy;return f<m?f:m},hoy);mostrar=ns.length>=5||(ns.length>0&&(new Date(hoy+"T12:00")-new Date(prim+"T12:00"))/864e5>=7)}
+  if(pos&&pos>hoy)mostrar=false;
+  el.hidden=!mostrar;if(!mostrar)return;
+  el.innerHTML=`<div class="aviso-resp-ic" aria-hidden="true">🛡️</div><div style="flex:1"><b>${ult?`Hace ${dias} días que no haces respaldo`:"Todavía no has hecho un respaldo"}</b><div>Tus ${ns.length} notas están solo en este teléfono. Si se pierde o se daña, se pierden.</div><div class="btns" style="margin-top:10px"><button class="btn" id="respAhora">Hacer respaldo ahora</button><button class="btn sec" id="respLuego">Recordar luego</button></div></div>`}
+document.addEventListener("click",e=>{if(!e.target.closest)return;
+  if(e.target.closest("#respAhora"))respaldo();
+  if(e.target.closest("#respLuego")){LS.set("np_respPosponer",sumarDias(isoDe(new Date()),3));renderAvisoResp();toast("Te lo recuerdo en 3 días")}});
+// ===== 4. Búsqueda en todas las notas =====
+function buscarGlobal(){const q=$("busqGlobal").value.trim(),box=$("busqRes");if(!q){box.hidden=true;box.innerHTML="";return}
+  const t=sinAcento(q.toLowerCase());const ns=LS.get("np_notas",[]);
+  const res=ns.filter(n=>sinAcento([n.estudiante,n.numero,n.curso,n.cuerpo,n.nota,n.tipoLabel].join(" ").toLowerCase()).includes(t)).sort((a,b)=>ordenNota(b).localeCompare(ordenNota(a))).slice(0,30);
+  const frag=n=>{const txt=String(n.cuerpo||n.nota||"").replace(/\s+/g," ");const sa=sinAcento(txt.toLowerCase());const i=sa.indexOf(t);
+    if(i<0)return esc(txt.slice(0,90))+(txt.length>90?"…":"");const a=Math.max(0,i-40),b=Math.min(txt.length,i+t.length+50);
+    return (a?"…":"")+esc(txt.slice(a,i))+"<mark>"+esc(txt.slice(i,i+t.length))+"</mark>"+esc(txt.slice(i+t.length,b))+(b<txt.length?"…":"")};
+  box.hidden=false;
+  box.innerHTML=`<div class="hint" style="margin:0 0 6px">${res.length?`${res.length}${res.length===30?"+":""} ${res.length===1?"nota encontrada":"notas encontradas"}`:"No encontré notas con esa palabra."}</div>`+res.map(n=>`<button class="busq-fila" data-busqver="${esc(n.id)}"><div style="flex:1;min-width:0;text-align:left"><b>${esc(n.estudiante||"[Sin nombre]")}</b>${n.numero?` <span class="id-est">ID ${esc(n.numero)}</span>`:""}<div class="hint" style="margin:2px 0 0">${frag(n)}</div></div><span class="hint" style="margin:0;white-space:nowrap">${esc(fechaCorta(n.fecha))}</span></button>`).join("")}
+$("busqGlobal").addEventListener("input",()=>{clearTimeout(buscarGlobal._t);buscarGlobal._t=setTimeout(buscarGlobal,150)});
+$("busqRes").addEventListener("click",e=>{const b=e.target.closest("[data-busqver]");if(b)verNota(b.dataset.busqver)});
+// refrescar con el resto del Inicio
+const _refrescarDashOrig=refrescarDash;refrescarDash=function(){_refrescarDashOrig.apply(this,arguments);try{renderAgendaHoy();renderAvisoResp();if($("busqGlobal").value)buscarGlobal()}catch(e){console.error(e)}};
+setTimeout(()=>{try{renderAgendaHoy();renderAvisoResp()}catch(e){}},50);
+
+function lineaTiempo(g){const hoy=isoDe(new Date());
+  const items=g.notas.map(n=>({f:n.fecha||"",h:n.hora||"",tipo:"nota",t:resumenCorto(n),id:n.id,cat:categoriaDe(n)}));
+  const noms=g.noms||new Set([normNom(g.nombre)]);
+  for(const c of citas()){if(!noms.has(normNom(c.estudiante)))continue;
+    const ocs=c.repetir&&c.repetir!=="no"?ocurrencias(c,sumarDias(hoy,-365),sumarDias(hoy,60)):[c.fecha];
+    ocs.forEach(f=>items.push({f,h:c.todoDia?"":c.hora||"",tipo:"cita",t:(c.motivo||"Cita"),cid:c.id,col:c.color||"#F59E0B",fut:f>=hoy}))}
+  items.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
+  if(!items.length)return "";
+  return `<h3 style="margin:22px 0 10px">Línea de tiempo</h3><div class="tlinea">${items.slice(0,40).map(it=>`<div class="tl-it ${it.tipo}${it.fut?" fut":""}" style="--cc:${it.tipo==="cita"?esc(it.col):"var(--acento)"}"><span class="tl-pt"></span><div class="tl-f">${esc(fechaCorta(it.f))}${it.fut&&it.f===hoy?" · hoy":it.fut?" · próxima":""}</div><div class="tl-t"><span class="tl-tipo">${it.tipo==="cita"?"Cita":"Nota"}</span> ${esc(it.t)}</div>${it.tipo==="nota"?`<button class="btn-link" data-a="abrir" data-id="${esc(it.id)}">Abrir</button>`:""}</div>`).join("")}</div>`}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
