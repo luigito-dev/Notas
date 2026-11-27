@@ -377,6 +377,21 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
   @page{margin:2cm}
 }
 
+
+/* simplificar Nueva nota */
+.zona-nota{grid-template-columns:1fr!important}
+.cab-trab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cab-trab label{margin:0}
+.panel-dictar.mini{border:0!important;background:none!important;padding:0!important;min-height:0!important;flex-direction:row!important;gap:6px!important}
+.panel-dictar.mini .mic-grande{width:40px!important;height:40px!important;box-shadow:none}
+.panel-dictar.mini .mic-grande svg{width:20px;height:20px}
+.panel-dictar.mini .leyenda{font-size:13.5px;font-weight:700;color:var(--acento)}
+.menu-exp{position:relative;border:0!important;padding:0!important;margin:0 0 6px!important;background:none!important}
+.menu-exp summary{list-style:none;cursor:pointer;border:1.5px solid var(--line);border-radius:10px;min-height:36px;padding:0 14px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--ink);background:var(--card,#fff)}
+.menu-exp summary::-webkit-details-marker{display:none}
+.menu-exp-lista{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:190px}
+.menu-exp-lista button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:42px}
+.menu-exp-lista button:hover{background:var(--tinte)}
 </style>
 </head>
 <body class="tema-pupr">
@@ -459,16 +474,16 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
     <div class="visita" id="visitaPanel" style="display:none"></div>
     <div class="zona-nota">
       <div>
-        <label for="nota">¿Qué se trabajó?</label>
+        <div class="cab-trab">
+          <label for="nota">¿Qué se trabajó?</label>
+      <div class="panel-dictar mini" title="Dicta por voz. Cada pausa empieza una línea nueva. Puedes decir 'punto' o 'nueva línea'.">
+                <button type="button" class="mic-grande" id="btnMic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button>
+                <div class="leyenda" id="micTxt">Dictar</div>
+      </div>
+        </div>
         <select class="lista-trabajado" id="frasesSel" aria-label="Agregar algo que se trabajó"></select>
         <div class="frases" id="frases" hidden></div>
         <textarea id="nota" rows="6" spellcheck="true" lang="es" placeholder="Escríbelo corto, un asunto por línea, o dicta con el micrófono. Ej.:&#10;vino por problemas con su horario&#10;trabajamos el manejo del tiempo&#10;próxima cita en 2 semanas"></textarea>
-      </div>
-      <div class="panel-dictar">
-        <span class="info" title="El dictado usa el reconocimiento de voz del navegador. Cada pausa empieza una línea nueva. Puedes decir 'punto' o 'nueva línea'."><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01" stroke-width="2.6"/></svg></span>
-        <button type="button" class="mic-grande" id="btnMic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button>
-        <svg class="onda" viewBox="0 0 180 40" aria-hidden="true"><rect x="4" y="17.0" width="3.5" height="6" rx="1.75" fill="currentColor" opacity="0.55"/><rect x="11" y="15.0" width="3.5" height="10" rx="1.75" fill="currentColor" opacity="0.61"/><rect x="18" y="16.0" width="3.5" height="8" rx="1.75" fill="currentColor" opacity="0.58"/><rect x="25" y="12.0" width="3.5" height="16" rx="1.75" fill="currentColor" opacity="0.71"/><rect x="32" y="14.0" width="3.5" height="12" rx="1.75" fill="currentColor" opacity="0.64"/><rect x="39" y="9.0" width="3.5" height="22" rx="1.75" fill="currentColor" opacity="0.81"/><rect x="46" y="13.0" width="3.5" height="14" rx="1.75" fill="currentColor" opacity="0.68"/><rect x="53" y="6.0" width="3.5" height="28" rx="1.75" fill="currentColor" opacity="0.90"/><rect x="60" y="11.0" width="3.5" height="18" rx="1.75" fill="currentColor" opacity="0.74"/><rect x="67" y="3.0" width="3.5" height="34" rx="1.75" fill="currentColor" opacity="1.00"/><rect x="74" y="8.0" width="3.5" height="24" rx="1.75" fill="currentColor" opacity="0.84"/><rect x="81" y="5.0" width="3.5" height="30" rx="1.75" fill="currentColor" opacity="0.94"/><rect x="88" y="12.0" width="3.5" height="16" rx="1.75" fill="currentColor" opacity="0.71"/><rect x="95" y="7.0" width="3.5" height="26" rx="1.75" fill="currentColor" opacity="0.87"/><rect x="102" y="14.0" width="3.5" height="12" rx="1.75" fill="currentColor" opacity="0.64"/><rect x="109" y="10.0" width="3.5" height="20" rx="1.75" fill="currentColor" opacity="0.77"/><rect x="116" y="15.0" width="3.5" height="10" rx="1.75" fill="currentColor" opacity="0.61"/><rect x="123" y="13.0" width="3.5" height="14" rx="1.75" fill="currentColor" opacity="0.68"/><rect x="130" y="16.0" width="3.5" height="8" rx="1.75" fill="currentColor" opacity="0.58"/><rect x="137" y="14.0" width="3.5" height="12" rx="1.75" fill="currentColor" opacity="0.64"/><rect x="144" y="17.0" width="3.5" height="6" rx="1.75" fill="currentColor" opacity="0.55"/><rect x="151" y="15.0" width="3.5" height="10" rx="1.75" fill="currentColor" opacity="0.61"/><rect x="158" y="17.0" width="3.5" height="6" rx="1.75" fill="currentColor" opacity="0.55"/><rect x="165" y="16.0" width="3.5" height="8" rx="1.75" fill="currentColor" opacity="0.58"/><rect x="172" y="18.0" width="3.5" height="4" rx="1.75" fill="currentColor" opacity="0.51"/></svg>
-        <div class="leyenda" id="micTxt">Toca para dictar</div>
         <div class="dictando" id="dictando" hidden><span class="punto-rojo"></span><span id="dictadoVivo">Escuchando…</span></div>
       </div>
     </div>
@@ -476,7 +491,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:16px">
       <label style="margin:0 0 6px">Nota formal</label>
-      <div class="mini-acc"><button id="btnCopiar">Copiar</button><button id="btnImprimir">Imprimir / PDF</button><button id="btnWord">Word</button></div>
+      <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
     </div>
     <div class="barra-formato" id="barraFormato" role="toolbar" aria-label="Formato del texto">
       <button data-cmd="bold" title="Negrita" aria-label="Negrita"><b>B</b></button>
@@ -2231,6 +2246,9 @@ $("formBloqueo").addEventListener("submit",async e=>{e.preventDefault();const b=
 ponerFechaHora();cargarCfg();verificarIA();renderFrases();renderClaveUI();renderDictadoCfg();
 llenarPlantillas();renderPerfil();renderAdjEditor();
 if(CIFRA.activa){$("bloqueo").hidden=false;setTimeout(()=>$("claveEntrada").focus(),50)}else{llenarListaEst();renderPendientes();renderResumenMes();refrescarDash()}
+
+document.querySelectorAll("#menuExp .menu-exp-lista button").forEach(b=>b.addEventListener("click",()=>{$("menuExp").open=false}));
+document.addEventListener("click",e=>{const m=$("menuExp");if(m&&m.open&&!m.contains(e.target))m.open=false});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
