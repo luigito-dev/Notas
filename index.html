@@ -99,6 +99,7 @@ body.oscuro .cats button.act{background:var(--acento);border-color:var(--acento)
 .avatar{width:46px;height:46px;border-radius:50%;background:#DCEBFC;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0;padding:0;cursor:pointer}
 button.avatar:hover,button.avatar:focus-visible{box-shadow:0 0 0 3px var(--foco)}
 .emo{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:27px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.id-est{font-size:12.5px;font-weight:600;color:var(--muted);margin-left:6px}
 .tipo-chip{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:2px}
 body.oscuro .tipo-chip{filter:brightness(.9)}
 .tipos-est{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:14px}
@@ -121,10 +122,11 @@ label{display:block;font-size:14px;font-weight:700;color:var(--ink);margin:12px 
 input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:var(--campo);color:var(--ink)}
 textarea{resize:vertical;line-height:1.55}
 input:focus,select:focus,textarea:focus,.editor:focus{outline:2px solid var(--foco);border-color:var(--acento)}
-.fila-campos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.fila-campos{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;gap:14px}
+@media(max-width:1180px){.fila-campos{grid-template-columns:1fr 1fr}}
 .row{display:grid;grid-template-columns:2fr 1fr;gap:12px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
-.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.row4{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
 .plantilla-sel{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
 .plantilla-sel select{width:auto;min-width:190px}
 .zona-nota{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px;margin-top:4px}
@@ -437,6 +439,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
     </div>
     <div class="fila-campos">
       <div><label for="estudiante" style="margin-top:0">Estudiante:</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Nombre del estudiante"><datalist id="listaEst"></datalist></div>
+      <div><label for="numero" style="margin-top:0">ID del estudiante:</label><input id="numero" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div>
       <div><label for="curso" style="margin-top:0">Curso:</label><input id="curso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"><datalist id="listaCursos"></datalist></div>
       <div><label for="fecha" style="margin-top:0">Fecha:</label><input type="date" id="fecha"></div>
     </div>
@@ -491,7 +494,6 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
     <details id="mas">
       <summary>Más detalles (opcional)</summary>
       <div class="row4">
-        <div><label for="numero">Núm. de estudiante</label><input id="numero" placeholder="Opcional"></div>
         <div><label for="hora">Inicio</label><input type="time" id="hora"></div>
         <div><label for="horaFin">Fin</label><input type="time" id="horaFin"></div>
         <div><label for="modalidad">Modalidad</label>
@@ -940,7 +942,7 @@ function llenarRecientes(){
 }
 function llenarListaEst(){
   llenarRecientes();if(typeof refrescarDash==="function")refrescarDash();if(typeof renderPendientes==="function"&&$("pendLista"))renderPendientes();
-  $("listaEst").innerHTML=grupos().map(g=>`<option value="${esc(g.nombre||"")}">${g.numero?"Núm. "+esc(g.numero)+" · ":""}${g.notas.length} nota(s)</option>`).join("");
+  $("listaEst").innerHTML=grupos().map(g=>`<option value="${esc(g.nombre||"")}">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.notas.length} nota(s)</option>`).join("");
 }
 function autocompletarEst(){
   const g=grupoDe($("estudiante").value,"");if(!g)return;
@@ -1043,7 +1045,7 @@ function redactarPlantilla(d){
   const F=fechaLarga(d.fecha);
   const nombre=d.estudiante||"[Nombre del estudiante]";
   let S=`${art(g)} ${nombre}`;
-  const apos=[d.numero&&`número de estudiante ${d.numero}`,d.programa&&azar([`del programa de ${d.programa}`,`estudiante de ${d.programa}`])].filter(Boolean);
+  const apos=[d.numero&&`ID de estudiante ${d.numero}`,d.programa&&azar([`del programa de ${d.programa}`,`estudiante de ${d.programa}`])].filter(Boolean);
   if(apos.length)S+=", "+apos.join(", ")+",";
   const atendido=generoTxt(g,"atendido","atendida","atendido(a)");
   const MODS={
@@ -1346,7 +1348,7 @@ function notasDelMes(){
 }
 function primeraLinea(n){const l=lineasDe(n.nota||"")[0]||"";return l.charAt(0).toUpperCase()+l.slice(1)}
 function filasMes(){return notasDelMes().map(n=>[n.fecha?new Date(n.fecha+"T12:00").toLocaleDateString("es-PR"):"",n.hora?horaTxt(n.hora):"",n.horaFin?horaTxt(n.horaFin):"",duracionMin(n)??"",n.estudiante||"",n.numero||"",MODALIDAD_TXT[n.modalidad]||"",n.tipoLabel||"",n.privada?"(Nota privada)":primeraLinea(n)])}
-const COLS_MES=["Fecha","Inicio","Fin","Duración (min)","Estudiante","Núm.","Modalidad","Gestión","Lo trabajado"];
+const COLS_MES=["Fecha","Inicio","Fin","Duración (min)","Estudiante","ID","Modalidad","Gestión","Lo trabajado"];
 function renderResumenMes(){
   const l=notasDelMes(),f=filasMes();
   const est=new Set(l.map(n=>normNom(n.estudiante)||normNum(n.numero)||n.id)).size;
@@ -1480,7 +1482,7 @@ function redactarPIRP(d){
   const esHoy=d.fecha===hoyISO,F=fechaLarga(d.fecha),nombre=d.estudiante||"[Nombre del estudiante]";
   const atendido=generoTxt(g,"atendido","atendida","atendido(a)");
   const MODS={presencial:["acudió a la oficina","se presentó a la oficina","visitó la oficina"],telefono:["se comunicó vía telefónica","fue "+atendido+" por teléfono"],virtual:["fue "+atendido+" mediante reunión virtual","participó de una reunión virtual"],correo:["se comunicó mediante correo electrónico"],campo:["fue "+atendido+" fuera de la oficina"],ticket:["presentó una solicitud mediante ticket","se comunicó mediante ticket"]};
-  const apert=`${esHoy?azar(["En el día de hoy, ","Hoy, "]):"El "}${F}, ${art(g)} ${nombre}${d.numero?", número de estudiante "+d.numero+",":""} ${azar(MODS[d.modalidad]||MODS.presencial)}`;
+  const apert=`${esHoy?azar(["En el día de hoy, ","Hoy, "]):"El "}${F}, ${art(g)} ${nombre}${d.numero?", ID de estudiante "+d.numero+",":""} ${azar(MODS[d.modalidad]||MODS.presencial)}`;
 
   const v=d.enlazar?visitaPrevia(d):null;
   let nota=d.nota;if(v&&v.ref)nota=limpiarReferencias(nota);
@@ -1613,7 +1615,7 @@ function textoCompleto(d,cuerpo){
   return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${MODALIDAD_TXT[d.modalidad]}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
 }
 function htmlDocumento(d,cuerpo){
-  const filas=[["Fecha",fechaLarga(d.fecha)],["Horario",horarioTxt(d)],["Estudiante",d.estudiante||"[Nombre del estudiante]"],["Curso",d.curso||""],["Núm. de estudiante",d.numero||""],["Programa",d.programa||""],["Tipo de gestión",d.tipoLabel],["Modalidad",MODALIDAD_TXT[d.modalidad]]];
+  const filas=[["Fecha",fechaLarga(d.fecha)],["Horario",horarioTxt(d)],["Estudiante",d.estudiante||"[Nombre del estudiante]"],["Curso",d.curso||""],["ID del estudiante",d.numero||""],["Programa",d.programa||""],["Tipo de gestión",d.tipoLabel],["Modalidad",MODALIDAD_TXT[d.modalidad]]];
   return `<div class="enc"><b>NOTA DE PROGRESO</b></div>
 <table>${filas.filter(f=>f[1]).map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
 <div class="cuerpo">${d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>
@@ -1677,7 +1679,7 @@ function render(){
 function verNota(id){
   const n=LS.get("np_notas",[]).find(x=>x.id===id);if(!n)return;
   setTimeout(async()=>{const el=$("modalAdj");if(!el)return;const l=await adjDeNota(n.id);const ch=[];for(const r of l){const m=await adjMeta(r);if(m)ch.push(`<span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-modaladj="${esc(r.id)}">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span></span>`)}el.innerHTML=ch.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${ch.join("")}</div>`:""},0);
-  $("modalCont").innerHTML=`<h3>${esc(n.estudiante||"[sin nombre]")}${n.numero?" · "+esc(n.numero):""}${n.curso?" – "+esc(n.curso):""}${n.privada?' <span class="tag-prior" style="background:#E2E8F2;color:#0B1F44">Nota privada</span>':""}</h3>
+  $("modalCont").innerHTML=`<h3>${esc(n.estudiante||"[sin nombre]")}${n.numero?" · ID "+esc(n.numero):""}${n.curso?" – "+esc(n.curso):""}${n.privada?' <span class="tag-prior" style="background:#E2E8F2;color:#0B1F44">Nota privada</span>':""}</h3>
   <div class="hint">${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} · ${esc(MODALIDAD_TXT[n.modalidad]||"")}</div>
   ${n.cuerpoHtml?`<div class="txt html">${limpiarHTML(n.cuerpoHtml)}</div>`:`<div class="txt">${esc(n.cuerpo)}</div>`}<div id="modalAdj"></div>
   <div class="btns"><button class="btn" data-a="abrir" data-id="${n.id}">Editar</button><button class="btn sec" data-a="copiarN" data-id="${n.id}">Copiar</button><button class="btn sec" data-a="imp" data-id="${n.id}">Imprimir / PDF</button><button class="btn sec" data-a="word" data-id="${n.id}">Word</button><button class="btn del" data-a="borrar" data-id="${n.id}">Borrar</button></div>`;
@@ -1765,7 +1767,7 @@ function renderCarpetas(){
   const soloP=$("soloPriorEst")&&$("soloPriorEst").checked;
   const gs=grupos().filter(g=>(!soloP||esPrior(g))&&(!q||[...g.noms].some(n=>n.includes(q))||(qn&&[...g.nums].some(n=>n.includes(qn)))));
   $("conteoEst").textContent=gs.length+" estudiante(s)";
-  $("listaCarp").innerHTML=gs.length?gs.map(g=>{const u=g.notas[g.notas.length-1];return `<div class="carp" data-g="${g.id}"><div style="display:flex;align-items:center;gap:10px"><span class="avatar" style="cursor:default;width:44px;height:44px;flex:none">${avatarSVG(tipoEstDe(g),g.genero)}</span><div>${estrellaHTML(g)}<b>${esc(g.nombre||"[sin nombre]")}</b>${etiquetaTipo(g)}${g.numero?" · Núm. "+esc(g.numero):""}${g.programa?" · "+esc(g.programa):""}<p class="hint" style="margin:3px 0 0">Última visita: ${esc(fechaLarga(u.fecha))} — ${esc(u.tipoLabel||"")}</p></div></div><div class="hint">${g.notas.length} nota(s)</div></div>`}).join(""):'<div class="vacío">Aún no hay carpetas. Se crean solas al redactar una nota con el nombre o número del estudiante.</div>';
+  $("listaCarp").innerHTML=gs.length?gs.map(g=>{const u=g.notas[g.notas.length-1];return `<div class="carp" data-g="${g.id}"><div style="display:flex;align-items:center;gap:10px"><span class="avatar" style="cursor:default;width:44px;height:44px;flex:none">${avatarSVG(tipoEstDe(g),g.genero)}</span><div>${estrellaHTML(g)}<b>${esc(g.nombre||"[sin nombre]")}</b>${etiquetaTipo(g)}${g.numero?" · ID "+esc(g.numero):""}${g.programa?" · "+esc(g.programa):""}<p class="hint" style="margin:3px 0 0">Última visita: ${esc(fechaLarga(u.fecha))} — ${esc(u.tipoLabel||"")}</p></div></div><div class="hint">${g.notas.length} nota(s)</div></div>`}).join(""):'<div class="vacío">Aún no hay carpetas. Se crean solas al redactar una nota con el nombre o número del estudiante.</div>';
   $("carpLista").style.display="block";$("carpDetalle").style.display="none";
 }
 let grupoAbierto=null;
@@ -1774,7 +1776,7 @@ function abrirCarpeta(gid){
   $("carpLista").style.display="none";const el=$("carpDetalle");el.style.display="block";
   el.innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn sec" id="volverCarp">← Volver</button></div>
   <h2>${estrellaHTML(g)}${esc(g.nombre||"[sin nombre]")}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
-  <div class="hint">${g.numero?"Núm. "+esc(g.numero)+" · ":""}${g.programa?esc(g.programa)+" · ":""}${g.notas.length} nota(s)</div>
+  <div class="hint">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.programa?esc(g.programa)+" · ":""}${g.notas.length} nota(s)</div>
   <div class="btns"><button class="btn" id="nuevaCarp">Nueva nota para este estudiante</button><button class="btn sec" id="impCarp">Imprimir expediente</button><button class="btn sec" id="wordCarp">Expediente en Word</button></div>
   <div style="margin-top:18px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
   $("volverCarp").onclick=renderCarpetas;
@@ -1980,7 +1982,7 @@ function renderInicio(){
   const vis=l.slice(0,INI.dia?50:6);
   $("listaInicio").innerHTML=vis.length?vis.map(n=>{const c=categoriaDe(n);const g=grupoDe(n.estudiante,n.numero);return `<div class="nota-fila ${n.id===notaActualId?"sel":""}" data-ver="${esc(n.id)}" role="button" tabindex="0">
     <button class="avatar" data-avatar="${esc(n.id)}" title="${esc(defTipo(tipoEstDe(g))[1])} · toca para cambiar" aria-label="${esc(defTipo(tipoEstDe(g))[1])}. Cambiar cómo se identifica">${avatarSVG(tipoEstDe(g),(g&&g.genero)||n.genero)}</button>
-    <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(n.estudiante||"[Sin nombre]")}${n.curso?" – "+esc(n.curso):""}${etiquetaTipo(g)}</div><div class="t2">${n.privada?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg> ':""}Nota de Progreso – ${esc(resumenCorto(n))}</div></div>
+    <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(n.estudiante||"[Sin nombre]")}${n.curso?" – "+esc(n.curso):""}${n.numero?` <span class="id-est">ID ${esc(n.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">${n.privada?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg> ':""}Nota de Progreso – ${esc(resumenCorto(n))}</div></div>
     <span class="fch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${esc(fechaCorta(n.fecha))}</span>
     <span class="tag ${c}">${CAT_TXT[c]}</span>
     <button class="kebab" data-ver="${esc(n.id)}" aria-label="Opciones de la nota"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button></div>`}).join(""):'<div class="vacío">No hay notas que coincidan.</div>';
