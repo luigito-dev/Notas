@@ -392,6 +392,34 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .menu-exp-lista{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,.15);padding:6px;display:flex;flex-direction:column;min-width:190px}
 .menu-exp-lista button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:42px}
 .menu-exp-lista button:hover{background:var(--tinte)}
+
+/* calendario: hoy, citas */
+.cal-nav .cal-mes{display:flex;align-items:center;gap:2px}
+.cal-nav .cal-hoy{font-size:13px!important;font-weight:700;border:1.5px solid var(--line)!important;padding:0 12px;min-height:32px!important;color:var(--acento)!important}
+.cita-item{width:100%;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--ink);font:inherit}
+.cita-item:hover{background:var(--tinte)}
+.cita-barra{width:5px;align-self:stretch;border-radius:4px;background:var(--cc)}
+.cita-sec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.switch-fila{display:flex!important;align-items:center;justify-content:space-between;margin:0!important;cursor:pointer;font-weight:600}
+.switch-fila input{position:absolute;opacity:0;width:1px;height:1px}
+.switch-fila .sw{width:46px;height:26px;border-radius:13px;background:#CBD5E1;position:relative;transition:.2s;flex:none}
+.switch-fila .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.switch-fila input:checked+.sw{background:var(--acento)}
+.switch-fila input:checked+.sw::after{left:23px}
+.switch-fila input:focus-visible+.sw{outline:2px solid var(--acento);outline-offset:2px}
+.cita-fh{display:flex;gap:8px}.cita-fh input[type=date]{flex:1.4}.cita-fh input[type=time]{flex:1}
+.cita-fh input[hidden]{display:none}
+.cita-linea{display:flex;align-items:center;gap:8px}.cita-linea[hidden]{display:none}.cita-linea select{flex:1}
+.aviso-fila{display:flex;align-items:center;gap:8px;margin-bottom:6px}.aviso-fila select{flex:1}
+.quitar-aviso{background:none;border:0;font-size:18px;cursor:pointer;color:var(--muted);min-width:40px;min-height:40px}
+.btn-link{background:none;border:0;color:var(--acento);font-weight:700;cursor:pointer;text-align:left;padding:4px 0;font-size:14px;min-height:36px}
+.cita-colores{display:flex;flex-wrap:wrap;gap:8px}
+.cita-linea>span{flex:none}.cita-linea input[type=date]{flex:1;min-width:0}
+@media(max-width:520px){.cita-linea .hint{display:none}}
+.cita-colores button{width:30px;height:30px;border-radius:50%;border:3px solid transparent;background:var(--cc);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.cita-colores button[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2.5px var(--cc)}
+.borrar-op{margin-top:12px;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA}
+.borrar-op[hidden]{display:none}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1350,8 +1378,12 @@ function pendientes(){
       });
     }
   }
+  const hoyP=isoDe(new Date());
   for(const c of LS.get("np_citas",[])){if(c.hecho||hechos.has("cita:"+c.id))continue;
-    out.push({id:"cita:"+c.id,esCita:true,cita:true,hora:c.hora,nota:null,g:grupoDe(c.estudiante,"")||{nombre:c.estudiante,numero:""},fecha:c.fecha,motivoCorto:"Cita"+(c.motivo?": "+c.motivo:""),txt:"Cita"+(c.hora?" a las "+horaTxt(c.hora):"")+(c.motivo?": "+c.motivo:"")})}
+    let f=c.fecha,id="cita:"+c.id;
+    if(c.repetir&&c.repetir!=="no"){const o=ocurrencias(c,sumarDias(hoyP,-1),sumarDias(hoyP,400)).find(d=>d>=hoyP&&!hechos.has("cita:"+c.id+":"+d));if(!o)continue;f=o;id="cita:"+c.id+":"+o}
+    const hr=c.todoDia?"":c.hora;
+    out.push({id,esCita:true,cita:true,citaId:c.id,hora:hr,nota:null,g:grupoDe(c.estudiante,"")||{nombre:c.estudiante,numero:""},fecha:f,motivoCorto:"Cita"+(c.motivo?": "+c.motivo:""),txt:"Cita"+(c.todoDia?" (todo el día)":hr?" a las "+horaTxt(hr):"")+(c.motivo?": "+c.motivo:"")})}
   return out.sort((a,b)=>((a.fecha||"9999")+(a.hora||"")).localeCompare((b.fecha||"9999")+(b.hora||"")));
 }
 function etiquetaFecha(f){
@@ -1372,7 +1404,7 @@ function renderPendientes(){
 }
 function onPendiente(e){
   const a=e.target.closest("[data-atender]"),k=e.target.closest("[data-listo]");
-  if(k){const id=k.dataset.listo;if(id.startsWith("cita:")){const l=LS.get("np_citas",[]);const c=l.find(x=>"cita:"+x.id===id);if(c){c.hecho=true;LS.set("np_citas",l)}}else{const h=LS.get("np_hechos",[]);h.push(id);LS.set("np_hechos",h)}renderPendientes();refrescarDash();toast("Marcado como listo");return}
+  if(k){const id=k.dataset.listo;if(id.startsWith("cita:")&&id.split(":").length===3){const h=LS.get("np_hechos",[]);h.push(id);LS.set("np_hechos",h)}else if(id.startsWith("cita:")){const l=LS.get("np_citas",[]);const c=l.find(x=>"cita:"+x.id===id);if(c){c.hecho=true;LS.set("np_citas",l)}}else{const h=LS.get("np_hechos",[]);h.push(id);LS.set("np_hechos",h)}renderPendientes();refrescarDash();toast("Marcado como listo");return}
   if(a){const p=(window._pend||[]).find(x=>x.id===a.dataset.atender);if(!p)return;
     limpiarSinPreguntar();$("estudiante").value=p.g.nombre||"";$("numero").value=p.g.numero||"";if(p.g.genero)$("genero").value=p.g.genero;
     const ref=p.nota&&p.nota.fecha?`dando seguimiento a lo del ${p.nota.fecha.slice(8,10).replace(/^0/,"")}/${p.nota.fecha.slice(5,7).replace(/^0/,"")}, `:"";
@@ -2058,9 +2090,11 @@ const CAL={mes:new Date(new Date().getFullYear(),new Date().getMonth(),1),sel:nu
 const MESES_N=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 function citas(){return LS.get("np_citas",[])}
 function marcasDelMes(){
-  const m={};const pref=isoDe(CAL.mes).slice(0,7);
+  const m={};const y=CAL.mes.getFullYear(),mo=CAL.mes.getMonth();
+  const desde=isoDe(new Date(y,mo,-7)),hasta=isoDe(new Date(y,mo+1,8));
   LS.get("np_notas",[]).forEach(n=>{if(n.fecha){(m[n.fecha]=m[n.fecha]||{n:0,c:0}).n++}});
-  pendientes().forEach(p=>{if(p.fecha){(m[p.fecha]=m[p.fecha]||{n:0,c:0}).c++}});
+  pendientes().forEach(p=>{if(p.fecha&&!p.esCita){(m[p.fecha]=m[p.fecha]||{n:0,c:0}).c++}});
+  citasEnRango(desde,hasta).forEach(o=>{const k=m[o.fecha]=m[o.fecha]||{n:0,c:0};k.c++;if(!k.col)k.col=o.c.color});
   return m;
 }
 function htmlCalendario(){
@@ -2068,8 +2102,8 @@ function htmlCalendario(){
   const ini=new Date(y,mo,1),desp=(ini.getDay()+6)%7,dias=[];
   for(let i=0;i<42;i++){const d=new Date(y,mo,1-desp+i);dias.push(d)}
   const ult=dias.findLastIndex(d=>d.getMonth()===mo);const filas=Math.ceil((ult+1)/7);
-  return `<div class="cal-nav"><button data-calmes="-1" aria-label="Mes anterior">‹</button><span>${MESES_N[mo]} ${y}</span><button data-calmes="1" aria-label="Mes siguiente">›</button></div>
-  <div class="cal-grid">${["Lu","Ma","Mi","Ju","Vi","Sá","Do"].map(d=>`<span class="dn">${d}</span>`).join("")}${dias.slice(0,filas*7).map(d=>{const iso=isoDe(d),mk=marcas[iso];return `<button data-dia="${iso}" class="${d.getMonth()!==mo?"otro":""} ${iso===hoy?"hoy":""} ${iso===CAL.sel?"sel":""}" aria-label="${d.getDate()} de ${MESES_N[d.getMonth()].toLowerCase()}${mk?`: ${mk.n} nota(s), ${mk.c} cita(s) o pendiente(s)`:""}">${d.getDate()}${mk?`<span class="pt">${mk.n?"<i></i>":""}${mk.c?'<i class="c"></i>':""}</span>`:""}</button>`}).join("")}</div>`;
+  return `<div class="cal-nav"><button data-calhoy="1" class="cal-hoy" aria-label="Ir a hoy">Hoy</button><span class="cal-mes"><button data-calmes="-1" aria-label="Mes anterior">‹</button><span>${MESES_N[mo]} ${y}</span><button data-calmes="1" aria-label="Mes siguiente">›</button></span></div>
+  <div class="cal-grid">${["Lu","Ma","Mi","Ju","Vi","Sá","Do"].map(d=>`<span class="dn">${d}</span>`).join("")}${dias.slice(0,filas*7).map(d=>{const iso=isoDe(d),mk=marcas[iso];return `<button data-dia="${iso}" class="${d.getMonth()!==mo?"otro":""} ${iso===hoy?"hoy":""} ${iso===CAL.sel?"sel":""}" aria-label="${d.getDate()} de ${MESES_N[d.getMonth()].toLowerCase()}${mk?`: ${mk.n} nota(s), ${mk.c} cita(s) o pendiente(s)`:""}">${d.getDate()}${mk?`<span class="pt">${mk.n?"<i></i>":""}${mk.c?`<i class="c"${mk.col?` style="background:${esc(mk.col)}"`:""}></i>`:""}</span>`:""}</button>`}).join("")}</div>`;
 }
 function proximoRecordatorio(){const hoy=isoDe(new Date());return pendientes().filter(p=>p.fecha&&p.fecha>=hoy).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))[0]}
 function renderCalMini(){
@@ -2080,42 +2114,142 @@ function renderCalGrande(){
   $("calGrande").innerHTML=htmlCalendario();
   const dia=CAL.sel||isoDe(new Date());
   $("diaTitulo").textContent=dia===isoDe(new Date())?"Hoy":new Date(dia+"T12:00").toLocaleDateString("es-PR",{weekday:"long",day:"numeric",month:"long"});
-  const ns=LS.get("np_notas",[]).filter(n=>n.fecha===dia),ps=pendientes().filter(p=>p.fecha===dia);
-  $("diaDetalle").innerHTML=(ps.map(p=>`<div class="dia-item"><span class="tag plan" style="min-width:0">${p.esCita?"Cita":"Pendiente"}</span><span style="flex:1"><b>${esc(p.g.nombre||p.g.numero||"")}</b> · ${esc(p.txt)}</span></div>`).join("")+ns.map(n=>`<div class="dia-item"><span class="tag ${categoriaDe(n)}" style="min-width:0">${CAT_TXT[categoriaDe(n)]}</span><span style="flex:1"><b>${esc(n.estudiante||"[Sin nombre]")}</b> · ${esc(resumenCorto(n))}</span><button class="btn sec" data-ver="${esc(n.id)}" style="min-height:38px">Ver</button></div>`).join(""))||'<div class="vacío">Nada registrado este día.</div>';
+  const ns=LS.get("np_notas",[]).filter(n=>n.fecha===dia),ps=pendientes().filter(p=>p.fecha===dia&&!p.esCita);
+  const cs=citasEnRango(dia,dia).sort((a,b)=>(a.c.todoDia?"":a.c.hora||"").localeCompare(b.c.todoDia?"":b.c.hora||""));
+  $("diaDetalle").innerHTML=(cs.map(o=>{const c=o.c;return `<button class="dia-item cita-item" data-editcita="${esc(c.id)}" data-fechaoc="${esc(o.fecha)}" style="--cc:${esc(c.color||"#F59E0B")}"><span class="cita-barra"></span><span style="flex:1;text-align:left"><b>${esc(c.estudiante||"Cita")}</b>${c.motivo?" · "+esc(c.motivo):""}<br><span class="hint" style="margin:0">${c.todoDia?"Todo el día":esc(horaTxt(c.hora||"09:00"))+(c.horaFin?" – "+esc(horaTxt(c.horaFin)):"")}${c.repetir&&c.repetir!=="no"?" · 🔁 "+esc(textoRepetir(c)):""}${c.lugar?" · 📍 "+esc(c.lugar):""}${(c.avisos||[]).length?" · 🔔":""}</span></span><span class="hint" style="margin:0">Editar ›</span></button>`}).join("")+ps.map(p=>`<div class="dia-item"><span class="tag plan" style="min-width:0">Pendiente</span><span style="flex:1"><b>${esc(p.g.nombre||p.g.numero||"")}</b> · ${esc(p.txt)}</span></div>`).join("")+ns.map(n=>`<div class="dia-item"><span class="tag ${categoriaDe(n)}" style="min-width:0">${CAT_TXT[categoriaDe(n)]}</span><span style="flex:1"><b>${esc(n.estudiante||"[Sin nombre]")}</b> · ${esc(resumenCorto(n))}</span><button class="btn sec" data-ver="${esc(n.id)}" style="min-height:38px">Ver</button></div>`).join(""))||'<div class="vacío">Nada registrado este día. Toca <b>+ Agregar cita</b> o toca el día otra vez.</div>';
   renderPendientes();
 }
 function onCalClick(e){
-  const m=e.target.closest("[data-calmes]"),d=e.target.closest("[data-dia]");
+  const m=e.target.closest("[data-calmes]"),d=e.target.closest("[data-dia]"),hz=e.target.closest("[data-calhoy]"),grande=e.currentTarget.id==="calGrande";
+  if(hz){const h=new Date();CAL.mes=new Date(h.getFullYear(),h.getMonth(),1);CAL.sel=isoDe(h);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   if(m){CAL.mes=new Date(CAL.mes.getFullYear(),CAL.mes.getMonth()+(+m.dataset.calmes),1)}
-  if(d){CAL.sel=CAL.sel===d.dataset.dia&&e.currentTarget.id==="calMini"?null:d.dataset.dia;const[y,mm]=CAL.sel?CAL.sel.split("-").map(Number):[0,0];if(CAL.sel&&(y!==CAL.mes.getFullYear()||mm-1!==CAL.mes.getMonth()))CAL.mes=new Date(y,mm-1,1);if(e.currentTarget.id==="calMini"){INI.dia=CAL.sel;renderInicio()}}
+  if(d){const yaSel=CAL.sel===d.dataset.dia;
+    if(grande&&yaSel){modalCita(null,d.dataset.dia);return}
+    CAL.sel=yaSel&&!grande?null:d.dataset.dia;const[y,mm]=CAL.sel?CAL.sel.split("-").map(Number):[0,0];if(CAL.sel&&(y!==CAL.mes.getFullYear()||mm-1!==CAL.mes.getMonth()))CAL.mes=new Date(y,mm-1,1);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   renderCalMini();if($("tab-calendario").classList.contains("act"))renderCalGrande();
+  if(grande&&d&&innerWidth<900){const t=$("diaTitulo");if(t)setTimeout(()=>t.scrollIntoView({behavior:"smooth",block:"center"}),60)}
 }
 $("calMini").addEventListener("click",onCalClick);$("calGrande").addEventListener("click",onCalClick);
-$("diaDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v)verNota(v.dataset.ver)});
+$("diaDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v)verNota(v.dataset.ver);const ec=e.target.closest("[data-editcita]");if(ec){const c=citas().find(x=>x.id===ec.dataset.editcita);if(c)modalCita(c,null,ec.dataset.fechaoc)}});
+const COLORES_CITA=[["#F59E0B","Ámbar"],["#1F6FE5","Azul"],["#10B981","Verde"],["#8B5CF6","Violeta"],["#EF4444","Rojo"],["#EC4899","Rosa"],["#14B8A6","Turquesa"],["#6B7280","Gris"]];
+const AVISOS_HORA=[["0","A la hora de la cita"],["10","10 minutos antes"],["30","30 minutos antes"],["60","1 hora antes"],["1440","1 día antes"],["d17","El día antes a las 5 PM"]];
+const AVISOS_DIA=[["h9","Ese día a las 9 AM"],["d17","El día antes a las 5 PM"],["w9","1 semana antes a las 9 AM"]];
+const REP_TXT={no:"No se repite",dia:"Cada día",semana:"Cada semana",mes:"Cada mes",anio:"Cada año",custom:"Personalizado…"};
+const UNI_TXT={dia:["día","días"],semana:["semana","semanas"],mes:["mes","meses"],anio:["año","años"]};
+function textoRepetir(c){if(!c.repetir||c.repetir==="no")return "";let t;if(c.repetir==="custom"){const n=+c.repCada||1;t=n===1?"Cada "+UNI_TXT[c.repUnidad||"semana"][0]:`Cada ${n} ${UNI_TXT[c.repUnidad||"semana"][1]}`}else t=REP_TXT[c.repetir];return t+(c.repHasta?" hasta el "+fechaCorta(c.repHasta):"")}
+function sumarUnidad(iso,unidad,n){const d=new Date(iso+"T12:00");if(unidad==="dia")d.setDate(d.getDate()+n);else if(unidad==="semana")d.setDate(d.getDate()+7*n);else if(unidad==="mes"){const dd=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(dd,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setFullYear(d.getFullYear()+n);return isoDe(d)}
+function ocurrencias(c,desde,hasta){
+  if(!c.fecha)return [];
+  if(!c.repetir||c.repetir==="no")return c.fecha>=desde&&c.fecha<=hasta?[c.fecha]:[];
+  const uni=c.repetir==="custom"?(c.repUnidad||"semana"):c.repetir,cada=c.repetir==="custom"?Math.max(1,+c.repCada||1):1,ex=new Set(c.excepto||[]),out=[];
+  const fin=c.repHasta&&c.repHasta<hasta?c.repHasta:hasta;
+  for(let i=0,f=c.fecha;i<2000&&f<=fin;i++,f=sumarUnidad(c.fecha,uni,cada*i)){if(f>=desde&&!ex.has(f))out.push(f)}
+  return out;
+}
+function citasEnRango(desde,hasta){const h=new Set(LS.get("np_hechos",[]));const out=[];for(const c of citas()){if(c.hecho)continue;
+  // multi-day all-day: show each day
+  const dur=c.fechaFin&&c.fechaFin>c.fecha?Math.round((new Date(c.fechaFin+"T12:00")-new Date(c.fecha+"T12:00"))/864e5):0;
+  for(const f of ocurrencias(c,sumarDias(desde,-dur),hasta)){if(h.has("cita:"+c.id+":"+f))continue;for(let k=0;k<=dur;k++){const g=sumarDias(f,k);if(g>=desde&&g<=hasta)out.push({c,fecha:g,inicio:f})}}}
+  return out}
 function icsTexto(c){
-  const f=s=>String(s||"").replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n");
-  const[y,m,d]=c.fecha.split("-");const[h,mi]=(c.hora||"09:00").split(":");const ini=`${y}${m}${d}T${h}${mi}00`;
-  const fin=new Date(+y,+m-1,+d,+h,+mi+30),p=n=>String(n).padStart(2,"0");const finT=`${fin.getFullYear()}${p(fin.getMonth()+1)}${p(fin.getDate())}T${p(fin.getHours())}${p(fin.getMinutes())}00`;
-  const st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z");
-  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MiNotas//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT",`UID:${c.id}@minotas`,`DTSTAMP:${st}`,`DTSTART:${ini}`,`DTEND:${finT}`,`SUMMARY:${f("Cita: "+(c.estudiante||"")+(c.motivo?" – "+c.motivo:""))}`,`DESCRIPTION:${f(c.motivo||"")}`,"BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Recordatorio de cita","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const f=s=>String(s||"").replace(/\\/g,"\\\\").replace(/([,;])/g,"\\$1").replace(/\n/g,"\\n"),p=n=>String(n).padStart(2,"0");
+  const st=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z$/,"Z"),dt=iso=>iso.replace(/-/g,"");
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MiNotas//ES","CALSCALE:GREGORIAN","BEGIN:VEVENT",`UID:${c.id}@minotas`,`DTSTAMP:${st}`];
+  if(c.todoDia){L.push(`DTSTART;VALUE=DATE:${dt(c.fecha)}`,`DTEND;VALUE=DATE:${dt(sumarDias(c.fechaFin&&c.fechaFin>c.fecha?c.fechaFin:c.fecha,1))}`)}
+  else{const[h,mi]=(c.hora||"09:00").split(":");let fin;
+    if(c.horaFin){fin=(c.fechaFin||c.fecha).replace(/-/g,"")+"T"+c.horaFin.replace(":","")+"00"}else{const[y,m,d]=c.fecha.split("-");const x=new Date(+y,+m-1,+d,+h,+mi+30);fin=`${x.getFullYear()}${p(x.getMonth()+1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`}
+    L.push(`DTSTART:${dt(c.fecha)}T${h}${mi}00`,`DTEND:${fin}`)}
+  if(c.repetir&&c.repetir!=="no"){const uni=c.repetir==="custom"?(c.repUnidad||"semana"):c.repetir;const FR={dia:"DAILY",semana:"WEEKLY",mes:"MONTHLY",anio:"YEARLY"}[uni];L.push(`RRULE:FREQ=${FR}${c.repetir==="custom"&&+c.repCada>1?";INTERVAL="+(+c.repCada):""}${c.repHasta?";UNTIL="+dt(c.repHasta)+"T235959":""}`);(c.excepto||[]).forEach(x=>L.push(c.todoDia?`EXDATE;VALUE=DATE:${dt(x)}`:`EXDATE:${dt(x)}T${(c.hora||"09:00").replace(":","")}00`))}
+  L.push(`SUMMARY:${f("Cita: "+(c.estudiante||"")+(c.motivo?" – "+c.motivo:""))}`);
+  if(c.descripcion||c.motivo)L.push(`DESCRIPTION:${f(c.descripcion||c.motivo)}`);
+  if(c.lugar)L.push(`LOCATION:${f(c.lugar)}`);
+  for(const a of (c.avisos||[])){const min=minutosAviso(c,a,c.fecha);if(min==null)continue;L.push("BEGIN:VALARM",`TRIGGER:${min<=0?"PT0M":"-PT"+min+"M"}`,"ACTION:DISPLAY","DESCRIPTION:Recordatorio de cita","END:VALARM")}
+  L.push("END:VEVENT","END:VCALENDAR");return L.join("\r\n");
 }
-function modalCita(){
-  const dia=CAL.sel&&CAL.sel>=isoDe(new Date())?CAL.sel:isoDe(new Date());
-  $("modalCont").innerHTML=`<h3>Agregar al calendario</h3><div class="hint">La cita aparece en tu calendario, en la campanita y en "Próximas citas y pendientes".</div>
-  <label for="citaEst">Estudiante</label><input id="citaEst" list="listaEst" autocomplete="off" value="${esc($("estudiante").value)}">
-  <div class="row3"><div><label for="citaFecha">Fecha</label><input type="date" id="citaFecha" value="${dia}"></div><div><label for="citaHora">Hora</label><input type="time" id="citaHora" value="10:00"></div></div>
-  <label for="citaMotivo">Motivo</label><input id="citaMotivo" placeholder="Ej. seguimiento de notas">
+function inicioCita(c,fecha){const[y,m,d]=fecha.split("-").map(Number);const[h,mi]=(c.todoDia?"00:00":(c.hora||"09:00")).split(":").map(Number);return new Date(y,m-1,d,h,mi)}
+function momentoAviso(c,a,fecha){const ini=inicioCita(c,fecha);const d0=new Date(ini);d0.setHours(0,0,0,0);
+  if(a==="d17"){const x=new Date(d0);x.setDate(x.getDate()-1);x.setHours(17);return x}
+  if(a==="h9"){const x=new Date(d0);x.setHours(9);return x}
+  if(a==="w9"){const x=new Date(d0);x.setDate(x.getDate()-7);x.setHours(9);return x}
+  return new Date(ini.getTime()-(+a)*60000)}
+function minutosAviso(c,a,fecha){return Math.round((inicioCita(c,fecha)-momentoAviso(c,a,fecha))/60000)}
+function opcionesAviso(todo,val){return (todo?AVISOS_DIA:AVISOS_HORA).map(([v,t])=>`<option value="${v}"${v===val?" selected":""}>${t}</option>`).join("")}
+function filaAviso(todo,val){return `<div class="aviso-fila"><span aria-hidden="true">🔔</span><select class="citaAviso" aria-label="Aviso">${opcionesAviso(todo,val)}</select><button type="button" class="quitar-aviso" aria-label="Quitar aviso">✕</button></div>`}
+let CITA_ED=null;
+function modalCita(c,dia,fechaOc){
+  if(!c||!c.fecha)c=null;CITA_ED=c?{id:c.id,fechaOc:fechaOc||c.fecha}:null;
+  const hoy=isoDe(new Date());dia=typeof dia==="string"?dia:(CAL.sel||hoy);
+  const v=c||{estudiante:$("estudiante").value,fecha:dia,hora:"10:00",horaFin:"10:30",fechaFin:dia,todoDia:false,repetir:"no",repCada:1,repUnidad:"semana",avisos:["30"],color:"#F59E0B",motivo:"",descripcion:"",lugar:""};
+  const rec=v.repetir&&v.repetir!=="no";
+  $("modalCont").innerHTML=`<h3>${c?"Editar cita":"Agregar al calendario"}</h3>${c&&rec?'<div class="hint">Los cambios se aplican a todas las repeticiones de esta cita.</div>':'<div class="hint">La cita aparece en tu calendario, en la campanita y en "Próximas citas y pendientes".</div>'}
+  <label for="citaEst">Estudiante</label><input id="citaEst" list="listaEst" autocomplete="off" value="${esc(v.estudiante||"")}">
+  <label for="citaMotivo">Motivo</label><input id="citaMotivo" placeholder="Ej. seguimiento de notas" value="${esc(v.motivo||"")}">
+  <div class="cita-sec">
+   <label class="switch-fila"><span>🕒 Todo el día</span><input type="checkbox" id="citaTodo" ${v.todoDia?"checked":""}><span class="sw" aria-hidden="true"></span></label>
+   <div class="cita-fh"><input type="date" id="citaFecha" value="${esc(v.fecha)}" aria-label="Fecha de inicio"><input type="time" id="citaHora" value="${esc(v.hora||"10:00")}" aria-label="Hora de inicio"></div>
+   <div class="cita-fh"><input type="date" id="citaFechaFin" value="${esc(v.fechaFin||v.fecha)}" aria-label="Fecha de fin"><input type="time" id="citaHoraFin" value="${esc(v.horaFin||"")}" aria-label="Hora de fin"></div>
+   <div class="cita-linea"><span aria-hidden="true">🔁</span><select id="citaRep" aria-label="Repetir">${Object.entries(REP_TXT).map(([k,t])=>`<option value="${k}"${k===(v.repetir||"no")?" selected":""}>${t}</option>`).join("")}</select></div>
+   <div id="citaRepCustom" class="cita-linea" ${v.repetir==="custom"?"":"hidden"}><span>Cada</span><input type="number" id="citaRepCada" min="1" max="99" value="${esc(v.repCada||1)}" style="width:70px"><select id="citaRepUni">${Object.entries(UNI_TXT).map(([k,t])=>`<option value="${k}"${k===(v.repUnidad||"semana")?" selected":""}>${t[1]}</option>`).join("")}</select></div>
+   <div id="citaRepHastaF" class="cita-linea" ${rec?"":"hidden"}><span>Hasta</span><input type="date" id="citaRepHasta" value="${esc(v.repHasta||"")}" aria-label="Repetir hasta (opcional)"><span class="hint" style="margin:0">(opcional)</span></div>
+  </div>
+  <div class="cita-sec"><div id="citaAvisos">${(v.avisos||[]).map(a=>filaAviso(v.todoDia,a)).join("")}</div><button type="button" class="btn-link" id="citaAddAviso">+ Agregar aviso</button>
+   <div class="hint" style="margin:4px 0 0">El aviso sale en el teléfono si la app está abierta o en segundo plano. Para recibirlo siempre, marca abajo "Descargar para Outlook".</div></div>
+  <div class="cita-sec"><div class="cita-colores" role="radiogroup" aria-label="Color">${COLORES_CITA.map(([col,n])=>`<button type="button" role="radio" aria-label="${n}" aria-checked="${col===(v.color||"#F59E0B")}" data-colorcita="${col}" style="--cc:${col}"></button>`).join("")}</div></div>
+  <label for="citaLugar">📍 Lugar</label><input id="citaLugar" placeholder="Oficina, salón o enlace de Teams" value="${esc(v.lugar||"")}">
+  <label for="citaDesc">Descripción</label><textarea id="citaDesc" rows="2" placeholder="Opcional">${esc(v.descripcion||"")}</textarea>
   <label class="chk"><input type="checkbox" id="citaIcs"> Descargar también para Outlook (archivo .ics)</label>
-  <div class="btns"><button class="btn" id="btnCitaGuardar">Guardar cita</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
-  $("modal").hidden=false;setTimeout(()=>$("citaEst").focus(),50);
+  <div class="btns"><button class="btn" id="btnCitaGuardar">${c?"Guardar cambios":"Guardar cita"}</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button>${c?`<button class="btn gris" id="btnCitaBorrar" style="margin-left:auto">Eliminar</button>`:""}</div>
+  <div id="citaBorrarOp" class="borrar-op" hidden></div>`;
+  $("modal").hidden=false;ajustarFormCita();setTimeout(()=>$(c?"citaMotivo":"citaEst").focus(),50);
 }
+function ajustarFormCita(){const todo=$("citaTodo").checked;$("citaHora").hidden=todo;$("citaHoraFin").hidden=todo;
+  document.querySelectorAll("#citaAvisos .citaAviso").forEach(sel=>{const val=sel.value;sel.innerHTML=opcionesAviso(todo,val);if(![...sel.options].some(o=>o.value===val))sel.value=todo?"d17":"30"});
+  const r=$("citaRep").value;$("citaRepCustom").hidden=r!=="custom";$("citaRepHastaF").hidden=r==="no"}
+document.addEventListener("change",e=>{if(!e.target.closest||!e.target.closest("#modalCont"))return;
+  if(["citaTodo","citaRep"].includes(e.target.id))ajustarFormCita();
+  if(e.target.id==="citaFecha"){const fi=$("citaFecha").value,ff=$("citaFechaFin");if(ff&&(!ff.value||ff.value<fi))ff.value=fi}
+  if(e.target.id==="citaHora"&&$("citaHoraFin")){const[h,m]=$("citaHora").value.split(":").map(Number);if(!isNaN(h)){const t=h*60+m+30;$("citaHoraFin").value=String(Math.floor(t/60)%24).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}}
+  if(e.target.classList&&e.target.classList.contains("citaAviso"))pedirPermisoAviso();
+});
+function pedirPermisoAviso(){try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission()}catch(e){}}
 function guardarCita(){
-  const c={id:"c"+Date.now().toString(36),estudiante:nombrePropio($("citaEst").value.trim()),fecha:$("citaFecha").value,hora:$("citaHora").value,motivo:$("citaMotivo").value.trim(),hecho:false,creado:new Date().toISOString()};
+  const todo=$("citaTodo").checked,rep=$("citaRep").value;
+  const l=citas();const prev=CITA_ED?l.find(x=>x.id===CITA_ED.id):null;
+  const c=Object.assign(prev||{id:"c"+Date.now().toString(36),hecho:false,creado:new Date().toISOString()},{
+    estudiante:nombrePropio($("citaEst").value.trim()),motivo:$("citaMotivo").value.trim(),fecha:$("citaFecha").value,hora:todo?"":$("citaHora").value,
+    fechaFin:$("citaFechaFin").value||$("citaFecha").value,horaFin:todo?"":$("citaHoraFin").value,todoDia:todo,
+    repetir:rep,repCada:rep==="custom"?Math.max(1,+$("citaRepCada").value||1):1,repUnidad:rep==="custom"?$("citaRepUni").value:"",repHasta:rep==="no"?"":$("citaRepHasta").value,
+    avisos:[...document.querySelectorAll("#citaAvisos .citaAviso")].map(x=>x.value),
+    color:(document.querySelector('[data-colorcita][aria-checked="true"]')||{dataset:{}}).dataset.colorcita||"#F59E0B",
+    lugar:$("citaLugar").value.trim(),descripcion:$("citaDesc").value.trim()});
   if(!c.fecha){toast("Escoge la fecha");return}
-  const l=citas();l.push(c);LS.set("np_citas",l);
+  if(c.fechaFin<c.fecha)c.fechaFin=c.fecha;
+  if(!prev)l.push(c);LS.set("np_citas",l);
+  if(c.avisos.length)pedirPermisoAviso();
   if($("citaIcs").checked)descargar(`Cita_${(c.estudiante||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}_${c.fecha}.ics`,icsTexto(c),"text/calendar;charset=utf-8");
-  cerrarModal();toast("Cita guardada");refrescarDash();if($("tab-calendario").classList.contains("act"))renderCalGrande();
+  cerrarModal();toast(prev?"Cita actualizada":"Cita guardada");CITA_ED=null;refrescarDash();if($("tab-calendario").classList.contains("act"))renderCalGrande();
 }
+function borrarCita(modo){if(!CITA_ED)return;let l=citas();const c=l.find(x=>x.id===CITA_ED.id);if(!c)return;
+  if(modo==="esta"){c.excepto=[...(c.excepto||[]),CITA_ED.fechaOc]}else l=l.filter(x=>x.id!==c.id);
+  LS.set("np_citas",l);cerrarModal();toast("Cita eliminada");CITA_ED=null;refrescarDash();if($("tab-calendario").classList.contains("act"))renderCalGrande()}
+$("modalCont").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.colorcita){document.querySelectorAll("[data-colorcita]").forEach(x=>x.setAttribute("aria-checked",x===b?"true":"false"));return}
+  if(b.id==="citaAddAviso"){const box=$("citaAvisos");if(box.children.length>=3){toast("Máximo 3 avisos");return}box.insertAdjacentHTML("beforeend",filaAviso($("citaTodo").checked,$("citaTodo").checked?"d17":"30"));pedirPermisoAviso();return}
+  if(b.classList.contains("quitar-aviso")){b.closest(".aviso-fila").remove();return}
+  if(b.id==="btnCitaBorrar"){const c=citas().find(x=>x.id===(CITA_ED&&CITA_ED.id));const rec=c&&c.repetir&&c.repetir!=="no";const o=$("citaBorrarOp");o.hidden=false;
+    o.innerHTML=`<b>¿Eliminar esta cita?</b><div class="btns" style="margin-top:8px">${rec?`<button class="btn gris" data-borrarcita="esta">Solo la del ${esc(fechaCorta(CITA_ED.fechaOc))}</button><button class="btn gris" data-borrarcita="todas">Todas las repeticiones</button>`:`<button class="btn gris" data-borrarcita="todas">Sí, eliminar</button>`}<button class="btn sec" data-borrarcita="no">No</button></div>`;return}
+  if(b.dataset.borrarcita){if(b.dataset.borrarcita==="no"){$("citaBorrarOp").hidden=true;return}borrarCita(b.dataset.borrarcita)}
+});
+// avisos dentro de la app
+function revisarAvisos(){const ahora=new Date(),hoy=isoDe(ahora),hechos=new Set(LS.get("np_avisados",[]));let cambio=false;
+  for(const o of citasEnRango(sumarDias(hoy,-1),sumarDias(hoy,8))){if(o.fecha!==o.inicio)continue;const c=o.c;
+    for(const a of (c.avisos||[])){const t=momentoAviso(c,a,o.fecha),k=c.id+"|"+o.fecha+"|"+a;
+      if(t<=ahora&&ahora-t<6*36e5&&inicioCita(c,o.fecha)>ahora-36e5&&!hechos.has(k)){hechos.add(k);cambio=true;
+        const txt=(c.estudiante||"Cita")+(c.motivo?" – "+c.motivo:"")+" · "+(c.todoDia?fechaCorta(o.fecha):(o.fecha===hoy?"hoy ":fechaCorta(o.fecha)+" ")+horaTxt(c.hora||"09:00"));
+        let ok=false;try{if("Notification" in window&&Notification.permission==="granted"){if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification("Recordatorio de cita",{body:txt,tag:k}))}else new Notification("Recordatorio de cita",{body:txt,tag:k});ok=true}}catch(e){}
+        toast("🔔 "+txt)}}}
+  if(cambio)LS.set("np_avisados",[...hechos].slice(-300))}
+setInterval(revisarAvisos,60000);setTimeout(revisarAvisos,3000);
 $("btnNuevaCita").addEventListener("click",modalCita);
 function actualizarCampana(){
   const lim=sumarDias(isoDe(new Date()),7);const n=pendientes().filter(p=>p.fecha&&p.fecha<=lim).length;
