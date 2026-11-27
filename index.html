@@ -530,7 +530,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
   <div class="card" id="editorCard">
     <div class="card-cab">
       <h2><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>Crear / Editar Nota</h2>
-      <label class="plantilla-sel" style="margin:0">Plantilla: <select id="plantillaSel" aria-label="Plantilla de la nota"></select></label>
+      <label class="plantilla-sel" style="margin:0;display:none" hidden>Plantilla: <select id="plantillaSel" aria-label="Plantilla de la nota"></select></label>
     </div>
     <div class="fila-campos">
       <div><label for="estudiante" style="margin-top:0">Estudiante:</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Nombre del estudiante"><datalist id="listaEst"></datalist></div>
@@ -741,6 +741,21 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 <!-- ============ CONFIGURACIÓN ============ -->
 <section class="tab" id="tab-config">
 <div class="card">
+  <h2>Formato de la nota</h2>
+  <label for="cfgFormato2">Modelo que usará la app para redactar tus notas</label>
+  <select id="cfgFormato2">
+        <option value="pirp">PIRP · Problema, Intervención, Respuesta, Plan</option>
+        <option value="dap">DAP · Datos, Evaluación, Plan</option>
+        <option value="soap">SOAP · Subjetivo, Objetivo, Análisis, Plan</option>
+        <option value="birp">BIRP · Conducta, Intervención, Respuesta, Plan</option>
+        <option value="girp">GIRP · Meta, Intervención, Respuesta, Plan</option>
+        <option value="narrativo">Narrativo · párrafo corrido sin partes</option>
+      </select>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" id="cfgTitulos2"> Mostrar el nombre de cada parte en la nota</label>
+  <div class="hint" id="formatoDesc2"></div>
+  <div class="btns"><button class="btn sec" id="verEjFormato">Ver ejemplo y frases frecuentes →</button></div>
+</div>
+<div class="card">
   <h2>Color de la app</h2>
   <div class="apariencia colores" id="apariencia"></div>
   <div class="colores" id="colores"></div>
@@ -916,7 +931,7 @@ const CFG_DEF = {dictado:false,dictIdioma:"es-PR",frases:null,formato:"pirp",tit
 let cfg = Object.assign({}, CFG_DEF, LS.get("np_cfg", {}));
 if(/Centro de Servicios de Consejer/.test(cfg.oficina||""))cfg.oficina=""; // quita el valor institucional anterior
 function cargarCfg(){
-  $("cfgFormato").value=FORMATOS[cfg.formato]?cfg.formato:"pirp";$("cfgTitulos").checked=!!cfg.titulos;renderEjemploFormato();$("cfgNombre").value=cfg.nombre;$("cfgPuesto").value=cfg.puesto;$("cfgOficina").value=cfg.oficina;
+  $("cfgFormato").value=FORMATOS[cfg.formato]?cfg.formato:"pirp";$("cfgTitulos").checked=!!cfg.titulos;renderEjemploFormato();typeof sincFormato2==="function"&&setTimeout(sincFormato2,0);$("cfgNombre").value=cfg.nombre;$("cfgPuesto").value=cfg.puesto;$("cfgOficina").value=cfg.oficina;
   $("cfgUsarIA").checked=cfg.usarIA;$("cfgURL").value=cfg.url;
   if(cfg.modelo){$("cfgModelo").innerHTML=`<option>${esc(cfg.modelo)}</option>`;}
 }
@@ -2551,6 +2566,14 @@ function lineaTiempo(g){const hoy=isoDe(new Date());
   items.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
   if(!items.length)return "";
   return `<h3 style="margin:22px 0 10px">Línea de tiempo</h3><div class="tlinea">${items.slice(0,40).map(it=>`<div class="tl-it ${it.tipo}${it.fut?" fut":""}" style="--cc:${it.tipo==="cita"?esc(it.col):"var(--acento)"}"><span class="tl-pt"></span><div class="tl-f">${esc(fechaCorta(it.f))}${it.fut&&it.f===hoy?" · hoy":it.fut?" · próxima":""}</div><div class="tl-t"><span class="tl-tipo">${it.tipo==="cita"?"Cita":"Nota"}</span> ${esc(it.t)}</div>${it.tipo==="nota"?`<button class="btn-link" data-a="abrir" data-id="${esc(it.id)}">Abrir</button>`:""}</div>`).join("")}</div>`}
+
+// formato de nota también en Configuración (sincronizado con Plantillas)
+function sincFormato2(){if(!$("cfgFormato2"))return;$("cfgFormato2").value=$("cfgFormato").value;$("cfgTitulos2").checked=$("cfgTitulos").checked;const f=FORMATOS[$("cfgFormato").value]||FORMATOS.pirp;$("formatoDesc2").textContent=f.desc||""}
+$("cfgFormato2").addEventListener("change",()=>{$("cfgFormato").value=$("cfgFormato2").value;$("cfgFormato").dispatchEvent(new Event("change"));sincFormato2();try{llenarPlantillas()}catch(e){}});
+$("cfgTitulos2").addEventListener("change",()=>{$("cfgTitulos").checked=$("cfgTitulos2").checked;$("cfgTitulos").dispatchEvent(new Event("change"))});
+$("cfgFormato").addEventListener("change",sincFormato2);$("cfgTitulos").addEventListener("change",sincFormato2);
+$("verEjFormato").addEventListener("click",()=>irTab("plantillas"));
+setTimeout(sincFormato2,0);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
