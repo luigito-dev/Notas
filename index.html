@@ -421,6 +421,9 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .cita-colores button[aria-checked=true]{border-color:#fff;box-shadow:0 0 0 2.5px var(--cc)}
 .borrar-op{margin-top:12px;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA}
 .borrar-op[hidden]{display:none}
+
+.editar-nombre{background:none;border:0;cursor:pointer;font-size:18px;vertical-align:middle;margin-left:8px;min-width:40px;min-height:40px;border-radius:10px;opacity:.75}
+.editar-nombre:hover{opacity:1;background:var(--tinte)}
 </style>
 </head>
 <body class="tema-pupr">
@@ -452,7 +455,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 <svg class="olas-fondo" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0c40 30 120 40 270 18V0z" fill="#FFD334"/><path d="M230 0c40 22 100 30 190 8V0z" fill="#0B2B63"/></svg>
 <header class="encabezado">
   <div>
-    <h1>¡Hola, <span id="saludoNombre">Consejero</span>!</h1>
+    <h1>¡Hola, <span id="saludoNombre">Consejero</span>!<button type="button" class="editar-nombre" id="btnNombre" aria-label="Escribir tu nombre" title="Escribir tu nombre">✏️</button></h1>
     <div class="sub">Organiza, crea y da seguimiento a tus notas de progreso.</div>
     <svg class="subraya" viewBox="0 0 210 12" aria-hidden="true"><path d="M3 9c60-8 140-9 204-4" stroke="#FFD334" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
     <span id="fechaHoy" hidden></span>
@@ -2125,7 +2128,9 @@ function onCalClick(e){
   if(hz){const h=new Date();CAL.mes=new Date(h.getFullYear(),h.getMonth(),1);CAL.sel=isoDe(h);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   if(m){CAL.mes=new Date(CAL.mes.getFullYear(),CAL.mes.getMonth()+(+m.dataset.calmes),1)}
   if(d){const yaSel=CAL.sel===d.dataset.dia;
-    if(yaSel){modalCita(null,d.dataset.dia);return}
+    const ahora=Date.now(),doble=CAL._ult&&CAL._ult.dia===d.dataset.dia&&ahora-CAL._ult.t<900;
+    CAL._ult={dia:d.dataset.dia,t:ahora};
+    if(doble&&yaSel){CAL._ult=null;modalCita(null,d.dataset.dia);return}
     CAL.sel=d.dataset.dia;const[y,mm]=CAL.sel?CAL.sel.split("-").map(Number):[0,0];if(CAL.sel&&(y!==CAL.mes.getFullYear()||mm-1!==CAL.mes.getMonth()))CAL.mes=new Date(y,mm-1,1);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   renderCalMini();if($("tab-calendario").classList.contains("act"))renderCalGrande();
 }
@@ -2309,7 +2314,7 @@ if(cfg.diseno!==3){cfg.tema="pupr";cfg.modo="claro";cfg.diseno=3;LS.set("np_cfg"
 const TITULOS={nueva:"Nueva nota",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
 function encabezadoDe(t){
   const h=document.querySelector(".encabezado h1"),sub=document.querySelector(".encabezado .sub"),ra=document.querySelector(".encabezado .subraya");
-  if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
+  if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre"></span>!<button type="button" class="editar-nombre" id="btnNombre" aria-label="Escribir tu nombre" title="Escribir tu nombre">✏️</button>';renderPerfil();sub.hidden=false;ra.style.display=""}
   else{h.textContent=TITULOS[t]||"";sub.hidden=true;ra.style.display="none"}
 }
 function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
@@ -2383,9 +2388,22 @@ if(CIFRA.activa){$("bloqueo").hidden=false;setTimeout(()=>$("claveEntrada").focu
 
 document.querySelectorAll("#menuExp .menu-exp-lista button").forEach(b=>b.addEventListener("click",()=>{$("menuExp").open=false}));
 document.addEventListener("click",e=>{const m=$("menuExp");if(m&&m.open&&!m.contains(e.target))m.open=false});
+
+// nombre del consejero
+function modalNombre(primeraVez){
+  $("modalCont").innerHTML=`<h3>${primeraVez?"¡Bienvenido!":"Tu nombre"}</h3><div class="hint">Así te saluda la app y así aparece en la firma de tus notas. Se guarda solo en este teléfono.</div>
+  <label for="nomTu">Tu nombre</label><input id="nomTu" autocomplete="name" placeholder="Ej. Luigui Rivera" value="${esc(cfg.nombre||"")}">
+  <label for="nomPuesto">Puesto (opcional)</label><input id="nomPuesto" placeholder="Ej. Consejero en Rehabilitación" value="${esc(cfg.puesto||"")}">
+  <div class="btns"><button class="btn" id="btnNomGuardar">Guardar</button><button class="btn sec" onclick="cerrarModal()">${primeraVez?"Ahora no":"Cancelar"}</button></div>`;
+  $("modal").hidden=false;setTimeout(()=>$("nomTu").focus(),60);
+}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#btnNombre"))modalNombre(false);
+  if(e.target.id==="btnNomGuardar"){cfg.nombre=$("nomTu").value.trim();cfg.puesto=$("nomPuesto").value.trim();LS.set("np_cfg",cfg);
+    if($("cfgNombre"))$("cfgNombre").value=cfg.nombre;if($("cfgPuesto"))$("cfgPuesto").value=cfg.puesto;cerrarModal();renderPerfil();toast(cfg.nombre?"¡Hola, "+cfg.nombre.split(/\s+/)[0]+"!":"Nombre borrado")}});
+setTimeout(()=>{try{if(!(cfg.nombre||"").trim()&&!LS.get("np_pidioNombre",false)&&$("modal").hidden){LS.set("np_pidioNombre",true);modalNombre(true)}}catch(e){}},800);
 </script>
 <script>
-if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
 </script>
 </body>
 </html>
