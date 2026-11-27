@@ -422,8 +422,17 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .borrar-op{margin-top:12px;padding:12px;border-radius:12px;background:#FEF2F2;border:1px solid #FECACA}
 .borrar-op[hidden]{display:none}
 
+#saludoNombre{cursor:pointer}
 .editar-nombre{background:none;border:0;cursor:pointer;font-size:18px;vertical-align:middle;margin-left:8px;min-width:40px;min-height:40px;border-radius:10px;opacity:.75}
 .editar-nombre:hover{opacity:1;background:var(--tinte)}
+
+.hueco{background:#FEF3C7;color:#92400E;border-radius:6px;padding:1px 4px;cursor:pointer;border-bottom:2px dashed #F59E0B;font-weight:600}
+.hueco:hover,.hueco:focus{background:#FDE68A;outline:none}
+.aviso-huecos{margin-top:8px;padding:10px 12px;border-radius:12px;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;font-size:13.5px;font-weight:600}
+.aviso-huecos[hidden]{display:none}
+.hueco-ops{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.hueco-op{text-align:left;background:var(--tinte);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;color:var(--ink);cursor:pointer;line-height:1.35;font-family:inherit}
+.hueco-op:hover{border-color:var(--acento)}
 </style>
 </head>
 <body class="tema-pupr">
@@ -455,7 +464,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 <svg class="olas-fondo" viewBox="0 0 420 90" preserveAspectRatio="none" aria-hidden="true"><path d="M150 0c40 30 120 40 270 18V0z" fill="#FFD334"/><path d="M230 0c40 22 100 30 190 8V0z" fill="#0B2B63"/></svg>
 <header class="encabezado">
   <div>
-    <h1>¡Hola, <span id="saludoNombre">Consejero</span>!<button type="button" class="editar-nombre" id="btnNombre" aria-label="Escribir tu nombre" title="Escribir tu nombre">✏️</button></h1>
+    <h1>¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre">Consejero</span>!</h1>
     <div class="sub">Organiza, crea y da seguimiento a tus notas de progreso.</div>
     <svg class="subraya" viewBox="0 0 210 12" aria-hidden="true"><path d="M3 9c60-8 140-9 204-4" stroke="#FFD334" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
     <span id="fechaHoy" hidden></span>
@@ -541,6 +550,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
       <select id="formatoBloque" aria-label="Estilo del párrafo"><option value="p">Normal</option><option value="h3">Título</option><option value="h4">Subtítulo</option></select>
     </div>
     <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Aquí aparecerá la nota formal al pulsar “Redactar nota”. Puedes editarla y darle formato."></div>
+    <div class="aviso-huecos" id="avisoHuecos" hidden></div>
     <div class="hint">¿No te convence? Pulsa "Redactar nota" otra vez para obtener otra versión. Revisa siempre la nota antes de guardarla: tú eres quien la valida.</div>
 
     <div class="adjuntos">
@@ -1014,12 +1024,18 @@ function llenarListaEst(){
   llenarRecientes();if(typeof refrescarDash==="function")refrescarDash();if(typeof renderPendientes==="function"&&$("pendLista"))renderPendientes();
   $("listaEst").innerHTML=grupos().map(g=>`<option value="${esc(g.nombre||"")}">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.notas.length} nota(s)</option>`).join("");
 }
-function autocompletarEst(){
-  const g=grupoDe($("estudiante").value,"");if(!g)return;
-  if(g.nombre&&normNom(g.nombre)===normNom($("estudiante").value))$("estudiante").value=g.nombre;
-  if(!$("numero").value&&g.numero)$("numero").value=g.numero;
-  if(!$("programa").value&&g.programa)$("programa").value=g.programa;
+function autocompletarEst(porId){
+  const g=porId?grupoDe("",$("numero").value):grupoDe($("estudiante").value,"");if(!g)return false;
+  let lleno=[];
+  if(porId){if(g.nombre&&!$("estudiante").value.trim()){$("estudiante").value=g.nombre;lleno.push("nombre")}}
+  else if(g.nombre&&normNom(g.nombre)===normNom($("estudiante").value))$("estudiante").value=g.nombre;
+  if(!$("numero").value&&g.numero){$("numero").value=g.numero;lleno.push("ID")}
+  const ult=g.notas[g.notas.length-1]||{};
+  if($("curso")&&!$("curso").value&&ult.curso){$("curso").value=ult.curso;lleno.push("curso")}
+  if(!$("programa").value&&g.programa){$("programa").value=g.programa;lleno.push("programa")}
   if($("genero").value==="auto"&&g.genero)$("genero").value=g.genero;
+  if(lleno.length&&!autocompletarEst._silencio)toast("Datos de su carpeta: "+lleno.join(", "));
+  return true;
 }
 
 // ================== RECOLECTAR DATOS ==================
@@ -2314,7 +2330,7 @@ if(cfg.diseno!==3){cfg.tema="pupr";cfg.modo="claro";cfg.diseno=3;LS.set("np_cfg"
 const TITULOS={nueva:"Nueva nota",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
 function encabezadoDe(t){
   const h=document.querySelector(".encabezado h1"),sub=document.querySelector(".encabezado .sub"),ra=document.querySelector(".encabezado .subraya");
-  if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre"></span>!<button type="button" class="editar-nombre" id="btnNombre" aria-label="Escribir tu nombre" title="Escribir tu nombre">✏️</button>';renderPerfil();sub.hidden=false;ra.style.display=""}
+  if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
   else{h.textContent=TITULOS[t]||"";sub.hidden=true;ra.style.display="none"}
 }
 function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
@@ -2358,6 +2374,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarModal()});
 $("listaCarp").onclick=e=>{if(onEstrella(e))return;const c=e.target.closest(".carp");if(c)abrirCarpeta(c.dataset.g)};
 $("carpDetalle").addEventListener("click",e=>{if(e.target.closest("[data-prior]")){onEstrella(e);if(grupoAbierto){const g=grupos().find(x=>normNom(x.nombre)===normNom(grupoAbierto.nombre));if(g)abrirCarpeta(g.id)}return}if(e.target.closest("button[data-a]"))accionHist(e)});
 $("estudiante").addEventListener("change",()=>{autocompletarEst();actualizarPanel()});
+$("estudiante").addEventListener("input",()=>{const v=normNom($("estudiante").value);if(v&&grupos().some(g=>g.noms.has(v))){autocompletarEst();actualizarPanel()}});
+$("numero").addEventListener("change",()=>{if(autocompletarEst(true)){actualizarPanel();try{renderFrases()}catch(e){}}});
 ["estudiante","numero","nota","fecha","hora"].forEach(i=>$(i).addEventListener("input",actualizarPanel));
 let autoT;$("resultado").addEventListener("input",()=>{if(!notaActualId)return;clearTimeout(autoT);autoT=setTimeout(()=>guardar("silencio"),1200)});
 $("estudiante").addEventListener("change",renderFrases);
@@ -2397,10 +2415,58 @@ function modalNombre(primeraVez){
   <div class="btns"><button class="btn" id="btnNomGuardar">Guardar</button><button class="btn sec" onclick="cerrarModal()">${primeraVez?"Ahora no":"Cancelar"}</button></div>`;
   $("modal").hidden=false;setTimeout(()=>$("nomTu").focus(),60);
 }
-document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#btnNombre"))modalNombre(false);
+document.addEventListener("keydown",e=>{if(e.target.id==="saludoNombre"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();modalNombre(false)}});
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#saludoNombre"))modalNombre(false);
   if(e.target.id==="btnNomGuardar"){cfg.nombre=$("nomTu").value.trim();cfg.puesto=$("nomPuesto").value.trim();LS.set("np_cfg",cfg);
     if($("cfgNombre"))$("cfgNombre").value=cfg.nombre;if($("cfgPuesto"))$("cfgPuesto").value=cfg.puesto;cerrarModal();renderPerfil();toast(cfg.nombre?"¡Hola, "+cfg.nombre.split(/\s+/)[0]+"!":"Nombre borrado")}});
 setTimeout(()=>{try{if(!(cfg.nombre||"").trim()&&!LS.get("np_pidioNombre",false)&&$("modal").hidden){LS.set("np_pidioNombre",true);modalNombre(true)}}catch(e){}},800);
+
+// ===== Rellenar los [espacios] de la nota =====
+function huecoTipo(t){t=sinAcento(t.toLowerCase());if(/respuesta/.test(t))return "resp";if(/intervencion/.test(t))return "int";if(/seguimiento|plan|referido/.test(t))return "plan";if(/meta|objetivo/.test(t))return "meta";if(/consejero/.test(t))return "cons";if(/nombre del estudiante/.test(t))return "est";return "otro"}
+function marcarHuecos(){const ed=$("resultado");if(!ed)return;
+  const w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(".hueco")?NodeFilter.FILTER_REJECT:/\[[^\]]{3,80}\]/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+  const nodos=[];while(w.nextNode())nodos.push(w.currentNode);
+  for(const n of nodos){const frag=document.createDocumentFragment();let last=0;const re=/\[([^\]]{3,80})\]/g;let m;const t=n.nodeValue;
+    while((m=re.exec(t))){frag.append(t.slice(last,m.index));const k=document.createElement("mark");k.className="hueco";k.contentEditable="false";k.tabIndex=0;k.setAttribute("role","button");k.dataset.h=huecoTipo(m[1]);k.title="Toca para rellenar";k.textContent=m[0];frag.append(k);last=m.index+m[0].length}
+    frag.append(t.slice(last));n.replaceWith(frag)}
+  const nh=ed.querySelectorAll(".hueco").length;const av=$("avisoHuecos");if(av){av.hidden=!nh;av.textContent=nh?`Faltan ${nh} ${nh>1?"espacios":"espacio"} por rellenar. Toca lo marcado en amarillo.`:""}
+}
+function opcionesHueco(tipo){const gen=$("genero").value,f=gen==="f",E=f?"la estudiante":"el estudiante",o=(m,fe)=>f?fe:m;
+  const est=$("estudiante").value.trim();
+  return {
+    resp:[`Al finalizar, ${E} se mostró ${o("receptivo","receptiva")} a la orientación.`,`Al cierre de la intervención, ${E} expresó entender la información brindada.`,`Al finalizar, ${E} indicó no tener dudas adicionales.`,`Al finalizar, ${E} expresó algunas dudas, las cuales fueron aclaradas.`,`Durante la sesión, ${E} se mostró ${o("colaborador","colaboradora")} y ${o("participativo","participativa")}.`,`Al finalizar, ${E} expresó sentirse ${o("tranquilo","tranquila")} con el plan acordado.`],
+    int:["Durante la intervención, se le brindó orientación sobre el proceso.","Durante la intervención, se revisó su situación académica.","En la sesión, se le ofreció apoyo y escucha activa.","Como parte de la intervención, se le explicaron sus opciones y los próximos pasos.","Durante la intervención, se le refirió a la oficina correspondiente."],
+    plan:["Como seguimiento, se coordinará una próxima cita.",`Como seguimiento, ${E} regresará a la oficina de ser necesario.`,"Como parte del plan, se le dará seguimiento a su caso.","Como parte del plan, se le refirió a la oficina correspondiente.","No se requiere seguimiento adicional por el momento."],
+    meta:["La meta trabajada fue mejorar su organización del tiempo.","La meta trabajada fue mejorar su desempeño académico.","La meta trabajada fue completar su proceso de matrícula.","La meta trabajada fue fortalecer sus estrategias de estudio."],
+    est:est?[est]:[],
+    cons:(cfg.nombre||"").trim()?[cfg.nombre.trim()]:[],
+    otro:[]
+  }[tipo]||[];
+}
+function abrirHueco(k){HUECO=k;const tipo=k.dataset.h,ops=opcionesHueco(tipo);
+  const tit={resp:"Respuesta del estudiante",int:"Intervención realizada",plan:"Seguimiento o plan",meta:"Meta trabajada",est:"Nombre del estudiante",cons:"Nombre del consejero"}[tipo]||"Rellenar espacio";
+  $("modalCont").innerHTML=`<h3>${tit}</h3><div class="hint">Escoge una opción o escribe la tuya. Solo se cambia este espacio.</div>
+  <div class="hueco-ops">${ops.map((t,i)=>`<button type="button" class="hueco-op" data-hop="${i}">${esc(t)}</button>`).join("")}</div>
+  <label for="huecoPropio">${ops.length?"O escribe lo tuyo":"Escribe el texto"}</label><textarea id="huecoPropio" rows="2" placeholder="${tipo==="resp"?"Ej. el estudiante se mostró motivado":tipo==="plan"?"Ej. regresará la próxima semana con los documentos":""}"></textarea>
+  <div class="btns"><button class="btn" id="btnHuecoOk">Usar este texto</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button><button class="btn gris" id="btnHuecoQuitar" style="margin-left:auto">Quitar espacio</button></div>`;
+  $("modal").hidden=false;window._hops=ops;
+}
+let HUECO=null;
+function ponerHueco(txt){if(!HUECO)return;let t=String(txt||"").trim();
+  if(t&&!["est","cons"].includes(HUECO.dataset.h)){t=t.charAt(0).toUpperCase()+t.slice(1);
+    const sig=HUECO.nextSibling;if(sig&&sig.nodeType===3&&sig.nodeValue.startsWith("."))sig.nodeValue=sig.nodeValue.slice(1);
+    if(!/[.!?]$/.test(t))t+="."}
+  else if(!t){const sig=HUECO.nextSibling;if(sig&&sig.nodeType===3&&sig.nodeValue.startsWith("."))sig.nodeValue=sig.nodeValue.slice(1)}
+  HUECO.replaceWith(document.createTextNode(t));HUECO=null;cerrarModal();
+  const ed=$("resultado");ed.innerHTML=ed.innerHTML.replace(/ {2,}/g," ").replace(/ \./g,".");marcarHuecos();
+  ed.dispatchEvent(new Event("input",{bubbles:true}));toast(t?"Espacio rellenado":"Espacio quitado");}
+$("resultado").addEventListener("click",e=>{const k=e.target.closest(".hueco");if(k){e.preventDefault();abrirHueco(k)}});
+$("resultado").addEventListener("keydown",e=>{const k=e.target.closest&&e.target.closest(".hueco");if(k&&(e.key==="Enter"||e.key===" ")){e.preventDefault();abrirHueco(k)}});
+$("modalCont").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.hop!=null){ponerHueco(window._hops[+b.dataset.hop]);return}
+  if(b.id==="btnHuecoOk"){const v=$("huecoPropio").value.trim();if(!v){toast("Escribe el texto o escoge una opción");return}ponerHueco(v);return}
+  if(b.id==="btnHuecoQuitar"){ponerHueco("")}});
+new MutationObserver(()=>{if(!marcarHuecos._b){marcarHuecos._b=true;requestAnimationFrame(()=>{marcarHuecos();marcarHuecos._b=false})}}).observe($("resultado"),{childList:true});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
