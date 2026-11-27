@@ -394,6 +394,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .menu-exp-lista button:hover{background:var(--tinte)}
 
 /* calendario: hoy, citas */
+.cal-grid button,.cal-nav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .cal-nav .cal-mes{display:flex;align-items:center;gap:2px}
 .cal-nav .cal-hoy{font-size:13px!important;font-weight:700;border:1.5px solid var(--line)!important;padding:0 12px;min-height:32px!important;color:var(--acento)!important}
 .cita-item{width:100%;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;color:var(--ink);font:inherit}
@@ -2124,10 +2125,9 @@ function onCalClick(e){
   if(hz){const h=new Date();CAL.mes=new Date(h.getFullYear(),h.getMonth(),1);CAL.sel=isoDe(h);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   if(m){CAL.mes=new Date(CAL.mes.getFullYear(),CAL.mes.getMonth()+(+m.dataset.calmes),1)}
   if(d){const yaSel=CAL.sel===d.dataset.dia;
-    if(grande&&yaSel){modalCita(null,d.dataset.dia);return}
-    CAL.sel=yaSel&&!grande?null:d.dataset.dia;const[y,mm]=CAL.sel?CAL.sel.split("-").map(Number):[0,0];if(CAL.sel&&(y!==CAL.mes.getFullYear()||mm-1!==CAL.mes.getMonth()))CAL.mes=new Date(y,mm-1,1);if(!grande){INI.dia=CAL.sel;renderInicio()}}
+    if(yaSel){modalCita(null,d.dataset.dia);return}
+    CAL.sel=d.dataset.dia;const[y,mm]=CAL.sel?CAL.sel.split("-").map(Number):[0,0];if(CAL.sel&&(y!==CAL.mes.getFullYear()||mm-1!==CAL.mes.getMonth()))CAL.mes=new Date(y,mm-1,1);if(!grande){INI.dia=CAL.sel;renderInicio()}}
   renderCalMini();if($("tab-calendario").classList.contains("act"))renderCalGrande();
-  if(grande&&d&&innerWidth<900){const t=$("diaTitulo");if(t)setTimeout(()=>t.scrollIntoView({behavior:"smooth",block:"center"}),60)}
 }
 $("calMini").addEventListener("click",onCalClick);$("calGrande").addEventListener("click",onCalClick);
 $("diaDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v)verNota(v.dataset.ver);const ec=e.target.closest("[data-editcita]");if(ec){const c=citas().find(x=>x.id===ec.dataset.editcita);if(c)modalCita(c,null,ec.dataset.fechaoc)}});
