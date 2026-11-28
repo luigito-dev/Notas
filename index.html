@@ -455,6 +455,46 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .tl-f{font-size:12.5px;color:var(--muted);font-weight:600}
 .tl-t{font-size:14.5px}
 .tl-tipo{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--cc)}
+
+/* Nueva nota: diseño limpio */
+.nn-cab{display:flex;align-items:center;gap:16px}
+.nn-ic{width:64px;height:64px;border-radius:50%;background:var(--tinte);color:var(--acento);display:flex;align-items:center;justify-content:center;flex:none}
+.nn-cab h2{margin:0!important;font-size:26px}
+.nn-sub{color:var(--muted);font-size:14.5px;margin-top:2px}
+#editorCard>.card-cab{padding-bottom:14px;border-bottom:1.5px solid var(--line);margin-bottom:14px}
+.campos-ic{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px 22px!important}
+.campos-ic .campo{display:flex;align-items:flex-end;gap:12px;min-width:0}
+.campos-ic .campo-in{flex:1;min-width:0}
+.campos-ic .campo-in label{margin:0 0 6px!important;font-weight:700}
+.campos-ic .campo-ic{color:var(--ink);width:40px;height:46px;display:flex;align-items:center;justify-content:center;flex:none}
+.campos-ic .campo-doble{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.campos-ic .campo-doble .campo-ic{width:30px}
+.campos-ic .campo-doble .campo-ic svg{width:24px;height:24px}
+@media(max-width:700px){.campos-ic{grid-template-columns:1fr!important}}
+.acc-rapidas{display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.acc-rapidas .panel-dictar.mini{flex:1;max-width:320px}
+.solo-tel{display:none!important}
+html.es-tel .solo-tel{display:flex!important}
+.acc-rapidas .mic-grande{width:auto!important;height:46px!important;border-radius:23px!important;padding:0 18px;gap:8px;flex:1;background:var(--ink);box-shadow:none!important}
+html.dark .acc-rapidas .mic-grande,[data-modo=oscuro] .acc-rapidas .mic-grande{background:var(--acento)}
+.acc-rapidas .mic-grande svg{width:20px!important;height:20px!important}
+.acc-rapidas .panel-dictar.mini .leyenda{display:none}
+.acc-rapidas .mic-grande::after{content:attr(data-txt);font-weight:700;font-size:15px;color:#fff}
+.acc-rapidas .mic-grande.on{background:#DC2626}
+.btn-clip{width:46px;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--tinte);color:var(--acento);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+html:not(.es-tel) .acc-rapidas{justify-content:flex-end;margin-top:8px}
+
+.encabezado h1:empty{display:none}
+.encabezado{min-height:48px}
+@media(max-width:900px){.encabezado:has(h1:empty){display:none}}
+.campos-ic .campo-doble .campo{gap:8px}
+.campos-ic .campo-doble .campo-ic{width:24px}
+.campos-ic .campo-doble input{padding-left:10px!important;padding-right:6px!important;min-width:0}
+.acc-rapidas{margin:14px 0 12px!important}
+.acc-rapidas .panel-dictar.mini{flex:0 1 230px!important}
+.acc-rapidas .mic-grande{height:42px!important;padding:0 16px!important}
+.acc-rapidas .mic-grande::after{font-size:14px!important}
+.btn-clip{width:42px!important;height:42px!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -529,24 +569,25 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 <section class="tab" id="tab-nueva">
   <div class="card" id="editorCard">
     <div class="card-cab">
-      <h2><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>Crear / Editar Nota</h2>
+      <div class="nn-cab"><span class="nn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></span><div><h2 id="nnTitulo">Nueva nota</h2><div class="nn-sub">Completa los detalles de tu nota de progreso.</div></div></div>
       <label class="plantilla-sel" style="margin:0;display:none" hidden>Plantilla: <select id="plantillaSel" aria-label="Plantilla de la nota"></select></label>
     </div>
-    <div class="fila-campos">
-      <div><label for="estudiante" style="margin-top:0">Estudiante:</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Nombre del estudiante"><datalist id="listaEst"></datalist></div>
-      <div><label for="numero" style="margin-top:0">ID del estudiante:</label><input id="numero" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div>
-      <div><label for="curso" style="margin-top:0">Curso:</label><input id="curso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"><datalist id="listaCursos"></datalist></div>
-      <div><label for="fecha" style="margin-top:0">Fecha:</label><input type="date" id="fecha"></div>
+    <div class="fila-campos campos-ic">
+      <div class="campo"><span class="campo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c0-4.4 3.8-7.5 8.5-7.5s8.5 3.1 8.5 7.5z"/></svg></span><div class="campo-in"><label for="estudiante">Estudiante</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Escribe o selecciona un estudiante…"><datalist id="listaEst"></datalist></div></div>
+      <div class="campo"><span class="campo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M3 5h18a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 21 19H3a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 3 5zm5 3.2a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM4.5 16.3h7c0-2-1.6-3-3.5-3s-3.5 1-3.5 3zM13.5 9h6v1.6h-6zm0 3h6v1.6h-6z" fill-rule="evenodd"/></svg></span><div class="campo-in"><label for="numero">ID del estudiante</label><input id="numero" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div></div>
+      <div class="campo"><span class="campo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 4 1 9l11 5 9-4.1V16h2V9z"/><path d="M5.5 12.6V16c0 1.7 2.9 3 6.5 3s6.5-1.3 6.5-3v-3.4L12 15.6z"/></svg></span><div class="campo-in"><label for="curso">Curso</label><input id="curso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"><datalist id="listaCursos"></datalist></div></div>
+      <div class="campo campo-doble"><div class="campo"><span class="campo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M7 2h2v2h6V2h2v2h2.5A1.5 1.5 0 0 1 21 5.5v14a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5v-14A1.5 1.5 0 0 1 4.5 4H7zM5 9v10h14V9zm2 2h2.5v2.5H7zm3.8 0h2.5v2.5h-2.5zm3.7 0H17v2.5h-2.5zM7 14.8h2.5v2.5H7zm3.8 0h2.5v2.5h-2.5z"/></svg></span><div class="campo-in"><label for="fecha">Fecha</label><input type="date" id="fecha"></div></div><div class="campo"><span class="campo-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 2.2a7.8 7.8 0 1 0 0 15.6 7.8 7.8 0 0 0 0-15.6zM11 6.5h2v5.1l3.6 2.1-1 1.7-4.6-2.7z"/></svg></span><div class="campo-in"><label for="hora">Hora</label><input type="time" id="hora"></div></div></div>
     </div>
+    <div class="acc-rapidas" id="accRapidas"><div class="panel-dictar mini solo-tel" title="Dicta por voz. Cada pausa empieza una línea nueva. Puedes decir 'punto' o 'nueva línea'.">
+                <button type="button" class="mic-grande" id="btnMic" data-txt="Dictar por voz" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button>
+                <div class="leyenda" id="micTxt">Dictar por voz</div>
+      </div><button type="button" class="btn-clip" id="btnClipRap" aria-label="Adjuntar archivo" title="Adjuntar archivo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.5-8.4 8.4a5.5 5.5 0 0 1-7.8-7.8l8.7-8.7a3.7 3.7 0 0 1 5.2 5.2l-8.7 8.7a1.8 1.8 0 0 1-2.6-2.6l8-8"/></svg></button></div>
     <div class="visita" id="visitaPanel" style="display:none"></div>
     <div class="zona-nota">
       <div>
         <div class="cab-trab">
           <label for="nota">¿Qué se trabajó?</label>
-      <div class="panel-dictar mini" title="Dicta por voz. Cada pausa empieza una línea nueva. Puedes decir 'punto' o 'nueva línea'.">
-                <button type="button" class="mic-grande" id="btnMic" aria-label="Dictar por voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button>
-                <div class="leyenda" id="micTxt">Dictar</div>
-      </div>
+
         </div>
         <select class="lista-trabajado" id="frasesSel" aria-label="Agregar algo que se trabajó"></select>
         <div class="frases" id="frases" hidden></div>
@@ -589,8 +630,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 
     <details id="mas">
       <summary>Más detalles (opcional)</summary>
-      <div class="row4">
-        <div><label for="hora">Inicio</label><input type="time" id="hora"></div>
+      <div class="row3">
         <div><label for="horaFin">Fin</label><input type="time" id="horaFin"></div>
         <div><label for="modalidad">Modalidad</label>
           <select id="modalidad">
@@ -1390,13 +1430,13 @@ function iniciarDictado(){
   };
   r.onend=()=>{if(DICT.activo){try{r.start()}catch(e){detenerDictado()}}};
   try{r.start()}catch(e){toast("No se pudo iniciar el dictado");return}
-  DICT.rec=r;DICT.activo=true;$("btnMic").classList.add("on");$("micTxt").textContent="Detener";$("dictando").hidden=false;
+  DICT.rec=r;DICT.activo=true;$("btnMic").classList.add("on");$("micTxt").textContent="Detener";$("btnMic").dataset.txt="Detener";$("dictando").hidden=false;
 }
 function mostrarErrorDictado(m){
   $("modalCont").innerHTML=`<h3>No se pudo dictar</h3><div class="txt" style="font-family:inherit;font-size:15px;white-space:normal">${esc(m)}</div><div class="btns"><button class="btn" data-a="x" onclick="cerrarModal()">Entendido</button></div>`;
   $("modal").hidden=false;
 }
-function detenerDictado(){DICT.activo=false;try{DICT.rec&&DICT.rec.stop()}catch(e){}DICT.rec=null;$("btnMic").classList.remove("on");$("micTxt").textContent="Dictar";$("dictando").hidden=true}
+function detenerDictado(){DICT.activo=false;try{DICT.rec&&DICT.rec.stop()}catch(e){}DICT.rec=null;$("btnMic").classList.remove("on");$("micTxt").textContent="Dictar por voz";$("btnMic").dataset.txt="Dictar por voz";$("dictando").hidden=true}
 function onMic(){if(DICT.activo){detenerDictado();return}if(!cfg.dictado){avisoDictado();return}iniciarDictado()}
 
 function renderDictadoCfg(){
@@ -2381,7 +2421,7 @@ if(cfg.diseno!==3){cfg.tema="pupr";cfg.modo="claro";cfg.diseno=3;LS.set("np_cfg"
 
 
 // ================== INICIO ==================
-const TITULOS={nueva:"Nueva nota",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
+const TITULOS={nueva:"",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
 function encabezadoDe(t){
   const h=document.querySelector(".encabezado h1"),sub=document.querySelector(".encabezado .sub"),ra=document.querySelector(".encabezado .subraya");
   if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
@@ -2585,6 +2625,10 @@ $("cfgTitulos2").addEventListener("change",()=>{$("cfgTitulos").checked=$("cfgTi
 $("cfgFormato").addEventListener("change",sincFormato2);$("cfgTitulos").addEventListener("change",sincFormato2);
 $("verEjFormato").addEventListener("click",()=>irTab("plantillas"));
 setTimeout(sincFormato2,0);
+
+// solo teléfono: dictado
+(function(){try{const tel=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);document.documentElement.classList.toggle("es-tel",tel)}catch(e){}})();
+$("btnClipRap").addEventListener("click",()=>$("adjInput").click());
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
