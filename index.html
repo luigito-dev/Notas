@@ -170,7 +170,7 @@ body.oscuro .lista-trabajado{color:var(--acentoClaro)}
 .barra-formato select{width:auto;min-height:36px;padding:4px 8px;margin-left:auto;font-size:14px}
 .editor{min-height:200px;border:1.5px solid var(--line);border-radius:0 0 12px 12px;padding:14px 16px;background:var(--campo);font-size:16px;line-height:1.65;color:var(--ink);overflow-wrap:anywhere}
 .editor:empty::before{content:attr(data-ph);color:var(--muted)}
-.editor p{margin:0 0 10px}.editor h3{margin:6px 0;font-size:17px}.editor h4{margin:6px 0;font-size:15.5px}.editor ul,.editor ol{margin:0 0 10px;padding-left:22px}
+.editor p{margin:0 0 10px}.editor h3{margin:10px 0 6px;font-size:19px;font-weight:800}.editor h4{margin:8px 0 6px;font-size:16px;font-weight:700}.editor ul,.editor ol{margin:0 0 10px;padding-left:22px}
 .adjuntos{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
 .adj-chip{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:6px 6px 6px 10px;background:var(--card);font-size:14px}
 .adj-chip .ext{background:#E53935;color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:3px 5px}
@@ -573,7 +573,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
       <span class="sep"></span>
       <button data-cmd="createLink" title="Enlace" aria-label="Insertar enlace"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
       <button data-cmd="adjuntar" title="Adjuntar imagen o archivo" aria-label="Adjuntar imagen o archivo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></button>
-      <select id="formatoBloque" aria-label="Estilo del párrafo"><option value="p">Normal</option><option value="h3">Título</option><option value="h4">Subtítulo</option></select>
+      <select id="formatoBloque" aria-label="Estilo de la línea" title="Cambia la línea donde está el cursor a título, subtítulo o texto normal"><option value="p">Texto normal</option><option value="h3">Título</option><option value="h4">Subtítulo</option></select>
     </div>
     <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Aquí aparecerá la nota formal al pulsar “Redactar nota”. Puedes editarla y darle formato."></div>
     <div class="aviso-huecos" id="avisoHuecos" hidden></div>
@@ -1976,7 +1976,18 @@ $("barraFormato").addEventListener("click",e=>{
   if(c==="createLink"){let u="";try{u=prompt("Dirección del enlace (https://…)")||""}catch(err){}if(/^https?:\/\//i.test(u))document.execCommand("createLink",false,u);guardarEdicion();return}
   document.execCommand(c,false,null);guardarEdicion();
 });
-$("formatoBloque").addEventListener("change",e=>{$("resultado").focus();document.execCommand("formatBlock",false,e.target.value);e.target.value="p";guardarEdicion()});
+let RANGO_ED=null;
+function bloqueActual(){const sel=getSelection();if(!sel.rangeCount)return null;let n=sel.getRangeAt(0).startContainer;const ed=$("resultado");if(!ed.contains(n))return null;
+  while(n&&n!==ed){if(n.nodeType===1&&/^(P|H3|H4|DIV|LI)$/.test(n.tagName))return n;n=n.parentNode}return null}
+document.addEventListener("selectionchange",()=>{const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);if(!$("resultado").contains(r.startContainer))return;
+  RANGO_ED=r.cloneRange();const b=bloqueActual();const v=b&&/^H[34]$/.test(b.tagName)?b.tagName.toLowerCase():"p";if($("formatoBloque").value!==v)$("formatoBloque").value=v});
+$("formatoBloque").addEventListener("change",e=>{const v=e.target.value,ed=$("resultado");
+  if(!RANGO_ED||!ed.contains(RANGO_ED.startContainer)){toast("Primero toca dentro de la nota, en la línea que quieres cambiar");e.target.value="p";return}
+  ed.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(RANGO_ED);
+  document.execCommand("formatBlock",false,"<"+v+">");
+  RANGO_ED=getSelection().rangeCount?getSelection().getRangeAt(0).cloneRange():RANGO_ED;
+  toast(v==="h3"?"Línea convertida en título":v==="h4"?"Línea convertida en subtítulo":"Línea en texto normal");
+  ed.dispatchEvent(new Event("input",{bubbles:true}));guardarEdicion()});
 function cuerpoHtmlDe(n){return n&&n.cuerpoHtml?limpiarHTML(n.cuerpoHtml):textoAHtml(n&&n.cuerpo||"")}
 
 // ---- Archivos adjuntos (IndexedDB, protegidos con la contraseña si está activa) ----
@@ -2472,7 +2483,7 @@ function marcarHuecos(){const ed=$("resultado");if(!ed)return;
   for(const n of nodos){const frag=document.createDocumentFragment();let last=0;const re=/\[([^\]]{3,80})\]/g;let m;const t=n.nodeValue;
     while((m=re.exec(t))){frag.append(t.slice(last,m.index));const k=document.createElement("mark");k.className="hueco";k.contentEditable="false";k.tabIndex=0;k.setAttribute("role","button");k.dataset.h=huecoTipo(m[1]);k.title="Toca para rellenar";k.textContent=m[0];frag.append(k);last=m.index+m[0].length}
     frag.append(t.slice(last));n.replaceWith(frag)}
-  const nh=ed.querySelectorAll(".hueco").length;const av=$("avisoHuecos");if(av){av.hidden=!nh;av.textContent=nh?`Faltan ${nh} ${nh>1?"espacios":"espacio"} por rellenar. Toca lo marcado en amarillo.`:""}
+  const nh=ed.querySelectorAll(".hueco").length;const av=$("avisoHuecos");if(av){av.hidden=!nh;av.textContent=nh?`${nh>1?"Faltan":"Falta"} ${nh} ${nh>1?"espacios":"espacio"} por rellenar. Toca lo marcado en amarillo.`:""}
 }
 function opcionesHueco(tipo){const gen=$("genero").value,f=gen==="f",E=f?"la estudiante":"el estudiante",o=(m,fe)=>f?fe:m;
   const est=$("estudiante").value.trim();
