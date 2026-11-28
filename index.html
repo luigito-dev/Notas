@@ -1140,7 +1140,7 @@ function datos(){
     curso:$("curso").value.trim(), privada:$("notaPrivada").checked, categoria:$("categoriaSel").value, cuerpoHtml:limpiarHTML($("resultado").innerHTML),
     estudiante:nombrePropio($("estudiante").value.trim()), numero:$("numero").value.trim(), programa:$("programa").value.trim(),
     tipoManual:sel!=="auto",
-    genero:generoDe($("genero").value,$("estudiante").value), tipoId:tipo.id,
+    genero:generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value), tipoId:tipo.id,
     tipoLabel: tipo.id==="otro" ? ($("otroTipo").value.trim()||"Otra gestión") : tipo.label,
     motivo: tipo.id==="otro" ? ($("otroTipo").value.trim()? "atender lo siguiente: "+$("otroTipo").value.trim().toLowerCase() : "atender una gestión") : tipo.motivo,
     cierreTipo: tipo.cierre, modalidad:$("modalidad").value,
@@ -1153,11 +1153,24 @@ function nombrePropio(n){
   if(!n||n!==n.toLowerCase())return n;
   return n.split(/\s+/).map((w,i)=>i>0&&/^(de|del|la|las|los|y)$/.test(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
 }
-function generoDe(g,nombre){
+function generoPorTexto(t){
+  t=" "+sinAcento(String(t||"").toLowerCase()).replace(/[^a-zñ\/ ]+/g," ")+" ";
+  const F=/ (la estudiante|ella|la joven|la alumna|alumna|la participante|la senora|senora|sra|la chica|la muchacha|la consultante|la candidata|la atleta|la madre|madre|embarazada|(preocupad|interesad|motivad|ansios|nervios|tranquil|receptiv|frustrad|content|cansad|confundid|agradecid|molest|decidid|comprometid|dispuest|matriculad|acompanad|orientad|atendid|enfocad|animad|desanimad|angustiad|estresad|abrumad|sorprendid|aliviad|emocionad|entusiasmad|insegur|segur|informad|satisfech)a(s)?) /;
+  const M=/ (el estudiante|el joven|el alumno|alumno|el participante|el senor|senor|sr|el chico|el muchacho|el consultante|el candidato|el atleta|el padre|(preocupad|interesad|motivad|ansios|nervios|tranquil|receptiv|frustrad|content|cansad|confundid|agradecid|molest|decidid|comprometid|dispuest|matriculad|acompanad|orientad|atendid|enfocad|animad|desanimad|angustiad|estresad|abrumad|sorprendid|aliviad|emocionad|entusiasmad|insegur|informad|satisfech)o(s)?) /;
+  const f=(t.match(new RegExp(F.source,"g"))||[]).length,m=(t.match(new RegExp(M.source,"g"))||[]).length;
+  // "él" con acento se pierde al quitar acentos; se revisa aparte
+  return f>m?"f":m>f?"m":null;
+}
+function generoDe(g,nombre,texto){
   if(g!=="auto")return g;
-  const n=sinAcento((nombre||"").trim().split(/\s+/)[0]||"");
+  const t=texto!=null?texto:(typeof $==="function"&&$("nota")?$("nota").value+" "+(($("seguimiento")||{}).value||""):"");
+  if(/(^|[^a-záéíóúñ])él([^a-záéíóúñ]|$)/i.test(t)&&!/(^|[^a-záéíóúñ])ella([^a-záéíóúñ]|$)/i.test(t))return "m";
+  const porTexto=generoPorTexto(t);if(porTexto)return porTexto;
+  try{const gr=grupoDe(nombre,($("numero")||{}).value||"");if(gr&&gr.genero&&gr.genero!=="n"&&gr.genero!=="auto")return gr.genero}catch(e){}
+  const n=sinAcento((nombre||"").trim().split(/\s+/)[0]||"").toLowerCase();
   if(!n)return "n";
-  if(/^(joshua|josua|luca|nikita|elia|andrea|borja|jose maria)$/.test(n))return n==="andrea"?"f":"m";
+  if(/^(joshua|josua|luca|nikita|elia|borja|jose|jesus|garcia|isaias|jeremias|matias|tobias|elias|zacarias|ezequias)$/.test(n))return "m";
+  if(/^(andrea|carmen|raquel|ruth|isabel|maribel|mabel|marisol|sol|luz|pilar|rocio|beatriz|ines|lourdes|mercedes|dolores|esther|ester|noemi|abigail|miriam|yamil[eé]|jaz?mi?n|madeline|evelyn|karen|ingrid|lisbeth|elizabeth|janet|gladys|nicole|michelle|rachel|denisse|ivelisse|zuleyka|keila|leslie|naomi|ruby|joan|jennifer|kimberly|ashley|emily|shirley|beverly|sharon|allison|lizbeth|yarel[iy]s?|nilda|iris|edith|judith|lilibeth|maryluz|marisel|yaritza|keishla|coral)$/.test(n))return "f";
   return /a$/.test(n)?"f":"m";
 }
 function fechaLarga(f){if(!f)return"[fecha]";const[y,m,d]=f.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-PR",{day:"numeric",month:"long",year:"numeric"})}
@@ -1385,18 +1398,18 @@ const FRASES_DEF=[
 function partesFrase(f){const i=f.indexOf("|");return i<0?{et:f.trim(),tx:f.trim()}:{et:f.slice(0,i).trim(),tx:f.slice(i+1).trim()}}
 function renderFrases(){
   const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF);
-  const o=generoDe($("genero").value,$("estudiante").value)==="f"?"a":"o";
+  const o=generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value)==="f"?"a":"o";
   $("frases").innerHTML=l.map((f,i)=>`<button type="button" data-i="${i}" title="${esc(partesFrase(f).tx.replace(/@/g,o))}">${esc(partesFrase(f).et.replace(/@/g,o))}</button>`).join("");
   $("cfgFrases").value=l.join("\n");renderFrasesSel();
 }
 function renderFrasesSel(){
   const el=$("frasesSel");if(!el)return;const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF);
-  const o=generoDe($("genero").value,$("estudiante").value)==="f"?"a":"o";
+  const o=generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value)==="f"?"a":"o";
   el.innerHTML='<option value="">+ Agregar lo que se trabajó…</option>'+l.map((f,i)=>`<option value="${i}">${esc(partesFrase(f).et.replace(/@/g,o))}</option>`).join("");
 }
 function insertarFrase(i){
   const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF),f=l[i];if(f==null)return;
-  const g=generoDe($("genero").value,$("estudiante").value);
+  const g=generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value);
   const tx=partesFrase(f).tx.replace(/@/g,g==="f"?"a":g==="n"?"o(a)":"o");
   const t=$("nota");let v=t.value;if(v&&!v.endsWith("\n"))v+="\n";
   t.value=v+tx+"\n";t.focus();t.setSelectionRange(t.value.length,t.value.length);actualizarPanel();
@@ -2537,7 +2550,7 @@ function marcarHuecos(){const ed=$("resultado");if(!ed)return;
     frag.append(t.slice(last));n.replaceWith(frag)}
   const nh=ed.querySelectorAll(".hueco").length;const av=$("avisoHuecos");if(av){av.hidden=!nh;av.textContent=nh?`${nh>1?"Faltan":"Falta"} ${nh} ${nh>1?"espacios":"espacio"} por rellenar. Toca lo marcado en amarillo.`:""}
 }
-function opcionesHueco(tipo){const gen=$("genero").value,f=gen==="f",E=f?"la estudiante":"el estudiante",o=(m,fe)=>f?fe:m;
+function opcionesHueco(tipo){const gen=generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value),f=gen==="f",E=f?"la estudiante":"el estudiante",o=(m,fe)=>f?fe:m;
   const est=$("estudiante").value.trim();
   return {
     resp:[`Al finalizar, ${E} se mostró ${o("receptivo","receptiva")} a la orientación.`,`Al cierre de la intervención, ${E} expresó entender la información brindada.`,`Al finalizar, ${E} indicó no tener dudas adicionales.`,`Al finalizar, ${E} expresó algunas dudas, las cuales fueron aclaradas.`,`Durante la sesión, ${E} se mostró ${o("colaborador","colaboradora")} y ${o("participativo","participativa")}.`,`Al finalizar, ${E} expresó sentirse ${o("tranquilo","tranquila")} con el plan acordado.`],
