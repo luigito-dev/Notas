@@ -566,6 +566,8 @@ input[hidden]+.rel-btn{display:none}
 .blq .acc-rapidas .mic-grande::after{font-size:13.5px!important}
 #btnCancelar[hidden]{display:none}
 #editorCard .acciones{margin-top:16px}
+
+.informe-caja{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tinte);border-radius:14px;padding:12px 14px;margin:14px 0 4px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -745,6 +747,7 @@ input[hidden]+.rel-btn{display:none}
       <div><label for="mesRes">Mes</label><input type="month" id="mesRes"></div>
       <div><label>&nbsp;</label><div class="btns" style="margin-top:0"><button class="btn" id="btnCopiarMes">Copiar para Excel</button><button class="btn sec" id="btnCSVMes">Exportar CSV</button></div></div>
     </div>
+    <div class="informe-caja"><div><b>Informe para tu supervisor</b><div class="hint" style="margin:2px 0 0">Solo números y totales del mes. No incluye nombres ni el texto de las notas.</div></div><div class="btns" style="margin:0"><button class="btn" id="btnInfWord">Word</button><button class="btn sec" id="btnInfPDF">PDF / Imprimir</button></div></div>
     <div id="resumenMes"></div>
   </div>
 </section>
@@ -2786,6 +2789,40 @@ new MutationObserver(actAdjNum).observe($("adjLista"),{childList:true});actAdjNu
 function actCancelar(){$("btnCancelar").hidden=!notaActualId}
 setInterval(actCancelar,400);actCancelar();
 $("btnRedactar").addEventListener("click",()=>{if($("blqNota").classList.contains("cerrado")){$("blqNota").classList.remove("cerrado");$("blqNota").querySelector(".blq-cab").setAttribute("aria-expanded","true")}});
+
+// ===== Informe mensual para supervisor =====
+function datosInforme(m){
+  const todas=LS.get("np_notas",[]);const l=todas.filter(n=>(n.fecha||"").startsWith(m));
+  const clave=n=>normNum(n.numero)||normNom(n.estudiante)||n.id;
+  const primera={};todas.forEach(n=>{const k=clave(n),f=n.fecha||"";if(!primera[k]||f<primera[k])primera[k]=f});
+  const est=new Set(l.map(clave));let nuevos=0;est.forEach(k=>{if((primera[k]||"").startsWith(m))nuevos++});
+  const cuenta=(fn)=>{const o={};l.forEach(n=>{const k=fn(n);o[k]=(o[k]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+  const [y,mo]=m.split("-").map(Number);const ini=m+"-01",fin=isoDe(new Date(y,mo,0));
+  const prev=isoDe(new Date(y,mo-2,1)).slice(0,7);const lPrev=todas.filter(n=>(n.fecha||"").startsWith(prev)).length;
+  let citasMes=0;try{citasMes=citasEnRango(ini,fin).filter(o=>o.fecha===o.inicio).length}catch(e){}
+  let pend=0;try{pend=pendientes().filter(p=>!p.esCita).length}catch(e){}
+  const min=l.reduce((a,n)=>a+(duracionMin(n)||0),0);
+  const dias=new Set(l.map(n=>n.fecha)).size;
+  return {m,mesTxt:new Date(y,mo-1,15).toLocaleDateString("es-PR",{month:"long",year:"numeric"}),total:l.length,est:est.size,nuevos,seguimiento:est.size-nuevos,lPrev,citasMes,pend,min,dias,
+    porGestion:cuenta(n=>n.tipoLabel||"Atención al estudiante"),porModalidad:cuenta(n=>MODALIDAD_TXT[n.modalidad]||"Presencial"),porCategoria:cuenta(n=>CAT_TXT[categoriaDe(n)]||"Otra")};
+}
+function htmlInforme(d){
+  const tabla=(tit,arr)=>arr.length?`<h3>${tit}</h3><table><tr><td style="background:#062253;color:#fff;font-weight:bold">Tipo</td><td style="background:#062253;color:#fff;font-weight:bold;text-align:center;width:22%">Cantidad</td><td style="background:#062253;color:#fff;font-weight:bold;text-align:center;width:22%">Porcentaje</td></tr>${arr.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:center">${v}</td><td style="text-align:center">${Math.round(v/d.total*100)}%</td></tr>`).join("")}</table>`:"";
+  const dif=d.total-d.lPrev,difTxt=d.lPrev?(dif>0?`${dif} más que el mes anterior, que tuvo ${d.lPrev}`:dif<0?`${-dif} menos que el mes anterior, que tuvo ${d.lPrev}`:`igual que el mes anterior`):"sin datos del mes anterior";
+  const filas=[["Atenciones registradas",d.total+" · "+difTxt],["Estudiantes distintos atendidos",String(d.est)],["Estudiantes nuevos este mes",String(d.nuevos)],["Estudiantes en seguimiento",String(d.seguimiento)],["Días con atenciones",String(d.dias)],["Citas programadas en el mes",String(d.citasMes)],["Seguimientos pendientes al día de hoy",String(d.pend)]];
+  if(d.min)filas.push(["Tiempo registrado",`${Math.floor(d.min/60)} h ${d.min%60} min`]);
+  const firma=[cfg.nombre,cfg.puesto,cfg.oficina].filter(x=>(x||"").trim());
+  return `<div class="enc"><b>INFORME MENSUAL DE SERVICIOS</b><br><span>${esc(d.mesTxt.charAt(0).toUpperCase()+d.mesTxt.slice(1))}</span>${firma.length?`<br><span>${firma.map(esc).join(" · ")}</span>`:""}</div>
+  <h3>Resumen</h3><table>${filas.map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
+  ${tabla("Por tipo de gestión",d.porGestion)}${tabla("Por modalidad",d.porModalidad)}${tabla("Por categoría",d.porCategoria)}
+  <p style="font-size:10pt;color:#555;margin-top:18px">Este informe contiene solo cifras agregadas. No incluye nombres, números de estudiante ni el contenido de las notas, para proteger la confidencialidad.</p>
+  <p style="margin-top:36px">______________________________<br>${esc(cfg.nombre||"Firma")}${cfg.puesto?"<br>"+esc(cfg.puesto):""}</p>
+  <p style="font-size:10pt;color:#555">Preparado el ${esc(fechaLarga(isoDe(new Date())))}</p>`;
+}
+function informeListo(){const m=$("mesRes").value;if(!m){toast("Escoge el mes");return null}const d=datosInforme(m);if(!d.total){toast("No hay notas en ese mes");return null}return d}
+$("btnInfWord").addEventListener("click",()=>{const d=informeListo();if(!d)return;
+  descargar(`Informe_mensual_${d.m}.doc`,"﻿"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center;margin-bottom:14px}.enc b{color:#062253;font-size:14pt}table{border-collapse:collapse;width:100%;margin-bottom:12px}td{border:1px solid #999;padding:4px 8px}h3{color:#062253;font-size:12pt;border-bottom:1px solid #062253;margin:16px 0 6px}</style></head><body>${htmlInforme(d)}</body></html>`,"application/msword");toast("Informe descargado")});
+$("btnInfPDF").addEventListener("click",()=>{const d=informeListo();if(!d)return;$("printArea").innerHTML=htmlInforme(d);window.print()});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
