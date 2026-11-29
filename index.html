@@ -592,8 +592,6 @@ input[hidden]+.rel-btn{display:none}
 details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .cfg-cuerpo{padding:0 2px 18px}
 .cfg-sub{font-weight:700;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 8px}
-.colores-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px!important}
-.colores-grid button{min-height:42px!important;font-size:13.5px!important}
 .lista-ed{border:1.5px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card,#fff)}
 .lista-ed>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
 .lista-ed>summary::-webkit-details-marker{display:none}
@@ -610,9 +608,6 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .cfg-sec{border-top:0!important;margin:0!important;padding:0!important;background:none!important}
 .cfg-sec>summary,.lista-ed>summary{color:var(--ink)!important;font-weight:inherit;opacity:1!important}
 .cfg-sec>summary::before,.lista-ed>summary::before{content:none!important;display:none!important}
-.colores-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))!important}
-.colores-grid button{min-height:38px!important;padding:0 8px!important;gap:8px!important;font-size:13px!important}
-.colores-grid button .bola{width:20px!important;height:20px!important;border-radius:6px!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -936,7 +931,7 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 <div class="hint" style="margin-top:0">Lo que el estudiante debe traer o completar en cada gestión. Se usan en la página Documentos.</div><div id="listasEd"></div><div class="nueva-lista"><input id="nuevaListaNom" placeholder="Nueva gestión, ej. Readmisión"><button type="button" class="btn sec" id="btnNuevaLista">+ Crear</button></div>
 </div></details>
 <details class="cfg-sec" id="secColor"><summary><span class="cfg-ic" aria-hidden="true">🎨</span><span class="cfg-tit">Apariencia y color<small id="secColorSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
-<div class="cfg-sub">Modo</div><div class="apariencia colores" id="apariencia"></div><div class="cfg-sub">Color</div><div class="colores colores-grid" id="colores"></div>
+<div class="cfg-sub">Modo</div><div class="apariencia colores" id="apariencia"></div><div class="cfg-sub">Color</div><div class="colores" id="colores"></div>
 </div></details>
 <details class="cfg-sec" id="secClave"><summary><span class="cfg-ic" aria-hidden="true">🔒</span><span class="cfg-tit">Contraseña<small id="secClaveSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
 <div id="claveUI"></div>
