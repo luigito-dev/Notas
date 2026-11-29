@@ -578,6 +578,41 @@ input[hidden]+.rel-btn{display:none}
 .ld-it{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:6px 0;font-weight:500!important;font-size:14.5px;cursor:pointer}
 .ld-it input{width:20px;height:20px}
 #sinSeg[hidden]{display:none}
+/* Configuración por secciones */
+.cfg-lista{padding:6px 16px!important}
+.cfg-sec{border-bottom:1px solid var(--line)}
+.cfg-sec:last-child{border-bottom:0}
+.cfg-sec>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:16px 2px;cursor:pointer}
+.cfg-sec>summary::-webkit-details-marker{display:none}
+.cfg-ic{width:40px;height:40px;border-radius:12px;background:var(--tinte);display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.cfg-tit{flex:1;font-weight:800;font-size:16px;display:flex;flex-direction:column}
+.cfg-tit small{font-weight:500;font-size:13px;color:var(--muted)}
+.cfg-tit small:empty{display:none}
+.cfg-fl{color:var(--muted);transition:transform .2s}
+details[open]>summary .cfg-fl{transform:rotate(180deg)}
+.cfg-cuerpo{padding:0 2px 18px}
+.cfg-sub{font-weight:700;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 8px}
+.colores-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px!important}
+.colores-grid button{min-height:42px!important;font-size:13.5px!important}
+.lista-ed{border:1.5px solid var(--line);border-radius:14px;margin:8px 0;background:var(--card,#fff)}
+.lista-ed>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.lista-ed>summary::-webkit-details-marker{display:none}
+.lista-ed>summary b{flex:1}
+.le-items{padding:0 12px}
+.le-it{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.le-it input{flex:1;min-height:42px}
+.le-x{background:none;border:0;color:var(--muted);font-size:16px;min-width:40px;min-height:40px;cursor:pointer}
+.le-nuevo,.nueva-lista{display:flex;gap:8px;padding:4px 12px 0}
+.nueva-lista{padding:8px 0 0}
+.le-nuevo input,.nueva-lista input{flex:1;min-height:42px}
+.le-borrar{color:#B91C1C!important;margin:6px 12px 10px;font-size:13px}
+
+.cfg-sec{border-top:0!important;margin:0!important;padding:0!important;background:none!important}
+.cfg-sec>summary,.lista-ed>summary{color:var(--ink)!important;font-weight:inherit;opacity:1!important}
+.cfg-sec>summary::before,.lista-ed>summary::before{content:none!important;display:none!important}
+.colores-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))!important}
+.colores-grid button{min-height:38px!important;padding:0 8px!important;gap:8px!important;font-size:13px!important}
+.colores-grid button .bola{width:20px!important;height:20px!important;border-radius:6px!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -761,12 +796,7 @@ input[hidden]+.rel-btn{display:none}
   <div id="docLista"></div>
   <div class="btns"><button class="btn" id="docANota">Añadir lo que falta a la nota</button><button class="btn sec" id="docLimpiar">Desmarcar todo</button></div>
 </div>
-<div class="card">
-  <h2>Editar listas</h2>
-  <div class="hint" style="margin-top:-6px">Una gestión por línea, así: <b>gestión: documento; documento</b>. Las listas iniciales son ejemplos; ajústalas a lo que pide la universidad.</div>
-  <textarea id="cfgListasDoc" rows="7" style="margin-top:8px"></textarea>
-  <div class="btns"><button class="btn sec" id="docGuardar">Guardar listas</button></div>
-</div>
+<div class="btns" style="margin:0 4px"><button class="btn-link" id="irEditarListas">⚙️ Editar estas listas en Configuración</button></div>
 </section>
 <section class="tab" id="tab-resumen">
   <div class="card resumen">
@@ -887,9 +917,9 @@ input[hidden]+.rel-btn{display:none}
 
 <!-- ============ CONFIGURACIÓN ============ -->
 <section class="tab" id="tab-config">
-<div class="card">
-  <h2>Formato de la nota</h2>
-  <label for="cfgFormato2">Modelo que usará la app para redactar tus notas</label>
+<div class="card cfg-lista">
+<details class="cfg-sec" id="secFormato"><summary><span class="cfg-ic" aria-hidden="true">📝</span><span class="cfg-tit">Formato de la nota<small id="secFormatoSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<label for="cfgFormato2">Modelo que usará la app para redactar tus notas</label>
   <select id="cfgFormato2">
         <option value="pirp">PIRP · Problema, Intervención, Respuesta, Plan</option>
         <option value="dap">DAP · Datos, Evaluación, Plan</option>
@@ -901,27 +931,27 @@ input[hidden]+.rel-btn{display:none}
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="cfgTitulos2"> Mostrar el nombre de cada parte en la nota</label>
   <div class="hint" id="formatoDesc2"></div>
   <div class="btns"><button class="btn sec" id="verEjFormato">Ver ejemplo y frases frecuentes →</button></div>
-</div>
-<div class="card">
-  <h2>Color de la app</h2>
-  <div class="apariencia colores" id="apariencia"></div>
-  <div class="colores" id="colores"></div>
-</div>
-<div class="grid">
-  <div class="card">
-    <h2>Contraseña</h2>
-    <div id="claveUI"></div>
-    <h2 style="margin-top:22px">Dictado por voz</h2>
-    <div id="dictadoCfg"></div>
-    <h2 style="margin-top:22px">Datos para la firma</h2>
-    <label>Tu nombre</label><input id="cfgNombre" placeholder="Ej. Luigui …">
+</div></details>
+<details class="cfg-sec" id="secListas"><summary><span class="cfg-ic" aria-hidden="true">📋</span><span class="cfg-tit">Listas de documentos<small id="secListasSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<div class="hint" style="margin-top:0">Lo que el estudiante debe traer o completar en cada gestión. Se usan en la página Documentos.</div><div id="listasEd"></div><div class="nueva-lista"><input id="nuevaListaNom" placeholder="Nueva gestión, ej. Readmisión"><button type="button" class="btn sec" id="btnNuevaLista">+ Crear</button></div>
+</div></details>
+<details class="cfg-sec" id="secColor"><summary><span class="cfg-ic" aria-hidden="true">🎨</span><span class="cfg-tit">Apariencia y color<small id="secColorSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<div class="cfg-sub">Modo</div><div class="apariencia colores" id="apariencia"></div><div class="cfg-sub">Color</div><div class="colores colores-grid" id="colores"></div>
+</div></details>
+<details class="cfg-sec" id="secClave"><summary><span class="cfg-ic" aria-hidden="true">🔒</span><span class="cfg-tit">Contraseña<small id="secClaveSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<div id="claveUI"></div>
+</div></details>
+<details class="cfg-sec" id="secDictado"><summary><span class="cfg-ic" aria-hidden="true">🎤</span><span class="cfg-tit">Dictado por voz<small id="secDictadoSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<div id="dictadoCfg"></div>
+</div></details>
+<details class="cfg-sec" id="secFirma"><summary><span class="cfg-ic" aria-hidden="true">✍️</span><span class="cfg-tit">Datos para la firma<small id="secFirmaSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<label>Tu nombre</label><input id="cfgNombre" placeholder="Ej. Luigui …">
     <label>Puesto</label><input id="cfgPuesto" placeholder="Ej. Consejero Académico">
     <label>Oficina (opcional)</label><input id="cfgOficina" placeholder="Déjalo en blanco si no quieres que aparezca">
     <div class="btns"><button class="btn" id="btnCfgGuardar">Guardar configuración</button></div>
-  </div>
-  <div class="card">
-    <h2>IA local (opcional)</h2>
-    <label class="chk"><input type="checkbox" id="cfgUsarIA" checked> Usar la IA local cuando esté disponible</label>
+</div></details>
+<details class="cfg-sec" id="secIA"><summary><span class="cfg-ic" aria-hidden="true">🤖</span><span class="cfg-tit">IA local (opcional)<small id="secIASub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<label class="chk"><input type="checkbox" id="cfgUsarIA" checked> Usar la IA local cuando esté disponible</label>
     <label>Dirección de Ollama</label><input id="cfgURL" value="http://localhost:11434">
     <label>Modelo</label>
     <select id="cfgModelo"><option value="">(prueba la conexión para ver tus modelos)</option></select>
@@ -931,7 +961,7 @@ input[hidden]+.rel-btn{display:none}
     </div>
     <div class="hint" id="probarMsg"></div>
     <div class="aviso">La IA corre dentro de tu computadora. Esta página tiene un bloqueo técnico que impide conectarse a cualquier sitio de internet; solo puede comunicarse con Ollama en este mismo equipo. La única excepción es el dictado por voz, y solo si tú lo activas.</div>
-  </div>
+</div></details>
 </div>
 </section>
 
@@ -2561,7 +2591,7 @@ function encabezadoDe(t){
   if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
   else{h.textContent=TITULOS[t]||"";sub.hidden=true;ra.style.display="none"}
 }
-function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();if(t==="documentos"){renderDocs();$("cfgListasDoc").value=listasATexto(listasDoc())}window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
+function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();if(t==="documentos")renderDocs();if(t==="config")renderListasEd();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
 encabezadoDe("inicio");
 $("tipo").innerHTML='<option value="auto">Detectar automáticamente</option>'+TIPOS.filter(t=>!t.oculto).map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
@@ -2902,16 +2932,37 @@ function renderDocs(){const L=listasDoc(),ks=Object.keys(L);if(!ks.length){$("do
 document.addEventListener("click",e=>{if(!e.target.closest)return;
   const t=e.target.closest("[data-doct]");if(t){DOC_T=t.dataset.doct;renderDocs();return}
   if(e.target.closest("#docLimpiar")){document.querySelectorAll("#docLista [data-ld]").forEach(x=>x.checked=false);return}
-  if(e.target.closest("#docGuardar")){LS.set("np_listasDoc",textoAListas($("cfgListasDoc").value));renderDocs();toast("Listas guardadas");return}
   if(e.target.closest("#docANota")){const l=listasDoc()[DOC_T]||[];const sel=[...document.querySelectorAll("#docLista [data-ld]:checked")].map(x=>{const v=l[+x.dataset.ld];return v.charAt(0).toLowerCase()+v.slice(1)});
     if(!sel.length){toast("Marca primero lo que falta entregar");return}
     const txt="entregará "+(sel.length>1?sel.slice(0,-1).join(", ")+" y "+sel[sel.length-1]:sel[0]);const ta=$("nota");ta.value=ta.value.replace(/\s*$/,"")+(ta.value.trim()?"\n":"")+txt+"\n";ta.dispatchEvent(new Event("input",{bubbles:true}));irTab("nueva");toast("Añadido a lo trabajado de la nota")}});
 // editar listas en Plantillas
 function listasATexto(o){return Object.entries(o).map(([k,v])=>`${TIPO_NOM[k]||k}: ${v.join("; ")}`).join("\n")}
 function textoAListas(t){const inv=Object.fromEntries(Object.entries(TIPO_NOM).map(([k,v])=>[sinAcento(v),k]));const o={};t.split("\n").forEach(l=>{const m=l.split(":");if(m.length<2)return;const k=inv[sinAcento(m[0].trim().toLowerCase())]||sinAcento(m[0].trim().toLowerCase());const it=m.slice(1).join(":").split(";").map(x=>x.trim()).filter(Boolean);if(it.length)o[k]=it});return o}
-$("cfgListasDoc").value=listasATexto(listasDoc());
+
 // refrescar
 const _rd2=refrescarDash;refrescarDash=function(){_rd2.apply(this,arguments);try{renderSinSeg()}catch(e){console.error(e)}};setTimeout(()=>{try{renderSinSeg()}catch(e){}},80);
+
+// ===== Configuración por secciones y editor de listas =====
+function nomLista(k){const n=TIPO_NOM[k]||k;return n.charAt(0).toUpperCase()+n.slice(1)}
+function guardarListas(L,msg){LS.set("np_listasDoc",L);try{renderDocs()}catch(e){}if(msg)toast(msg)}
+function renderListasEd(){const el=$("listasEd");if(!el)return;const L=listasDoc(),abiertas=new Set([...el.querySelectorAll("details[open]")].map(d=>d.dataset.k));
+  el.innerHTML=Object.entries(L).map(([k,v])=>`<details class="lista-ed" data-k="${esc(k)}"${abiertas.has(k)?" open":""}><summary><b>${esc(nomLista(k))}</b><span class="hint" style="margin:0">${v.length} ${v.length===1?"documento":"documentos"}</span><span class="cfg-fl" aria-hidden="true">▾</span></summary>
+   <div class="le-items">${v.map((x,i)=>`<div class="le-it"><input value="${esc(x)}" data-leed="${i}" aria-label="Documento ${i+1}"><button type="button" class="le-x" data-lequitar="${i}" aria-label="Quitar ${esc(x)}">✕</button></div>`).join("")}</div>
+   <div class="le-nuevo"><input placeholder="Añadir documento" data-lenuevo aria-label="Nuevo documento para ${esc(nomLista(k))}"><button type="button" class="btn sec" data-leadd>+ Añadir</button></div>
+   <button type="button" class="btn-link le-borrar" data-leborrar>Eliminar la lista "${esc(nomLista(k))}"</button></details>`).join("")||'<div class="vacío">No hay listas todavía.</div>';
+  const n=Object.keys(L).length;$("secListasSub").textContent=n+" "+(n===1?"lista":"listas")}
+$("listasEd").addEventListener("change",e=>{const inp=e.target.closest("[data-leed]");if(!inp)return;const k=inp.closest(".lista-ed").dataset.k,L=listasDoc();const v=inp.value.trim();if(!v){toast("Escribe el documento o tócale ✕ para quitarlo");return}L[k][+inp.dataset.leed]=v;guardarListas(L,"Guardado")});
+$("listasEd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-lenuevo]")){e.preventDefault();e.target.closest(".lista-ed").querySelector("[data-leadd]").click()}});
+$("listasEd").addEventListener("click",e=>{const d=e.target.closest(".lista-ed");if(!d)return;const k=d.dataset.k,L=listasDoc();
+  const q=e.target.closest("[data-lequitar]");if(q){L[k].splice(+q.dataset.lequitar,1);guardarListas(L,"Documento quitado");renderListasEd();return}
+  if(e.target.closest("[data-leadd]")){const inp=d.querySelector("[data-lenuevo]"),v=inp.value.trim();if(!v){toast("Escribe el documento");inp.focus();return}L[k].push(v);guardarListas(L,"Documento añadido");renderListasEd();const n=$("listasEd").querySelector(`.lista-ed[data-k="${CSS.escape(k)}"] [data-lenuevo]`);if(n)n.focus();return}
+  const b=e.target.closest("[data-leborrar]");if(b){if(b.dataset.seguro!=="1"){b.dataset.seguro="1";b.textContent="Toca otra vez para confirmar";return}delete L[k];guardarListas(L,"Lista eliminada");renderListasEd()}});
+$("btnNuevaLista").addEventListener("click",()=>{const v=$("nuevaListaNom").value.trim();if(!v){toast("Escribe el nombre de la gestión");return}const L=listasDoc(),k=v.toLowerCase();if(L[k]){toast("Ya existe esa lista");return}L[k]=[];guardarListas(L,"Lista creada");$("nuevaListaNom").value="";renderListasEd();const d=$("listasEd").querySelector(`.lista-ed[data-k="${CSS.escape(k)}"]`);if(d){d.open=true;d.querySelector("[data-lenuevo]").focus()}});
+$("nuevaListaNom").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("btnNuevaLista").click()}});
+$("irEditarListas").addEventListener("click",()=>{irTab("config");const d=$("secListas");d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)});
+function subtitulosCfg(){try{$("secFormatoSub").textContent=(FORMATOS[cfg.formato]||FORMATOS.pirp).nombre;$("secColorSub").textContent=(cfg.modo==="claro"?"Claro":"Oscuro")+(TEMAS[cfg.tema]?" · "+TEMAS[cfg.tema].n:"");$("secFirmaSub").textContent=cfg.nombre||"";$("secClaveSub").textContent=CIFRA&&CIFRA.activa?"Activada":"Sin contraseña"}catch(e){}}
+document.addEventListener("change",subtitulosCfg);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tab-config"))setTimeout(subtitulosCfg,50)});
+setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
