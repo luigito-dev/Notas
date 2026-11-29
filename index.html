@@ -506,6 +506,33 @@ html:not(.es-tel) .acc-rapidas{justify-content:flex-end;margin-top:8px}
 .cab-trab .acc-rapidas .mic-grande::after{font-size:13px!important}
 .cab-trab .btn-clip{width:36px!important;height:36px!important;border-radius:10px}
 .cab-trab .btn-clip svg{width:19px;height:19px}
+/* reloj de ruedas */
+.rel-oculto{display:none!important}
+.rel-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:0 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card,#fff);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.rel-btn.vacio .rel-txt{color:var(--muted)}
+.rel-btn:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+input[hidden]+.rel-btn{display:none}
+.cita-fh .rel-btn{flex:1}
+.reloj-fondo{position:fixed;inset:0;background:rgba(6,18,40,.45);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.reloj-fondo[hidden]{display:none}
+@media(min-width:700px){.reloj-fondo{align-items:center}}
+.reloj-hoja{background:var(--card,#fff);color:var(--ink);width:100%;max-width:380px;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.reloj-hoja{border-radius:22px}}
+.reloj-cab{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:8px}
+.reloj-x{background:none;border:0;font-size:20px;cursor:pointer;color:var(--muted);min-width:40px;min-height:40px}
+.reloj-ruedas{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:200px;user-select:none}
+.reloj-franja{position:absolute;left:0;right:0;top:80px;height:40px;background:var(--tinte);border-radius:12px;pointer-events:none}
+.rueda{position:relative;height:200px;width:72px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none;z-index:1;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.rueda::-webkit-scrollbar{display:none}
+.rueda:focus-visible{outline:2px solid var(--acento);border-radius:10px}
+.rueda-pad{height:80px}
+.rueda-it{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:19px;color:var(--muted);cursor:pointer;font-variant-numeric:tabular-nums}
+.rueda-it.cerca{font-size:20px;color:var(--ink);opacity:.6}
+.rueda-it.sel{font-size:26px;font-weight:800;color:var(--ink);opacity:1}
+.rueda-ap{width:78px}.rueda-ap .rueda-it{font-size:16px}.rueda-ap .rueda-it.sel{font-size:19px}
+.reloj-dos{font-size:26px;font-weight:800;z-index:1;margin-top:-4px}
+.reloj-conf{text-align:center;color:var(--acento);font-weight:700;margin:10px 0 6px}
+.reloj-btns{display:flex;gap:10px}.reloj-btns .btn{flex:1;min-height:46px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -884,6 +911,20 @@ html:not(.es-tel) .acc-rapidas{justify-content:flex-end;margin-top:8px}
     <button class="btn" type="submit" id="btnEntrar">Entrar</button>
     <div class="hint">Tus notas están guardadas en clave en este equipo.</div>
   </form>
+</div>
+<div class="reloj-fondo" id="relojFondo" hidden>
+  <div class="reloj-hoja" role="dialog" aria-modal="true" aria-labelledby="relojTit">
+    <div class="reloj-cab"><b id="relojTit">Hora</b><button type="button" class="reloj-x" id="relojCerrar" aria-label="Cerrar">✕</button></div>
+    <div class="reloj-ruedas" id="relojRuedas">
+      <div class="reloj-franja" aria-hidden="true"></div>
+      <div class="rueda" id="ruedaH" tabindex="0" role="listbox" aria-label="Hora"></div>
+      <div class="reloj-dos" aria-hidden="true">:</div>
+      <div class="rueda" id="ruedaM" tabindex="0" role="listbox" aria-label="Minutos"></div>
+      <div class="rueda rueda-ap" id="ruedaAP" tabindex="0" role="listbox" aria-label="a. m. o p. m."></div>
+    </div>
+    <div class="reloj-conf" id="relojConf"></div>
+    <div class="reloj-btns"><button type="button" class="btn sec" id="relojQuitar">Quitar hora</button><button type="button" class="btn" id="relojListo">Listo</button></div>
+  </div>
 </div>
 <div id="modal" class="modal" hidden><div class="caja" role="dialog" aria-modal="true"><button class="cerrar" id="cerrarModal" title="Cerrar" aria-label="Cerrar">×</button><div id="modalCont"></div></div></div>
 <div id="printArea"></div>
@@ -2654,6 +2695,50 @@ setTimeout(sincFormato2,0);
 // solo teléfono: dictado
 (function(){try{const tel=matchMedia("(pointer:coarse)").matches||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);document.documentElement.classList.toggle("es-tel",tel)}catch(e){}})();
 $("btnClipRap").addEventListener("click",()=>$("adjInput").click());
+
+// ===== Reloj de ruedas (como en el Organizador) =====
+const RJ={inp:null,H:40,REP:7};
+const _descVal=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+function relojTexto(v){if(!v)return "Elegir hora";const[h,m]=v.split(":").map(Number);if(isNaN(h))return "Elegir hora";const ap=h<12?"a. m.":"p. m.";return `${(h%12)||12}:${String(m).padStart(2,"0")} ${ap}`}
+function relojar(inp){if(inp.dataset.reloj)return;inp.dataset.reloj="1";inp.classList.add("rel-oculto");
+  const b=document.createElement("button");b.type="button";b.className="rel-btn";b.setAttribute("aria-label",(inp.getAttribute("aria-label")||(inp.labels&&inp.labels[0]&&inp.labels[0].textContent)||"Hora")+": cambiar");
+  b.innerHTML=`<span class="rel-txt"></span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  inp.after(b);const act=()=>{b.querySelector(".rel-txt").textContent=relojTexto(_descVal.get.call(inp));b.classList.toggle("vacio",!_descVal.get.call(inp))};
+  Object.defineProperty(inp,"value",{configurable:true,get(){return _descVal.get.call(inp)},set(v){_descVal.set.call(inp,v);act()}});
+  inp.addEventListener("change",act);inp.addEventListener("input",act);act();
+  b.addEventListener("click",()=>abrirReloj(inp));
+  if(inp.labels)[...inp.labels].forEach(l=>l.addEventListener("click",e=>{e.preventDefault();abrirReloj(inp)}));
+}
+function llenarRueda(el,items){el.innerHTML=`<div class="rueda-pad"></div>`+items.map((t,i)=>`<div class="rueda-it" data-i="${i}" role="option">${t}</div>`).join("")+`<div class="rueda-pad"></div>`}
+function ruedaIndice(el){return Math.round(el.scrollTop/RJ.H)}
+function ruedaIr(el,i,suave){el.scrollTo({top:i*RJ.H,behavior:suave?"smooth":"auto"})}
+const HORAS=[...Array(12)].map((_,i)=>String(i+1)),MINS=[...Array(12)].map((_,i)=>String(i*5).padStart(2,"0"));
+function prepRuedas(){
+  llenarRueda($("ruedaH"),Array(RJ.REP).fill(HORAS).flat());llenarRueda($("ruedaM"),Array(RJ.REP).fill(MINS).flat());llenarRueda($("ruedaAP"),["a. m.","p. m."]);
+  [["ruedaH",12],["ruedaM",12],["ruedaAP",0]].forEach(([id,ciclo])=>{const el=$(id);let t;
+    el.addEventListener("scroll",()=>{marcarRueda(el);clearTimeout(t);t=setTimeout(()=>{if(ciclo){const i=ruedaIndice(el),mid=Math.floor(RJ.REP/2)*ciclo,v=((i%ciclo)+ciclo)%ciclo;if(i<ciclo||i>=ciclo*(RJ.REP-1))ruedaIr(el,mid+v,false)}relojConfirmar()},120)});
+    el.addEventListener("click",e=>{const it=e.target.closest(".rueda-it");if(it)ruedaIr(el,+it.dataset.i,true)});
+    el.addEventListener("keydown",e=>{if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ruedaIr(el,ruedaIndice(el)+(e.key==="ArrowDown"?1:-1),true)}});
+  });
+}
+function marcarRueda(el){const i=ruedaIndice(el);el.querySelectorAll(".rueda-it").forEach(x=>{const d=Math.abs(+x.dataset.i-i);x.classList.toggle("sel",d===0);x.classList.toggle("cerca",d===1)})}
+function relojValor(){const h12=+HORAS[ruedaIndice($("ruedaH"))%12],m=+MINS[ruedaIndice($("ruedaM"))%12],pm=ruedaIndice($("ruedaAP"))>=1;const h=h12%12+(pm?12:0);return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")}
+function relojConfirmar(){$("relojConf").textContent="✓ "+relojTexto(relojValor())}
+function abrirReloj(inp){if(!$("ruedaH").children.length)prepRuedas();RJ.inp=inp;
+  const lab=(inp.labels&&inp.labels[0]&&inp.labels[0].textContent.replace(/:$/,""))||inp.getAttribute("aria-label")||"Hora";$("relojTit").textContent=lab;
+  let v=_descVal.get.call(inp);if(!v){const d=new Date();d.setMinutes(Math.ceil(d.getMinutes()/5)*5,0,0);v=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
+  const[h,m]=v.split(":").map(Number);$("relojFondo").hidden=false;document.body.classList.add("reloj-abierto");
+  requestAnimationFrame(()=>{const mid=Math.floor(RJ.REP/2)*12;ruedaIr($("ruedaH"),mid+((h%12)||12)-1);ruedaIr($("ruedaM"),mid+Math.round(m/5)%12);ruedaIr($("ruedaAP"),h>=12?1:0);["ruedaH","ruedaM","ruedaAP"].forEach(i=>marcarRueda($(i)));relojConfirmar();$("ruedaH").focus({preventScroll:true})});
+}
+function cerrarReloj(){$("relojFondo").hidden=true;document.body.classList.remove("reloj-abierto");const b=RJ.inp&&RJ.inp.nextElementSibling;RJ.inp=null;if(b&&b.classList.contains("rel-btn"))b.focus({preventScroll:true})}
+function ponerReloj(v){const inp=RJ.inp;if(!inp)return;inp.value=v;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}));cerrarReloj()}
+$("relojListo").addEventListener("click",()=>ponerReloj(relojValor()));
+$("relojQuitar").addEventListener("click",()=>ponerReloj(""));
+$("relojCerrar").addEventListener("click",cerrarReloj);
+$("relojFondo").addEventListener("click",e=>{if(e.target.id==="relojFondo")cerrarReloj()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("relojFondo").hidden){e.stopPropagation();cerrarReloj()}},true);
+document.querySelectorAll('input[type=time]').forEach(relojar);
+new MutationObserver(()=>document.querySelectorAll('input[type=time]:not([data-reloj])').forEach(relojar)).observe(document.body,{childList:true,subtree:true});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
