@@ -338,7 +338,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
   nav{flex-direction:row;width:100%;justify-content:space-around;gap:0}
   nav button{flex-direction:column;gap:3px;font-size:11px;padding:6px 2px;min-height:56px;flex:1;justify-content:center;text-align:center;border-radius:12px}
   nav button svg{width:22px;height:22px}
-  nav button[data-tab="resumen"],nav button[data-tab="carpetas"],nav button[data-tab="plantillas"],nav button[data-tab="archivos"],nav button[data-tab="config"],nav button[data-tab="ayuda"]{display:none}
+  nav button[data-tab="resumen"],nav button[data-tab="documentos"],nav button[data-tab="carpetas"],nav button[data-tab="plantillas"],nav button[data-tab="archivos"],nav button[data-tab="config"],nav button[data-tab="ayuda"]{display:none}
   .solo-movil{display:flex!important}
   main{padding:16px 12px 100px}
   .olas-fondo{width:220px}
@@ -568,6 +568,16 @@ input[hidden]+.rel-btn{display:none}
 #editorCard .acciones{margin-top:16px}
 
 .informe-caja{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--tinte);border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+
+.doc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#docLista{background:var(--tinte);border-radius:14px;padding:8px 14px 12px}
+.lista-doc{background:var(--tinte);border-radius:14px;padding:10px 12px;margin:8px 0 4px}
+.lista-doc[hidden]{display:none}
+.ld-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ld-x{background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;min-width:36px;min-height:36px}
+.ld-it{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:6px 0;font-weight:500!important;font-size:14.5px;cursor:pointer}
+.ld-it input{width:20px;height:20px}
+#sinSeg[hidden]{display:none}
 </style>
 </head>
 <body class="tema-pupr">
@@ -580,6 +590,7 @@ input[hidden]+.rel-btn{display:none}
     <button data-tab="nueva"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>Nueva nota</button>
     <button data-tab="historial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8M8 9h2"/></svg>Mis Notas</button>
     <button data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01" stroke-width="3"/></svg>Calendario</button>
+    <button data-tab="documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11l1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3M15 12h1.5M15 17.5h1.5"/></svg>Documentos</button>
     <button data-tab="resumen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="11" width="4.5" height="10" rx="1"/><rect x="9.75" y="4" width="4.5" height="17" rx="1"/><rect x="16.5" y="8" width="4.5" height="13" rx="1"/></svg>Resumen</button>
     <button data-tab="carpetas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/><circle cx="17.5" cy="9" r="3"/><path d="M17.5 13.5c3 0 5.5 2 5.5 5.5h-5c0-2-.7-4-2.3-5.2.6-.2 1.2-.3 1.8-.3z"/></svg>Estudiantes</button>
     <button data-tab="plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Plantillas</button>
@@ -621,6 +632,7 @@ input[hidden]+.rel-btn{display:none}
     <button class="atajo t5" id="tExportar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19.5h16"/></svg><b>Exportar Notas</b></button>
   </div>
   <div class="card agenda-hoy" id="agendaHoy"></div>
+  <div class="card agenda-hoy" id="sinSeg" hidden></div>
   <div class="widgets">
 
   <div class="card mini">
@@ -661,6 +673,7 @@ input[hidden]+.rel-btn{display:none}
           <label class="chip chip-az chip-sel">+ Frase<select class="lista-trabajado" id="frasesSel" aria-label="Agregar algo que se trabajó"></select></label>
           <button type="button" class="chip chip-az" id="btnAdj"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 17.8 8a4.5 4.5 0 0 1-.3 10"/><path d="M12 12v8M8.8 15 12 11.8 15.2 15"/></svg><span>Adjuntar</span><span class="adj-num" id="adjNum">0</span></button>
           <input type="file" id="adjInput" multiple hidden>
+          <button type="button" class="chip chip-az solo-tel" id="btnEscanear">📷 Escanear</button><input type="file" id="escInput" accept="image/*" capture="environment" hidden>
         </div>
         <div class="frases" id="frases" hidden></div>
         <div id="adjLista" class="adj-lista"></div>
@@ -699,6 +712,7 @@ input[hidden]+.rel-btn{display:none}
       <div class="blq-cuerpo">
         <div class="chips-fila">
           <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
+          <button type="button" class="chip" id="btnReferir">✉️ Referir</button>
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
         </div>
         <div class="barra-formato" id="barraFormato" hidden role="toolbar" aria-label="Formato del texto">
@@ -739,6 +753,21 @@ input[hidden]+.rel-btn{display:none}
 </section>
 
 <!-- ============ RESUMEN ============ -->
+<section class="tab" id="tab-documentos">
+<div class="card">
+  <h2>Lista de cotejo por gestión</h2>
+  <div class="hint" style="margin-top:-6px">Lo que el estudiante debe traer o completar en cada gestión. Úsalo como lista de cotejo durante la cita.</div>
+  <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Gestión"></div>
+  <div id="docLista"></div>
+  <div class="btns"><button class="btn" id="docANota">Añadir lo que falta a la nota</button><button class="btn sec" id="docLimpiar">Desmarcar todo</button></div>
+</div>
+<div class="card">
+  <h2>Editar listas</h2>
+  <div class="hint" style="margin-top:-6px">Una gestión por línea, así: <b>gestión: documento; documento</b>. Las listas iniciales son ejemplos; ajústalas a lo que pide la universidad.</div>
+  <textarea id="cfgListasDoc" rows="7" style="margin-top:8px"></textarea>
+  <div class="btns"><button class="btn sec" id="docGuardar">Guardar listas</button></div>
+</div>
+</section>
 <section class="tab" id="tab-resumen">
   <div class="card resumen">
     <h2>Resumen del mes</h2>
@@ -1958,7 +1987,7 @@ function verNota(id){
   $("modalCont").innerHTML=`<h3>${esc(n.estudiante||"[sin nombre]")}${n.numero?" · ID "+esc(n.numero):""}${n.curso?" – "+esc(n.curso):""}${n.privada?' <span class="tag-prior" style="background:#E2E8F2;color:#0B1F44">Nota privada</span>':""}</h3>
   <div class="hint">${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} · ${esc(MODALIDAD_TXT[n.modalidad]||"")}</div>
   ${n.cuerpoHtml?`<div class="txt html">${limpiarHTML(n.cuerpoHtml)}</div>`:`<div class="txt">${esc(n.cuerpo)}</div>`}<div id="modalAdj"></div>
-  <div class="btns"><button class="btn" data-a="abrir" data-id="${n.id}">Editar</button><button class="btn sec" data-a="copiarN" data-id="${n.id}">Copiar</button><button class="btn sec" data-a="imp" data-id="${n.id}">Imprimir / PDF</button><button class="btn sec" data-a="word" data-id="${n.id}">Word</button><button class="btn del" data-a="borrar" data-id="${n.id}">Borrar</button></div>`;
+  <div class="btns"><button class="btn" data-a="abrir" data-id="${n.id}">Editar</button><button class="btn sec" data-a="copiarN" data-id="${n.id}">Copiar</button><button class="btn sec" data-a="imp" data-id="${n.id}">Imprimir / PDF</button><button class="btn sec" data-a="referir" data-id="${n.id}">✉️ Referir</button><button class="btn sec" data-a="word" data-id="${n.id}">Word</button><button class="btn del" data-a="borrar" data-id="${n.id}">Borrar</button></div>`;
   $("modal").hidden=false;
 }
 function cerrarModal(){$("modal").hidden=true}
@@ -2281,7 +2310,7 @@ document.querySelector(".vista-sel").addEventListener("click",e=>{const b=e.targ
   document.querySelectorAll(".vista-sel button").forEach(x=>x.classList.toggle("act",x===b));
   const g=b.dataset.vista==="grupos";$("misNotasCard").hidden=g;$("grupoCard").hidden=!g;if(g)render();else renderInicio()});
 document.querySelector("[data-mas]").addEventListener("click",e=>{e.stopPropagation();
-  const it=[["resumen","Resumen"],["carpetas","Estudiantes"],["plantillas","Plantillas"],["archivos","Archivos"],["config","Configuración"],["ayuda","Ayuda"]];
+  const it=[["resumen","Resumen"],["documentos","Documentos"],["carpetas","Estudiantes"],["plantillas","Plantillas"],["archivos","Archivos"],["config","Configuración"],["ayuda","Ayuda"]];
   $("modalCont").innerHTML=`<h3>Más</h3><div class="mas-lista">${it.map(([k,n])=>`<button data-irtab="${k}">${document.querySelector(`nav button[data-tab="${k}"] svg`).outerHTML}${n}</button>`).join("")}</div>`;$("modal").hidden=false});
 $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){INI.cat=b.dataset.cat;renderInicio()}});
 $("chipDiaWrap").addEventListener("click",e=>{if(e.target.closest("[data-quitardia]")){INI.dia=null;CAL.sel=null;renderInicio();renderCalMini()}});
@@ -2526,13 +2555,13 @@ if(cfg.diseno!==3){cfg.tema="pupr";cfg.modo="claro";cfg.diseno=3;LS.set("np_cfg"
 
 
 // ================== INICIO ==================
-const TITULOS={nueva:"",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
+const TITULOS={nueva:"",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",documentos:"Documentos",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
 function encabezadoDe(t){
   const h=document.querySelector(".encabezado h1"),sub=document.querySelector(".encabezado .sub"),ra=document.querySelector(".encabezado .subraya");
   if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
   else{h.textContent=TITULOS[t]||"";sub.hidden=true;ra.style.display="none"}
 }
-function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
+function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();if(t==="documentos"){renderDocs();$("cfgListasDoc").value=listasATexto(listasDoc())}window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
 encabezadoDe("inicio");
 $("tipo").innerHTML='<option value="auto">Detectar automáticamente</option>'+TIPOS.filter(t=>!t.oculto).map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
@@ -2823,6 +2852,66 @@ function informeListo(){const m=$("mesRes").value;if(!m){toast("Escoge el mes");
 $("btnInfWord").addEventListener("click",()=>{const d=informeListo();if(!d)return;
   descargar(`Informe_mensual_${d.m}.doc`,"﻿"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center;margin-bottom:14px}.enc b{color:#062253;font-size:14pt}table{border-collapse:collapse;width:100%;margin-bottom:12px}td{border:1px solid #999;padding:4px 8px}h3{color:#062253;font-size:12pt;border-bottom:1px solid #062253;margin:16px 0 6px}</style></head><body>${htmlInforme(d)}</body></html>`,"application/msword");toast("Informe descargado")});
 $("btnInfPDF").addEventListener("click",()=>{const d=informeListo();if(!d)return;$("printArea").innerHTML=htmlInforme(d);window.print()});
+
+// ===== 1. Referido por correo =====
+const OFICINAS_DEF=[{n:"Asistencia Económica",e:""},{n:"Registraduría",e:""},{n:"Acomodo Razonable",e:""},{n:"Recaudaciones",e:""},{n:"Decanato de Estudiantes",e:""}];
+function oficinas(){return LS.get("np_oficinas",OFICINAS_DEF)}
+function modalReferir(d){
+  const of=oficinas();
+  $("modalCont").innerHTML=`<h3>Referir por correo</h3><div class="hint">Se abre un correo en Outlook con el nombre, el ID y el motivo. No incluye el texto de la nota. Lo revisas antes de enviarlo.</div>
+  <label for="refOf">Oficina</label><select id="refOf">${of.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join("")}<option value="otra">Otra oficina…</option></select>
+  <div id="refOtraW" hidden><label for="refOtra">Nombre de la oficina</label><input id="refOtra" placeholder="Ej. Consejería Profesional"></div>
+  <label for="refMail">Correo de la oficina</label><input id="refMail" type="email" inputmode="email" placeholder="oficina@pupr.edu">
+  <div class="hint" style="margin-top:4px">El correo se recuerda para la próxima vez.</div>
+  <label for="refMot">Motivo del referido</label><textarea id="refMot" rows="3">${esc(d.motivo||"")}</textarea>
+  <div class="btns"><button class="btn" id="btnRefEnviar">Abrir en Outlook</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;window._ref=d;const pone=()=>{const v=$("refOf").value;$("refOtraW").hidden=v!=="otra";$("refMail").value=v==="otra"?"":(of[+v].e||"")};$("refOf").onchange=pone;pone();
+}
+document.addEventListener("click",e=>{if(!e.target.closest)return;
+  const b=e.target.closest("#btnReferir,[data-a=referir]");
+  if(b){let d;if(b.id==="btnReferir"){d={nombre:$("estudiante").value.trim(),num:$("numero").value.trim(),motivo:""}}else{const n=LS.get("np_notas",[]).find(x=>x.id===b.dataset.id);if(!n)return;d={nombre:n.estudiante||"",num:n.numero||"",motivo:""}}
+    if(!d.nombre&&!d.num){toast("Escribe primero el nombre o el ID del estudiante");return}modalReferir(d);return}
+  if(e.target.closest("#btnRefEnviar")){const d=window._ref||{},of=oficinas(),v=$("refOf").value,mail=$("refMail").value.trim(),mot=$("refMot").value.trim();
+    const nom=v==="otra"?$("refOtra").value.trim():of[+v].n;if(!nom){toast("Escribe el nombre de la oficina");return}if(!mot){toast("Escribe el motivo del referido");return}
+    if(v==="otra"){of.push({n:nom,e:mail})}else of[+v].e=mail;LS.set("np_oficinas",of);
+    const firma=[cfg.nombre,cfg.puesto,cfg.oficina].filter(x=>(x||"").trim()).join("\n");
+    const asunto=`Referido: ${d.nombre||"Estudiante"}${d.num?" (ID "+d.num+")":""}`;
+    const cuerpo=`Saludos, ${nom}:\n\nLes refiero ${generoDe($("genero").value,d.nombre,"")==="f"?"a la estudiante":"al estudiante"} ${d.nombre||""}${d.num?", ID de estudiante "+d.num:""}.\n\nMotivo del referido: ${mot}\n\nAgradeceré su atención y que me informen cualquier seguimiento.\n\nCordialmente,\n${firma||""}`;
+    location.href=`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;cerrarModal();toast("Abriendo el correo…")}
+});
+// ===== 2. Estudiantes sin seguimiento =====
+function renderSinSeg(){const el=$("sinSeg");if(!el)return;const hoy=isoDe(new Date()),lim=sumarDias(hoy,-30);
+  const vistos=new Set();const l=[];
+  for(const p of pendientes()){if(p.esCita||!p.nota||!p.g)continue;const k=p.g.id;if(vistos.has(k))continue;const ult=p.g.notas[p.g.notas.length-1];if(!ult||(ult.fecha||"")>lim)continue;vistos.add(k);l.push({p,ult})}
+  el.hidden=!l.length;if(!l.length)return;window._pendSin=l.map(x=>x.p);
+  const dias=f=>Math.round((new Date(hoy+"T12:00")-new Date(f+"T12:00"))/864e5);
+  el.innerHTML=`<div class="card-cab" style="margin-bottom:4px"><h2 style="margin:0">Sin seguimiento</h2><span class="hint" style="margin:0">${l.length} ${l.length>1?"estudiantes":"estudiante"} · 30 días o más</span></div>`+l.slice(0,5).map((x,i)=>`<div class="ag-fila" style="--cc:#EF4444"><span class="cita-barra"></span><div style="flex:1;min-width:0"><b>${esc(x.p.g.nombre||x.p.g.numero||"")}</b><div class="hint" style="margin:0">Hace ${dias(x.ult.fecha)} días · ${esc(x.p.txt)}</div></div><button class="btn" data-sinseg="${i}">Atender</button></div>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sinseg]");if(!b)return;const it=(window._pendSin||[])[+b.dataset.sinseg];if(!it)return;window._pend=[it];const x=document.createElement("button");x.dataset.atender=it.id;onPendiente({target:x})});
+// ===== 3. Escanear documento =====
+$("escInput").addEventListener("change",e=>{const f=[...e.target.files];e.target.value="";if(f.length){agregarAdjuntos(f.map((x,i)=>{try{return new File([x],`Documento_${isoDe(new Date())}_${Date.now().toString(36).slice(-4)}${i?"_"+i:""}.jpg`,{type:x.type||"image/jpeg"})}catch(err){return x}}));toast("Documento añadido a la nota")}});
+$("btnEscanear").addEventListener("click",()=>$("escInput").click());
+// ===== 4. Lista de documentos por gestión =====
+const LISTAS_DEF={baja:["Formulario de baja firmado","Identificación con foto","Visto bueno de Asistencia Económica"],economica:["Solicitud FAFSA completada","Evidencia de ingresos","Documentos de verificación"],matricula:["Plan de estudios actualizado","Saldo de cuenta al día","Permiso del departamento (si aplica)"],acomodo:["Certificación médica o profesional","Formulario de solicitud de acomodo"],documentos:["Transcripción de créditos","Identificación con foto"]};
+const TIPO_NOM={baja:"baja",economica:"asistencia económica",matricula:"matrícula",acomodo:"acomodo razonable",documentos:"documentos"};
+function listasDoc(){return LS.get("np_listasDoc",LISTAS_DEF)}
+let DOC_T=null;
+function renderDocs(){const L=listasDoc(),ks=Object.keys(L);if(!ks.length){$("docTabs").innerHTML="";$("docLista").innerHTML='<div class="vacío">No hay listas. Créalas abajo.</div>';return}
+  if(!DOC_T||!L[DOC_T])DOC_T=ks[0];
+  $("docTabs").innerHTML=ks.map(k=>`<button type="button" class="chip${k===DOC_T?" act":""}" role="tab" aria-selected="${k===DOC_T}" data-doct="${esc(k)}">${esc((TIPO_NOM[k]||k).charAt(0).toUpperCase()+(TIPO_NOM[k]||k).slice(1))}</button>`).join("");
+  $("docLista").innerHTML=L[DOC_T].map((x,i)=>`<label class="ld-it"><input type="checkbox" data-ld="${i}"> ${esc(x)}</label>`).join("")+'<div class="hint" style="margin:8px 0 0">Marca lo que <b>falta</b> por entregar.</div>'}
+document.addEventListener("click",e=>{if(!e.target.closest)return;
+  const t=e.target.closest("[data-doct]");if(t){DOC_T=t.dataset.doct;renderDocs();return}
+  if(e.target.closest("#docLimpiar")){document.querySelectorAll("#docLista [data-ld]").forEach(x=>x.checked=false);return}
+  if(e.target.closest("#docGuardar")){LS.set("np_listasDoc",textoAListas($("cfgListasDoc").value));renderDocs();toast("Listas guardadas");return}
+  if(e.target.closest("#docANota")){const l=listasDoc()[DOC_T]||[];const sel=[...document.querySelectorAll("#docLista [data-ld]:checked")].map(x=>{const v=l[+x.dataset.ld];return v.charAt(0).toLowerCase()+v.slice(1)});
+    if(!sel.length){toast("Marca primero lo que falta entregar");return}
+    const txt="entregará "+(sel.length>1?sel.slice(0,-1).join(", ")+" y "+sel[sel.length-1]:sel[0]);const ta=$("nota");ta.value=ta.value.replace(/\s*$/,"")+(ta.value.trim()?"\n":"")+txt+"\n";ta.dispatchEvent(new Event("input",{bubbles:true}));irTab("nueva");toast("Añadido a lo trabajado de la nota")}});
+// editar listas en Plantillas
+function listasATexto(o){return Object.entries(o).map(([k,v])=>`${TIPO_NOM[k]||k}: ${v.join("; ")}`).join("\n")}
+function textoAListas(t){const inv=Object.fromEntries(Object.entries(TIPO_NOM).map(([k,v])=>[sinAcento(v),k]));const o={};t.split("\n").forEach(l=>{const m=l.split(":");if(m.length<2)return;const k=inv[sinAcento(m[0].trim().toLowerCase())]||sinAcento(m[0].trim().toLowerCase());const it=m.slice(1).join(":").split(";").map(x=>x.trim()).filter(Boolean);if(it.length)o[k]=it});return o}
+$("cfgListasDoc").value=listasATexto(listasDoc());
+// refrescar
+const _rd2=refrescarDash;refrescarDash=function(){_rd2.apply(this,arguments);try{renderSinSeg()}catch(e){console.error(e)}};setTimeout(()=>{try{renderSinSeg()}catch(e){}},80);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
