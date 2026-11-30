@@ -663,6 +663,11 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .grupo-fl{color:var(--muted);transition:transform .2s;font-size:16px;display:flex;align-items:center;justify-content:center}
 .grupo-fila.abierto .grupo-fl{transform:rotate(180deg)}
 .mn-hitos .hitos{margin:4px 0 14px}
+
+.mejorar-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 2px 6px;flex-wrap:wrap}
+.mejorar-link{font-size:14px;padding:4px 0}
+#blqTrab[hidden]{display:none}
+#resultado:empty::before{content:attr(data-ph);color:var(--muted)}
 </style>
 </head>
 <body class="tema-pupr">
@@ -818,9 +823,9 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <button data-cmd="adjuntar" title="Adjuntar imagen o archivo" aria-label="Adjuntar imagen o archivo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></button>
       <select id="formatoBloque" aria-label="Estilo de la línea" title="Cambia la línea donde está el cursor a título, subtítulo o texto normal"><option value="p">Texto normal</option><option value="h3">Título</option><option value="h4">Subtítulo</option></select>
     </div>
-        <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Aquí aparecerá tu nota al tocar “Crear nota”. Puedes editarla y darle formato."></div>
+        <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Escribe tu nota aquí: un asunto por línea, o usa Dictar. Puedes editarla y darle formato."></div>
         <div class="aviso-huecos" id="avisoHuecos" hidden></div>
-        <div class="hint">Si la quieres más formal, toca «Redactar formalmente». Revisa siempre la nota antes de guardarla.</div>
+        <div class="mejorar-fila"><button type="button" class="btn-link" id="btnMejorarSlot"></button><button type="button" class="btn-link" id="btnDeshacer" hidden>↩ Volver a mi texto</button></div>
         <div hidden><label class="privada" style="margin:0 0 0 auto"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg><input type="checkbox" id="notaPrivada"> Nota privada</label></div>
       </div>
     </section>
@@ -2010,7 +2015,7 @@ async function redactar(){
     b.disabled=true;b.textContent="Redactando con IA local…";$("metodo").textContent="";
     try{$("resultado").value=await redactarIA(d);$("metodo").textContent="· redactada con IA local ("+cfg.modelo+")"}
     catch(e){$("resultado").value=redactarPIRP(d);$("metodo").textContent="· la IA no respondió, se usó plantilla";}
-    b.disabled=false;b.textContent="✨ Redactar formalmente (opcional)";
+    b.disabled=false;try{actMejorar()}catch(e){}
   }else{
     $("resultado").value=redactarPIRP(d);$("metodo").textContent="· modelo "+(FORMATOS[cfg.formato]||FORMATOS.pirp).nombre;
   }
@@ -2065,7 +2070,7 @@ function limpiar(){
   if(!notaActualId&&($("nota").value||$("resultado").value)&&!confirm("¿Borrar lo escrito en el formulario? (Las notas guardadas en el historial no se afectan.)"))return;
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
-  $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";$("estudiante").focus();
+  MEJ=false;try{actMejorar()}catch(e){}$("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";$("estudiante").focus();
 }
 function duracionMin(n){if(!n||!n.hora||!n.horaFin)return null;const a=n.hora.split(":").map(Number),b=n.horaFin.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<0)m+=1440;return m}
 function horarioTxt(n){if(!n||!n.hora)return "";const d=duracionMin(n);return horaTxt(n.hora)+(n.horaFin?" – "+horaTxt(n.horaFin)+(d!=null?` (${d} min)`:""):"")}
@@ -2110,7 +2115,7 @@ function accionHist(e){
     $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
     $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";renderFirmaEst();
-    if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
+    if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;MEJ=(htmlATexto($("resultado").innerHTML).replace(/\s+/g," ").trim()!==String(n.nota||"").replace(/\s+/g," ").trim());try{actMejorar()}catch(e){}notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
   }
   if(b.dataset.a==="imp")imprimir(n,n.cuerpo);
   if(b.dataset.a==="copiarN"){const t=textoCompleto(n,n.cuerpo);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copiada")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("Copiada")})}
@@ -2241,6 +2246,7 @@ function htmlATexto(html){
     if(c.nodeType===3){s+=c.nodeValue.replace(/\s+/g," ");continue}
     if(c.nodeType!==1)continue;const t=c.tagName;
     if(t==="BR"){s+="\n";continue}
+    if(/^(P|DIV|H3|H4|UL|OL|LI)$/.test(t)&&s&&!s.endsWith("\n"))s+="\n";
     if(t==="LI")s+="• ";
     walk(c);
     if(/^(P|DIV|H3|H4|UL|OL)$/.test(t))s+="\n\n";else if(t==="LI")s+="\n";
@@ -3149,6 +3155,34 @@ function textoCrudo(t){let x=String(t||"");ABREV.forEach(([re,r])=>x=x.replace(r
 $("btnCrudo").addEventListener("click",()=>{const t=$("nota").value.trim();if(!t){toast("Primero escribe lo que se trabajó");return}
   $("resultado").value=textoCrudo(t);$("metodo").textContent="· tu texto";if($("blqNota").classList.contains("cerrado"))$("blqNota").classList.remove("cerrado");
   try{guardar(true)}catch(e){}toast("Nota creada con tu texto");setTimeout(()=>{try{irAlEditor()}catch(e){}},60)});
+
+// ===== Un solo paso: escribir la nota y, si quieres, mejorar la redacción =====
+var MEJ=false;
+(function unirBloques(){
+  const tb=$("blqTrab"),nb=$("blqNota");if(!tb||!nb)return;
+  const cu=tb.querySelector(".blq-cuerpo"),dest=nb.querySelector(".blq-cuerpo");
+  const ed=$("resultado"),fila1=cu.querySelector(".chips-fila");
+  // chips de escribir arriba; luego más detalles + dictar
+  const frag=document.createDocumentFragment();
+  [...cu.children].forEach(el=>{if(el.id==="nota"||el.id==="btnCrudo"||el.id==="btnRedactar"||el.id==="metodo"||el.matches("label.sr-only"))return;frag.appendChild(el)});
+  dest.insertBefore(frag,dest.firstChild);
+  // la fila de formato (Aa, Referir, firmas, Exportar) va debajo del texto
+  const filaDoc=[...dest.querySelectorAll(".chips-fila")].find(f=>f.querySelector("#btnAa"));
+  const slot=$("btnMejorarSlot");const mej=$("btnRedactar");mej.className="btn-link mejorar-link";slot.replaceWith(mej);
+  const after=dest.querySelector(".mejorar-fila");if(filaDoc&&after)after.after(filaDoc);
+  cu.appendChild($("nota"));cu.appendChild($("btnCrudo"));cu.appendChild($("metodo"));
+  tb.hidden=true;nb.querySelector(".blq-tit").textContent="Nota";
+})();
+const _dv=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value");
+(function(){const t=$("nota"),ed=$("resultado");
+  Object.defineProperty(t,"value",{configurable:true,get(){return _dv.get.call(t)},set(v){const old=_dv.get.call(t);_dv.set.call(t,v);
+    if(!MEJ){ed.value=v}else if(v.startsWith(old)&&v.length>old.length){const add=v.slice(old.length).trim();if(add)ed.innerHTML+=textoAHtml(add)}else if(!v){ed.value=""}}});
+  ed.addEventListener("input",()=>{if(!MEJ)_dv.set.call(t,htmlATexto(ed.innerHTML))});
+})();
+function actMejorar(){const b=$("btnRedactar");if(!b)return;b.textContent=MEJ?"Otra versión":"✨ Mejorar redacción";$("btnDeshacer").hidden=!MEJ}
+$("btnRedactar").addEventListener("click",e=>{const ed=$("resultado");if(!MEJ){const tx=htmlATexto(ed.innerHTML).trim();if(!tx){e.stopImmediatePropagation();toast("Primero escribe tu nota");ed.focus();return}_dv.set.call($("nota"),tx)}MEJ=true;setTimeout(actMejorar,0)},true);
+$("btnDeshacer").addEventListener("click",()=>{MEJ=false;$("resultado").value=$("nota").value;actMejorar();if(notaActualId)guardar("silencio");toast("Volviste a tu texto")});
+setTimeout(actMejorar,0);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
