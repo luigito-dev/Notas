@@ -670,6 +670,10 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .mejorar-link{font-size:14px;padding:4px 0}
 #blqTrab[hidden]{display:none}
 #resultado:empty::before{content:attr(data-ph);color:var(--muted)}
+#btnAa[hidden]{display:none}
+#barraFormato{border-radius:14px 14px 0 0;margin-bottom:0}
+#barraFormato+#resultado,#barraFormato~#resultado{border-top-left-radius:0;border-top-right-radius:0}
+@media(max-width:700px){#barraFormato{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:2px!important}#barraFormato::-webkit-scrollbar{display:none}#barraFormato button{flex:none}#barraFormato select{flex:none;margin-left:6px}}
 </style>
 </head>
 <body class="tema-pupr">
@@ -796,7 +800,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option><option value="orientacion">Orientación</option><option value="personal">Personal</option><option value="crisis">Intervención en crisis</option><option value="vocacional">Vocacional / carrera</option><option value="economica">Asistencia económica</option><option value="referido">Referido</option><option value="administrativa">Administrativa</option></select></div></div>
     </details>
         <button type="button" class="btn btn-ancho" id="btnCrudo">Crear nota →</button>
-        <button type="button" class="btn-link crudo-link" id="btnRedactar">Reescribir nota</button><span class="hint" id="metodo" hidden></span>
+        <button type="button" class="btn-link crudo-link" id="btnRedactar">Versión formal</button><span class="hint" id="metodo" hidden></span>
       </div>
     </section>
 
@@ -804,13 +808,13 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <button type="button" class="blq-cab" data-blq="blqNota" aria-expanded="true"><span class="blq-tit">Nota</span><span class="blq-flecha" aria-hidden="true">▾</span></button>
       <div class="blq-cuerpo">
         <div class="chips-fila">
-          <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
+          <button type="button" class="chip" id="btnAa" hidden>Aa Formato</button>
           <button type="button" class="chip" id="btnReferir">✉️ Referir</button>
           <button type="button" class="chip" id="btnFirmaCons">Mi firma</button>
           <button type="button" class="chip" id="btnFirmaEst">Firma del estudiante</button>
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
         </div>
-        <div class="barra-formato" id="barraFormato" hidden role="toolbar" aria-label="Formato del texto">
+        <div class="barra-formato" id="barraFormato" role="toolbar" aria-label="Formato del texto">
       <button data-cmd="bold" title="Negrita" aria-label="Negrita"><b>B</b></button>
       <button data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i style="font-family:Georgia,serif">I</i></button>
       <button data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>U</u></button>
@@ -989,8 +993,8 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
         <option value="narrativo">Narrativo · párrafo corrido sin partes</option>
       </select>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="cfgTitulos2"> Mostrar el nombre de cada parte en la nota</label>
-  <label class="chk" style="margin-top:6px"><input type="checkbox" id="cfgReescribir"> Mostrar la opción «Reescribir nota» en Nueva nota</label>
-  <div class="hint" style="margin-top:2px">Reescribe tu nota corta en un párrafo más fluido y organizado, usando el formato que escojas arriba.</div>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="cfgReescribir"> Mostrar la opción «Versión formal» en Nueva nota</label>
+  <div class="hint" style="margin-top:2px">Te muestra tu nota en un párrafo más fluido y organizado, con el formato que escojas arriba. Siempre puedes volver a tu texto.</div>
   <div class="hint" id="formatoDesc2"></div>
   <div class="btns"><button class="btn sec" id="verEjFormato">Ver ejemplo y frases frecuentes →</button></div>
 </div></details>
@@ -3183,13 +3187,13 @@ const _dv=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")
     if(!MEJ){ed.value=v}else if(v.startsWith(old)&&v.length>old.length){const add=v.slice(old.length).trim();if(add)ed.innerHTML+=textoAHtml(add)}else if(!v){ed.value=""}}});
   ed.addEventListener("input",()=>{if(!MEJ)_dv.set.call(t,htmlATexto(ed.innerHTML))});
 })();
-function actMejorar(){const b=$("btnRedactar");if(!b)return;b.textContent=MEJ?"Otra versión":"Reescribir nota";const on=!!cfg.reescribir;b.hidden=!on;$("btnDeshacer").hidden=!(MEJ&&on);const f=document.querySelector(".mejorar-fila");if(f)f.hidden=!on&&!MEJ}
+function actMejorar(){const b=$("btnRedactar");if(!b)return;b.textContent=MEJ?"Otra versión":"Versión formal";const on=!!cfg.reescribir;b.hidden=!on;$("btnDeshacer").hidden=!(MEJ&&on);const f=document.querySelector(".mejorar-fila");if(f)f.hidden=!on&&!MEJ}
 $("btnRedactar").addEventListener("click",e=>{const ed=$("resultado");if(!MEJ){const tx=htmlATexto(ed.innerHTML).trim();if(!tx){e.stopImmediatePropagation();toast("Primero escribe tu nota");ed.focus();return}_dv.set.call($("nota"),tx)}MEJ=true;setTimeout(actMejorar,0)},true);
 $("btnDeshacer").addEventListener("click",()=>{MEJ=false;$("resultado").value=$("nota").value;actMejorar();if(notaActualId)guardar("silencio");toast("Volviste a tu texto")});
 setTimeout(actMejorar,0);
 
 $("cfgReescribir").checked=!!cfg.reescribir;
-$("cfgReescribir").addEventListener("change",()=>{cfg.reescribir=$("cfgReescribir").checked;LS.set("np_cfg",cfg);actMejorar();toast(cfg.reescribir?"«Reescribir nota» activado":"«Reescribir nota» oculto")});
+$("cfgReescribir").addEventListener("change",()=>{cfg.reescribir=$("cfgReescribir").checked;LS.set("np_cfg",cfg);actMejorar();toast(cfg.reescribir?"«Versión formal» activada":"«Versión formal» oculta")});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
