@@ -714,6 +714,20 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 @media(max-width:600px){.fm-firmas{grid-template-columns:1fr}.doc-est{grid-template-columns:1fr}}
 .fm-ok{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:12px;margin-top:12px}
 .le-x.conf{color:#B91C1C;font-weight:700;font-size:12px}
+
+.fr-cab{display:none!important}
+.fr-lista{gap:0!important}
+.fr-fila{display:flex!important;align-items:center;gap:6px;background:none!important;border-radius:0!important;padding:10px 0!important;border-bottom:1px solid var(--line)}
+.fr-fila:last-child{border-bottom:0}
+.fr-ver{flex:1;min-width:0;text-align:left;background:none;border:0;padding:2px 0;cursor:pointer;font:inherit;color:var(--ink)}
+.fr-ver b{display:block;font-size:14.5px}
+.fr-ver span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-fila>.fr-x{background:none;border:0;min-width:36px;min-height:36px;color:var(--muted);cursor:pointer;font-size:13px;border-radius:8px}
+.fr-fila.editando{flex-direction:column;align-items:stretch!important;background:var(--tinte)!important;border-radius:12px!important;padding:10px!important;border:0}
+.fr-fila.editando .fr-acc{display:flex;gap:4px;justify-content:flex-end;align-items:center}
+.fr-fila.editando .fr-tx{min-height:60px;font-size:14px}
+.fr-nueva[hidden]{display:none!important}
+.fr-fila.editando .fr-acc [data-frok]{background:var(--azul,#0B4DA2)!important;border-radius:10px!important;min-width:76px!important;color:#fff!important;font-size:14px!important;font-weight:700}
 </style>
 </head>
 <body class="tema-pupr">
@@ -961,10 +975,10 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 </div>
 <div class="card">
     <h2>Frases frecuentes</h2>
-    <div class="hint" style="margin-top:-6px">Cada frase tiene dos partes: el <b>nombre</b> que ves en la lista "Mis frases" y el <b>texto</b> que se escribe en la nota. Usa <b>@</b> donde va o/a (ej. "receptiv@").</div>
+    <div class="hint" style="margin-top:-6px">Toca una frase para cambiarla. En negrita está el nombre que ves en "Mis frases"; debajo, lo que se escribe en la nota. Usa <b>@</b> donde va o/a (ej. "receptiv@").</div>
     <div class="fr-cab" aria-hidden="true"><span>Nombre en la lista</span><span>Texto que se escribe en la nota</span><span></span></div>
     <div id="frasesEd" class="fr-lista"></div>
-    <div class="fr-nueva"><input id="frNom" placeholder="Nombre, ej. Readmisión" aria-label="Nombre de la frase nueva"><input id="frTx" placeholder="Texto, ej. se le orientó sobre la readmisión" aria-label="Texto de la frase nueva"><button type="button" class="btn" id="frAdd">+ Añadir</button></div>
+    <button type="button" class="btn sec" id="frMostrar" style="margin-top:10px">＋ Añadir frase</button><div class="fr-nueva" id="frNueva" hidden><input id="frNom" placeholder="Nombre, ej. Readmisión" aria-label="Nombre de la frase nueva"><input id="frTx" placeholder="Texto, ej. se le orientó sobre la readmisión" aria-label="Texto de la frase nueva"><button type="button" class="btn" id="frAdd">+ Añadir</button></div>
     <div class="btns"><button type="button" class="btn-link" id="frRestaurar">Restaurar las frases originales</button></div>
     <textarea id="cfgFrases" rows="6" hidden></textarea>
 </div>
@@ -2791,7 +2805,7 @@ $("numero").addEventListener("change",()=>{if(autocompletarEst(true)){actualizar
 ["estudiante","numero","nota","fecha","hora"].forEach(i=>$(i).addEventListener("input",actualizarPanel));
 let autoT;$("resultado").addEventListener("input",()=>{if(!notaActualId)return;clearTimeout(autoT);autoT=setTimeout(()=>guardar("silencio"),1200)});
 $("estudiante").addEventListener("change",renderFrases);
-$("frasesSel").addEventListener("change",e=>{const v=e.target.value;e.target.value="";if(v==="nueva"){modalFraseNueva();return}if(v==="editar"){irTab("plantillas");setTimeout(()=>{const t=$("cfgFrases");if(t){t.scrollIntoView({block:"center"});t.focus()}},80);return}if(v!==""){insertarFrase(+v)}});
+$("frasesSel").addEventListener("change",e=>{const v=e.target.value;e.target.value="";if(v==="nueva"){modalFraseNueva();return}if(v==="editar"){irTab("plantillas");setTimeout(()=>{const t=$("frasesEd");if(t)t.scrollIntoView({block:"center"})},80);return}if(v!==""){insertarFrase(+v)}});
 $("frases").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)insertarFrase(+b.dataset.i)});
 let frasesT;$("cfgFrases").addEventListener("input",()=>{clearTimeout(frasesT);frasesT=setTimeout(()=>{const l=$("cfgFrases").value.split("\n").map(x=>x.replace(/\s+$/,"")).filter(x=>x.trim());cfg.frases=l.length?l:null;LS.set("np_cfg",cfg);const v=$("cfgFrases").value;renderFrases();$("cfgFrases").value=v;},500)});
 $("pendLista").addEventListener("click",onPendiente);
@@ -3266,16 +3280,20 @@ function modalFraseNueva(){const sel=textoSeleccionadoNota();
 function listaFrases(){return (cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF).slice()}
 function guardarFrases(l,msg){cfg.frases=l.length?l:null;LS.set("np_cfg",cfg);renderFrases();renderFrasesEd();if(msg)toast(msg)}
 function renderFrasesEd(){const el=$("frasesEd");if(!el)return;const l=listaFrases();
-  el.innerHTML=l.map((f,i)=>{const p=partesFrase(f);return `<div class="fr-fila" data-fi="${i}"><span class="fr-num">${i+1}</span><input class="fr-nom" value="${esc(p.et)}" aria-label="Nombre de la frase ${i+1}"><input class="fr-tx" value="${esc(p.tx)}" aria-label="Texto de la frase ${i+1}"><span class="fr-acc"><button type="button" data-frsub aria-label="Subir">▲</button><button type="button" data-frbaj aria-label="Bajar">▼</button><button type="button" data-frdel aria-label="Quitar frase" class="fr-x">✕</button></span></div>`}).join("")}
+  el.innerHTML=l.map((f,i)=>{const p=partesFrase(f);return `<div class="fr-fila${FR_ED===i?" editando":""}" data-fi="${i}">${FR_ED===i?`<input class="fr-nom" value="${esc(p.et)}" aria-label="Nombre"><textarea class="fr-tx" rows="2" aria-label="Texto">${esc(p.tx)}</textarea><span class="fr-acc"><button type="button" data-frsub aria-label="Subir">▲</button><button type="button" data-frbaj aria-label="Bajar">▼</button><button type="button" class="btn" data-frok style="min-height:36px;padding:0 16px">Listo</button></span>`:`<button type="button" class="fr-ver" data-frabrir><b>${esc(p.et)}</b><span>${esc(p.tx)}</span></button><button type="button" data-frdel aria-label="Quitar frase" class="fr-x">✕</button>`}</div>`}).join("")}
+var FR_ED=-1;
 $("frasesEd").addEventListener("change",e=>{const f=e.target.closest(".fr-fila");if(!f)return;const i=+f.dataset.fi,l=listaFrases();
   const nom=f.querySelector(".fr-nom").value.replace(/\|/g,"/").trim(),tx=f.querySelector(".fr-tx").value.trim();if(!tx){toast("El texto no puede quedar vacío");return}
   l[i]=(nom||tx.split(" ").slice(0,5).join(" "))+" | "+tx;guardarFrases(l,"Guardado")});
 $("frasesEd").addEventListener("click",e=>{const f=e.target.closest(".fr-fila");if(!f)return;const i=+f.dataset.fi,l=listaFrases();
+  if(e.target.closest("[data-frabrir]")){FR_ED=i;renderFrasesEd();const n=$("frasesEd").querySelector(".fr-tx");if(n)n.focus();return}
+  if(e.target.closest("[data-frok]")){FR_ED=-1;renderFrasesEd();return}
   if(e.target.closest("[data-frdel]")){const b=e.target.closest("[data-frdel]");if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="¿Quitar?";b.classList.add("conf");setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="✕";b.classList.remove("conf")}},3000);return}l.splice(i,1);guardarFrases(l,"Frase quitada");return}
-  if(e.target.closest("[data-frsub]")&&i>0){[l[i-1],l[i]]=[l[i],l[i-1]];guardarFrases(l)}
-  if(e.target.closest("[data-frbaj]")&&i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];guardarFrases(l)}});
+  if(e.target.closest("[data-frsub]")&&i>0){[l[i-1],l[i]]=[l[i],l[i-1]];FR_ED=i-1;guardarFrases(l)}
+  if(e.target.closest("[data-frbaj]")&&i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];FR_ED=i+1;guardarFrases(l)}});
+$("frMostrar").onclick=()=>{$("frNueva").hidden=false;$("frMostrar").hidden=true;$("frTx").focus()};
 $("frAdd").addEventListener("click",()=>{const tx=$("frTx").value.trim();if(!tx){toast("Escribe el texto de la frase");$("frTx").focus();return}let nom=$("frNom").value.replace(/\|/g,"/").trim();if(!nom){nom=tx.split(" ").slice(0,5).join(" ");nom=nom.charAt(0).toUpperCase()+nom.slice(1)}
-  const l=listaFrases();l.push(nom+" | "+tx);$("frNom").value="";$("frTx").value="";guardarFrases(l,"Frase añadida");$("frNom").focus()});
+  const l=listaFrases();l.push(nom+" | "+tx);$("frNom").value="";$("frTx").value="";guardarFrases(l,"Frase añadida");$("frNueva").hidden=true;$("frMostrar").hidden=false});
 ["frNom","frTx"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("frAdd").click()}}));
 $("frRestaurar").addEventListener("click",e=>{const b=e.currentTarget;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Toca otra vez para confirmar (se reemplaza tu lista)";return}b.dataset.ok="";b.textContent="Restaurar las frases originales";guardarFrases(FRASES_DEF.slice(),"Frases originales restauradas")});
 setTimeout(renderFrasesEd,40);
