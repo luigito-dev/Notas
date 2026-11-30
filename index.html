@@ -664,6 +664,8 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .grupo-fila.abierto .grupo-fl{transform:rotate(180deg)}
 .mn-hitos .hitos{margin:4px 0 14px}
 
+.mejorar-fila[hidden]{display:none}
+#btnRedactar[hidden]{display:none}
 .mejorar-fila{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 2px 6px;flex-wrap:wrap}
 .mejorar-link{font-size:14px;padding:4px 0}
 #blqTrab[hidden]{display:none}
@@ -794,7 +796,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option><option value="orientacion">Orientación</option><option value="personal">Personal</option><option value="crisis">Intervención en crisis</option><option value="vocacional">Vocacional / carrera</option><option value="economica">Asistencia económica</option><option value="referido">Referido</option><option value="administrativa">Administrativa</option></select></div></div>
     </details>
         <button type="button" class="btn btn-ancho" id="btnCrudo">Crear nota →</button>
-        <button type="button" class="btn-link crudo-link" id="btnRedactar">✨ Redactar formalmente (opcional)</button><span class="hint" id="metodo" hidden></span>
+        <button type="button" class="btn-link crudo-link" id="btnRedactar">Reescribir nota</button><span class="hint" id="metodo" hidden></span>
       </div>
     </section>
 
@@ -987,6 +989,8 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
         <option value="narrativo">Narrativo · párrafo corrido sin partes</option>
       </select>
   <label class="chk" style="margin-top:10px"><input type="checkbox" id="cfgTitulos2"> Mostrar el nombre de cada parte en la nota</label>
+  <label class="chk" style="margin-top:6px"><input type="checkbox" id="cfgReescribir"> Mostrar la opción «Reescribir nota» en Nueva nota</label>
+  <div class="hint" style="margin-top:2px">Reescribe tu nota corta en un párrafo más fluido y organizado, usando el formato que escojas arriba.</div>
   <div class="hint" id="formatoDesc2"></div>
   <div class="btns"><button class="btn sec" id="verEjFormato">Ver ejemplo y frases frecuentes →</button></div>
 </div></details>
@@ -3179,10 +3183,13 @@ const _dv=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value")
     if(!MEJ){ed.value=v}else if(v.startsWith(old)&&v.length>old.length){const add=v.slice(old.length).trim();if(add)ed.innerHTML+=textoAHtml(add)}else if(!v){ed.value=""}}});
   ed.addEventListener("input",()=>{if(!MEJ)_dv.set.call(t,htmlATexto(ed.innerHTML))});
 })();
-function actMejorar(){const b=$("btnRedactar");if(!b)return;b.textContent=MEJ?"Otra versión":"✨ Mejorar redacción";$("btnDeshacer").hidden=!MEJ}
+function actMejorar(){const b=$("btnRedactar");if(!b)return;b.textContent=MEJ?"Otra versión":"Reescribir nota";const on=!!cfg.reescribir;b.hidden=!on;$("btnDeshacer").hidden=!(MEJ&&on);const f=document.querySelector(".mejorar-fila");if(f)f.hidden=!on&&!MEJ}
 $("btnRedactar").addEventListener("click",e=>{const ed=$("resultado");if(!MEJ){const tx=htmlATexto(ed.innerHTML).trim();if(!tx){e.stopImmediatePropagation();toast("Primero escribe tu nota");ed.focus();return}_dv.set.call($("nota"),tx)}MEJ=true;setTimeout(actMejorar,0)},true);
 $("btnDeshacer").addEventListener("click",()=>{MEJ=false;$("resultado").value=$("nota").value;actMejorar();if(notaActualId)guardar("silencio");toast("Volviste a tu texto")});
 setTimeout(actMejorar,0);
+
+$("cfgReescribir").checked=!!cfg.reescribir;
+$("cfgReescribir").addEventListener("change",()=>{cfg.reescribir=$("cfgReescribir").checked;LS.set("np_cfg",cfg);actMejorar();toast(cfg.reescribir?"«Reescribir nota» activado":"«Reescribir nota» oculto")});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
