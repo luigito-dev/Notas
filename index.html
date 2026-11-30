@@ -657,6 +657,12 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .hito-tags span{background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px}
 .hito-adj{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .hito-adj[hidden]{display:none}
+
+.grupo-fila{cursor:pointer}
+.grupo-num{background:#DBEAFE;color:#1D4ED8;font-weight:800;font-size:12.5px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.grupo-fl{color:var(--muted);transition:transform .2s;font-size:16px;display:flex;align-items:center;justify-content:center}
+.grupo-fila.abierto .grupo-fl{transform:rotate(180deg)}
+.mn-hitos .hitos{margin:4px 0 14px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1080,6 +1086,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 <div id="printArea"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+var MN_ABIERTOS=new Set();
 // ================== DATOS BASE ==================
 const TIPOS = [
   {id:"matricula", label:"Matrícula", motivo:"recibir orientación relacionada con su proceso de matrícula", cierre:"Se le exhortó a completar su proceso de matrícula dentro de las fechas establecidas en el calendario académico."},
@@ -2403,7 +2410,16 @@ function renderInicio(){
   $("chipDiaWrap").innerHTML=INI.dia?`<span class="chip-dia">Notas del ${esc(fechaCorta(INI.dia))}<button data-quitardia aria-label="Quitar filtro de fecha">×</button></span>`:"";
   const l=base.filter(n=>INI.cat==="todas"||categoriaDe(n)===INI.cat);
   const vis=l.slice(0,200);
-  $("listaInicio").innerHTML=vis.length?vis.map(n=>{const c=categoriaDe(n);const g=grupoDe(n.estudiante,n.numero);return `<div class="nota-fila ${n.id===notaActualId?"sel":""}" data-ver="${esc(n.id)}" role="button" tabindex="0">
+  const cnt={};vis.forEach(n=>{const g=grupoDe(n.estudiante,n.numero);if(g)cnt[g.id]=(cnt[g.id]||0)+1});const hechoG=new Set();
+  $("listaInicio").innerHTML=vis.length?vis.map(n=>{const c=categoriaDe(n);const g=grupoDe(n.estudiante,n.numero);
+    if(g&&cnt[g.id]>1){if(hechoG.has(g.id))return "";hechoG.add(g.id);const ab=MN_ABIERTOS.has(g.id);
+      return `<div class="nota-fila grupo-fila${ab?" abierto":""}" data-grp="${esc(g.id)}" role="button" tabindex="0" aria-expanded="${ab}">
+    <button class="avatar" data-avatar="${esc(n.id)}" title="${esc(defTipo(tipoEstDe(g))[1])} · toca para cambiar" aria-label="${esc(defTipo(tipoEstDe(g))[1])}. Cambiar cómo se identifica">${avatarSVG(tipoEstDe(g),(g&&g.genero)||n.genero)}</button>
+    <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(g.nombre||n.estudiante||"[Sin nombre]")}${g.numero?` <span class="id-est">ID ${esc(g.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">Última: ${esc(resumenCorto(n))}</div></div>
+    <span class="fch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${esc(fechaCorta(n.fecha))}</span>
+    <span class="tag grupo-num">${cnt[g.id]} notas</span>
+    <span class="kebab grupo-fl" aria-hidden="true">▾</span></div>${ab?`<div class="mn-hitos">${lineaTiempo(g)}</div>`:""}`}
+    return `<div class="nota-fila ${n.id===notaActualId?"sel":""}" data-ver="${esc(n.id)}" role="button" tabindex="0">
     <button class="avatar" data-avatar="${esc(n.id)}" title="${esc(defTipo(tipoEstDe(g))[1])} · toca para cambiar" aria-label="${esc(defTipo(tipoEstDe(g))[1])}. Cambiar cómo se identifica">${avatarSVG(tipoEstDe(g),(g&&g.genero)||n.genero)}</button>
     <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(n.estudiante||"[Sin nombre]")}${n.curso?" – "+esc(n.curso):""}${n.numero?` <span class="id-est">ID ${esc(n.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">${n.privada?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg> ':""}Nota de Progreso – ${esc(resumenCorto(n))}</div></div>
     <span class="fch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${esc(fechaCorta(n.fecha))}</span>
@@ -2419,8 +2435,10 @@ document.querySelector("[data-mas]").addEventListener("click",e=>{e.stopPropagat
   $("modalCont").innerHTML=`<h3>Más</h3><div class="mas-lista">${it.map(([k,n])=>`<button data-irtab="${k}">${document.querySelector(`nav button[data-tab="${k}"] svg`).outerHTML}${n}</button>`).join("")}</div>`;$("modal").hidden=false});
 $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){INI.cat=b.dataset.cat;renderInicio()}});
 $("chipDiaWrap").addEventListener("click",e=>{if(e.target.closest("[data-quitardia]")){INI.dia=null;CAL.sel=null;renderInicio();renderCalMini()}});
-$("listaInicio").addEventListener("click",e=>{const a=e.target.closest("[data-avatar]");if(a){e.stopPropagation();menuTipoEst(a.dataset.avatar);return}const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)});
-$("listaInicio").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)}});
+$("listaInicio").addEventListener("click",e=>{const a=e.target.closest("[data-avatar]");if(a){e.stopPropagation();menuTipoEst(a.dataset.avatar);return}
+  if(e.target.closest(".mn-hitos"))return;
+  const gr=e.target.closest("[data-grp]");if(gr){const k=gr.dataset.grp;MN_ABIERTOS.has(k)?MN_ABIERTOS.delete(k):MN_ABIERTOS.add(k);renderInicio();setTimeout(marcarAdjHitos,30);return}const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)});
+$("listaInicio").addEventListener("keydown",e=>{if(e.key==="Enter"){const gr=e.target.matches&&e.target.matches("[data-grp]")?e.target:null;if(gr){gr.click();return}const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)}});
 ["buscarInicio","fDesde","fHasta","fModalidad","fPrior"].forEach(i=>$(i).addEventListener("input",renderInicio));
 $("btnFiltros").addEventListener("click",()=>{const p=$("filtrosPanel");p.hidden=!p.hidden;$("btnFiltros").setAttribute("aria-expanded",String(!p.hidden))});
 $("verTodas").addEventListener("click",()=>irTab("historial"));
@@ -2874,7 +2892,7 @@ function lineaTiempo(g){const hoy=isoDe(new Date());
     <div class="hito-pie"><span class="hito-tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</span>${x.tipo==="nota"?`<span class="hito-adj" data-adjde="${esc(x.id)}" hidden>📎 Adjuntos</span>`:""}</div>
   </button></div>`}).join("")||'<div class="vacío">Nada que mostrar con este filtro.</div>'}</div></div>`}
 async function marcarAdjHitos(){const els=document.querySelectorAll("[data-adjde]");if(!els.length)return;try{const t=await adjTodos();const con=new Set(t.map(r=>r.notaId));els.forEach(e=>{e.hidden=!con.has(e.dataset.adjde)})}catch(e){}}
-document.addEventListener("change",e=>{if(e.target.id==="hitosSel"){HITOS_F=e.target.value;if(grupoAbierto){const g=grupos().find(x=>x.id===grupoAbierto.id)||grupoAbierto;abrirCarpeta(g.id);setTimeout(()=>{const h=document.querySelector(".hitos");if(h)h.scrollIntoView({block:"start"})},30)}}});
+document.addEventListener("change",e=>{if(e.target.id==="hitosSel"){HITOS_F=e.target.value;if(e.target.closest("#listaInicio")){renderInicio();setTimeout(marcarAdjHitos,30);return}if(grupoAbierto){const g=grupos().find(x=>x.id===grupoAbierto.id)||grupoAbierto;abrirCarpeta(g.id);setTimeout(()=>{const h=document.querySelector(".hitos");if(h)h.scrollIntoView({block:"start"})},30)}}});
 document.addEventListener("click",e=>{if(!e.target.closest)return;const v=e.target.closest("[data-hitover]");if(v){verNota(v.dataset.hitover);return}
   const c=e.target.closest("[data-hitocita]");if(c){const ci=citas().find(x=>x.id===c.dataset.hitocita);if(ci)modalCita(ci,null,c.dataset.fechaoc)}});
 
