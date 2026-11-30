@@ -758,8 +758,8 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
         <div class="chips-fila">
           <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
           <button type="button" class="chip" id="btnReferir">✉️ Referir</button>
-          <button type="button" class="chip" id="btnFirmaCons">✍️ Mi firma</button>
-          <button type="button" class="chip" id="btnFirmaEst">✍️ Firma del estudiante</button>
+          <button type="button" class="chip" id="btnFirmaCons">Mi firma</button>
+          <button type="button" class="chip" id="btnFirmaEst">Firma del estudiante</button>
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
         </div>
         <div class="barra-formato" id="barraFormato" hidden role="toolbar" aria-label="Formato del texto">
@@ -956,13 +956,13 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 <details class="cfg-sec" id="secDictado"><summary><span class="cfg-ic" aria-hidden="true">🎤</span><span class="cfg-tit">Dictado por voz<small id="secDictadoSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
 <div id="dictadoCfg"></div>
 </div></details>
-<details class="cfg-sec" id="secFirma"><summary><span class="cfg-ic" aria-hidden="true">✍️</span><span class="cfg-tit">Datos para la firma<small id="secFirmaSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<details class="cfg-sec" id="secFirma"><summary><span class="cfg-ic" aria-hidden="true">🖊️</span><span class="cfg-tit">Datos para la firma<small id="secFirmaSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
 <label>Tu nombre</label><input id="cfgNombre" placeholder="Ej. Luigui …">
     <label>Puesto</label><input id="cfgPuesto" placeholder="Ej. Consejero Académico">
     <label>Oficina (opcional)</label><input id="cfgOficina" placeholder="Déjalo en blanco si no quieres que aparezca">
     <label>Firma digital (opcional)</label>
     <div class="firma-caja"><div class="firma-prev" id="firmaPrev"><span class="hint" style="margin:0">Sin firma</span></div>
-      <div class="btns" style="margin:0"><button type="button" class="btn sec" id="btnFirmaDibujar">✍️ Dibujar</button><button type="button" class="btn sec" id="btnFirmaSubir">📷 Subir imagen</button><button type="button" class="btn-link" id="btnFirmaQuitar" hidden>Quitar</button></div>
+      <div class="btns" style="margin:0"><button type="button" class="btn sec" id="btnFirmaDibujar">Dibujar</button><button type="button" class="btn sec" id="btnFirmaSubir">📷 Subir imagen</button><button type="button" class="btn-link" id="btnFirmaQuitar" hidden>Quitar</button></div>
       <input type="file" id="firmaInput" accept="image/*" hidden>
       <div class="hint" style="margin:6px 0 0">Dibújala con el dedo o un lápiz, o súbela como foto (tinta oscura en papel blanco). Sale sobre la línea de firma al imprimir o guardar en PDF. Se guarda solo en este teléfono y queda protegida con tu contraseña.</div></div>
     <div class="btns"><button class="btn" id="btnCfgGuardar">Guardar configuración</button></div>
@@ -2997,7 +2997,7 @@ setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
 // ===== Firma digital =====
 function firmaData(){const f=LS.get("np_firma","");return typeof f==="string"&&f.startsWith("data:image/")?f:""}
 function firmaImg(d){const f=(d&&d.firmaCons)||firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
-function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaDibujar").textContent=f?"✍️ Dibujar otra":"✍️ Dibujar"}
+function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaDibujar").textContent=f?"Dibujar otra":"Dibujar"}
 async function procesarFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
   const esc_=Math.min(1,600/im.width),w=Math.round(im.width*esc_),h=Math.round(im.height*esc_);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
   const d=x.getImageData(0,0,w,h),p=d.data;let minX=w,minY=h,maxX=0,maxY=0;
@@ -3041,7 +3041,7 @@ function modalFirmaPad(op){
 // consejero
 $("btnFirmaDibujar").addEventListener("click",()=>modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o con un lápiz para pantalla.",alGuardar:d=>{LS.set("np_firma",d);renderFirma();toast("Firma guardada")}}));
 // estudiante
-function renderFirmaEst(){const b=$("btnFirmaEst");if(!b)return;b.innerHTML=FIRMA_EST?"✍️ Firmada por el estudiante ✓":"✍️ Firma del estudiante";b.classList.toggle("act",!!FIRMA_EST)}
+function renderFirmaEst(){const b=$("btnFirmaEst");if(!b)return;b.innerHTML=FIRMA_EST?"Firmada por el estudiante ✓":"Firma del estudiante";b.classList.toggle("act",!!FIRMA_EST)}
 $("btnFirmaEst").addEventListener("click",()=>{
   if(FIRMA_EST){$("modalCont").innerHTML=`<h3>Firma del estudiante</h3><div class="firma-prev" style="margin:12px 0"><img src="${FIRMA_EST}" alt="Firma del estudiante"></div><div class="btns"><button class="btn sec" id="feOtra">Firmar de nuevo</button><button class="btn gris" id="feQuitar">Quitar firma</button><button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;$("modal").hidden=false;
     $("feOtra").onclick=()=>pedirFirmaEst();$("feQuitar").onclick=()=>{FIRMA_EST="";renderFirmaEst();cerrarModal();if(notaActualId)guardar("silencio");toast("Firma del estudiante quitada")};return}
@@ -3051,7 +3051,7 @@ function pedirFirmaEst(){if(!cuerpoActual()){toast("Primero redacta la nota");re
 
 // ===== Firma del consejero en el momento =====
 let FIRMA_CONS="";
-const _rfe=renderFirmaEst;renderFirmaEst=function(){_rfe();const b=$("btnFirmaCons");if(!b)return;b.innerHTML=FIRMA_CONS?"✍️ Firmada por mí ✓":firmaData()?"✍️ Mi firma (guardada)":"✍️ Mi firma";b.classList.toggle("act",!!(FIRMA_CONS||firmaData()))};
+const _rfe=renderFirmaEst;renderFirmaEst=function(){_rfe();const b=$("btnFirmaCons");if(!b)return;b.innerHTML=FIRMA_CONS?"Firmada por mí ✓":firmaData()?"Mi firma (guardada)":"Mi firma";b.classList.toggle("act",!!(FIRMA_CONS||firmaData()))};
 $("btnFirmaCons").addEventListener("click",()=>{
   const actual=FIRMA_CONS||firmaData();
   const firmarAhora=()=>{if(!cuerpoActual()){toast("Primero redacta la nota");return}modalFirmaPad({titulo:"Tu firma para esta nota",ayuda:"Firma con el dedo o un lápiz. Solo se usa en esta nota.",alGuardar:d=>{FIRMA_CONS=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma añadida a la nota")}})};
