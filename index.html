@@ -612,6 +612,12 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .firma-caja{border:1.5px dashed var(--line);border-radius:14px;padding:12px}
 .firma-prev{min-height:70px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;margin-bottom:10px}
 .firma-prev img{max-height:80px;max-width:100%}
+
+.pad-caja{position:relative;margin:12px 0 4px;border:1.5px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.pad-caja canvas{display:block;touch-action:none;cursor:crosshair}
+.pad-linea{position:absolute;left:24px;right:24px;bottom:42px;border-bottom:1.5px dashed #9AA8C0;pointer-events:none}
+.pad-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9AA8C0;font-size:14px;pointer-events:none}
+.pad-ph[hidden]{display:none}
 </style>
 </head>
 <body class="tema-pupr">
@@ -747,6 +753,7 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
         <div class="chips-fila">
           <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
           <button type="button" class="chip" id="btnReferir">✉️ Referir</button>
+          <button type="button" class="chip" id="btnFirmaEst">✍️ Firma del estudiante</button>
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
         </div>
         <div class="barra-formato" id="barraFormato" hidden role="toolbar" aria-label="Formato del texto">
@@ -949,9 +956,9 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
     <label>Oficina (opcional)</label><input id="cfgOficina" placeholder="Déjalo en blanco si no quieres que aparezca">
     <label>Firma digital (opcional)</label>
     <div class="firma-caja"><div class="firma-prev" id="firmaPrev"><span class="hint" style="margin:0">Sin firma</span></div>
-      <div class="btns" style="margin:0"><button type="button" class="btn sec" id="btnFirmaSubir">Subir imagen de la firma</button><button type="button" class="btn-link" id="btnFirmaQuitar" hidden>Quitar</button></div>
+      <div class="btns" style="margin:0"><button type="button" class="btn sec" id="btnFirmaDibujar">✍️ Dibujar</button><button type="button" class="btn sec" id="btnFirmaSubir">📷 Subir imagen</button><button type="button" class="btn-link" id="btnFirmaQuitar" hidden>Quitar</button></div>
       <input type="file" id="firmaInput" accept="image/*" hidden>
-      <div class="hint" style="margin:6px 0 0">Firma en papel blanco y tómale una foto. Sale sobre la línea de firma al imprimir o guardar en PDF. Se guarda solo en este teléfono y queda protegida con tu contraseña.</div></div>
+      <div class="hint" style="margin:6px 0 0">Dibújala con el dedo o un lápiz, o súbela como foto (tinta oscura en papel blanco). Sale sobre la línea de firma al imprimir o guardar en PDF. Se guarda solo en este teléfono y queda protegida con tu contraseña.</div></div>
     <div class="btns"><button class="btn" id="btnCfgGuardar">Guardar configuración</button></div>
 </div></details>
 <details class="cfg-sec" id="secIA"><summary><span class="cfg-ic" aria-hidden="true">🤖</span><span class="cfg-tit">IA local (opcional)<small id="secIASub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
@@ -1289,7 +1296,7 @@ function datos(){
     cierreTipo: tipo.cierre, modalidad:$("modalidad").value,
     nota:$("nota").value.trim(), seguimiento:$("seguimiento").value.trim(),
     enlazar:$("chkEnlazar")?$("chkEnlazar").checked:true,
-    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked
+    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:"")
   };
 }
 function nombrePropio(n){
@@ -1958,7 +1965,7 @@ function htmlDocumento(d,cuerpo){
   return `<div class="enc"><b>NOTA DE PROGRESO</b></div>
 <table>${filas.filter(f=>f[1]).map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
 <div class="cuerpo">${d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>
-<div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
+${d.firmaEst?`<table class="firmas" style="width:100%;margin-top:40px;border:0"><tr><td style="border:0;width:50%;vertical-align:bottom;padding:0 12px 0 0">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</td><td style="border:0;width:50%;vertical-align:bottom;padding:0">${`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`}_____________________________<br>Firma del estudiante<br>${esc(d.estudiante||"")}</td></tr></table>`:`<div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`}`;
 }
 function guardar(auto){
   const cuerpo=cuerpoActual();if(!cuerpo){if(auto!==true)toast("No hay nota para guardar");return}
@@ -2032,7 +2039,7 @@ function accionHist(e){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");
     $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
-    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;
+    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
   }
   if(b.dataset.a==="imp")imprimir(n,n.cuerpo);
@@ -2135,7 +2142,7 @@ ${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(hora
 function limpiarSinPreguntar(){
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
-  $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";
+  $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";if(typeof FIRMA_EST!=="undefined"){FIRMA_EST="";renderFirmaEst()}
 }
 
 // ================== DISEÑO v3 (MiNotas) ==================
@@ -2971,7 +2978,7 @@ setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
 // ===== Firma digital =====
 function firmaData(){const f=LS.get("np_firma","");return typeof f==="string"&&f.startsWith("data:image/")?f:""}
 function firmaImg(){const f=firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
-function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaSubir").textContent=f?"Cambiar firma":"Subir imagen de la firma"}
+function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaDibujar").textContent=f?"✍️ Dibujar otra":"✍️ Dibujar"}
 async function procesarFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
   const esc_=Math.min(1,600/im.width),w=Math.round(im.width*esc_),h=Math.round(im.height*esc_);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
   const d=x.getImageData(0,0,w,h),p=d.data;let minX=w,minY=h,maxX=0,maxY=0;
@@ -2983,6 +2990,45 @@ $("btnFirmaSubir").addEventListener("click",()=>$("firmaInput").click());
 $("firmaInput").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)procesarFirma(f)});
 $("btnFirmaQuitar").addEventListener("click",()=>{LS.set("np_firma","");renderFirma();toast("Firma quitada")});
 setTimeout(renderFirma,50);
+
+// ===== Firma: dibujar con el dedo o lápiz (consejero y estudiante) =====
+let FIRMA_EST="";
+async function imagenAFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+  const e=Math.min(1,600/im.width),w=Math.round(im.width*e),h=Math.round(im.height*e);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const lum=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];p[i+3]=lum>185?0:Math.max(60,Math.min(255,Math.round((185-lum)*2.2)))}x.putImageData(d,0,0);
+  return recortarFirma(c)}catch(err){return ""}finally{URL.revokeObjectURL(url)}}
+function recortarFirma(c){const x=c.getContext("2d"),w=c.width,h=c.height,p=x.getImageData(0,0,w,h).data;let a=w,b=h,cc=0,dd=0;
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){if(p[(y*w+i)*4+3]>20){if(i<a)a=i;if(i>cc)cc=i;if(y<b)b=y;if(y>dd)dd=y}}
+  if(cc<=a||dd<=b)return "";const m=8,cw=Math.min(w,cc-a+2*m),ch=Math.min(h,dd-b+2*m);const k=Math.min(1,500/cw);
+  const o=document.createElement("canvas");o.width=Math.round(cw*k);o.height=Math.round(ch*k);o.getContext("2d").drawImage(c,Math.max(0,a-m),Math.max(0,b-m),cw,ch,0,0,o.width,o.height);return o.toDataURL("image/png")}
+function modalFirmaPad(op){
+  $("modalCont").innerHTML=`<h3>${esc(op.titulo)}</h3>${op.ayuda?`<div class="hint">${op.ayuda}</div>`:""}
+  <div class="pad-caja"><canvas id="padFirma" aria-label="Área para firmar con el dedo o un lápiz"></canvas><div class="pad-linea"></div><div class="pad-ph" id="padPh">Firma aquí con el dedo o el lápiz</div></div>
+  <div class="btns"><button type="button" class="btn sec" id="padBorrar">Borrar</button><button type="button" class="btn sec" id="padFoto">📷 Usar una foto</button><input type="file" id="padFotoIn" accept="image/*" hidden></div>
+  <div class="btns"><button type="button" class="btn" id="padGuardar">Guardar firma</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;
+  const cv=$("padFirma"),r=window.devicePixelRatio||1;const W=cv.parentElement.clientWidth,H=190;cv.width=W*r;cv.height=H*r;cv.style.width=W+"px";cv.style.height=H+"px";
+  const x=cv.getContext("2d");x.scale(r,r);x.lineCap="round";x.lineJoin="round";x.strokeStyle="#0B1F44";let dib=false,ult=null,hay=false;
+  const pos=e=>{const b=cv.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top,p:e.pressure&&e.pointerType==="pen"?e.pressure:0.5}};
+  cv.addEventListener("pointerdown",e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);dib=true;ult=pos(e);$("padPh").hidden=true;x.beginPath();x.arc(ult.x,ult.y,1.2,0,7);x.fillStyle="#0B1F44";x.fill();hay=true});
+  cv.addEventListener("pointermove",e=>{if(!dib)return;e.preventDefault();const p=pos(e);x.lineWidth=1.6+p.p*2.4;x.beginPath();x.moveTo(ult.x,ult.y);x.lineTo(p.x,p.y);x.stroke();ult=p});
+  ["pointerup","pointercancel","pointerleave"].forEach(t=>cv.addEventListener(t,()=>{dib=false}));
+  cv.style.touchAction="none";
+  $("padBorrar").onclick=()=>{x.clearRect(0,0,W,H);hay=false;$("padPh").hidden=false};
+  $("padFoto").onclick=()=>$("padFotoIn").click();
+  $("padFotoIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const d=await imagenAFirma(f);if(!d){toast("No se ve la firma. Usa tinta oscura sobre papel blanco.");return}cerrarModal();op.alGuardar(d)};
+  $("padGuardar").onclick=()=>{if(!hay){toast("Primero firma en el recuadro");return}const d=recortarFirma(cv);if(!d){toast("Primero firma en el recuadro");return}cerrarModal();op.alGuardar(d)};
+}
+// consejero
+$("btnFirmaDibujar").addEventListener("click",()=>modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o con un lápiz para pantalla.",alGuardar:d=>{LS.set("np_firma",d);renderFirma();toast("Firma guardada")}}));
+// estudiante
+function renderFirmaEst(){const b=$("btnFirmaEst");if(!b)return;b.innerHTML=FIRMA_EST?"✍️ Firmada por el estudiante ✓":"✍️ Firma del estudiante";b.classList.toggle("act",!!FIRMA_EST)}
+$("btnFirmaEst").addEventListener("click",()=>{
+  if(FIRMA_EST){$("modalCont").innerHTML=`<h3>Firma del estudiante</h3><div class="firma-prev" style="margin:12px 0"><img src="${FIRMA_EST}" alt="Firma del estudiante"></div><div class="btns"><button class="btn sec" id="feOtra">Firmar de nuevo</button><button class="btn gris" id="feQuitar">Quitar firma</button><button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;$("modal").hidden=false;
+    $("feOtra").onclick=()=>pedirFirmaEst();$("feQuitar").onclick=()=>{FIRMA_EST="";renderFirmaEst();cerrarModal();if(notaActualId)guardar("silencio");toast("Firma del estudiante quitada")};return}
+  pedirFirmaEst()});
+function pedirFirmaEst(){if(!cuerpoActual()){toast("Primero redacta la nota");return}const nom=$("estudiante").value.trim();
+  modalFirmaPad({titulo:"Firma del estudiante",ayuda:(nom?"<b>"+esc(nom)+"</b>. ":"")+"Antes de firmar, muéstrale la nota al estudiante para que la lea.",alGuardar:d=>{FIRMA_EST=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma del estudiante añadida")}})}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
