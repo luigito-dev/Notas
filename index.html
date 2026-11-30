@@ -674,6 +674,26 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 #barraFormato{border-radius:14px 14px 0 0;margin-bottom:0}
 #barraFormato+#resultado,#barraFormato~#resultado{border-top-left-radius:0;border-top-right-radius:0}
 @media(max-width:700px){#barraFormato{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:2px!important}#barraFormato::-webkit-scrollbar{display:none}#barraFormato button{flex:none}#barraFormato select{flex:none;margin-left:6px}}
+
+.fr-cab{display:grid;grid-template-columns:28px minmax(0,.8fr) minmax(0,1.4fr) 118px;gap:8px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:10px 4px 6px}
+.fr-cab span:first-child{grid-column:2}.fr-cab span:nth-child(2){grid-column:3}
+.fr-lista{display:flex;flex-direction:column;gap:6px}
+.fr-fila{display:grid;grid-template-columns:28px minmax(0,.8fr) minmax(0,1.4fr) 118px;gap:8px;align-items:center;background:var(--tinte);border-radius:12px;padding:6px 8px}
+.fr-num{font-weight:800;color:var(--muted);font-size:13px;text-align:center}
+.fr-fila input{min-height:40px;font-size:14px}
+.fr-nom{font-weight:700}
+.fr-acc{display:flex;gap:2px;justify-content:flex-end}
+.fr-acc button{background:none;border:0;min-width:36px;min-height:36px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:13px}
+.fr-acc button:hover{background:var(--card,#fff);color:var(--ink)}
+.fr-x.conf{color:#B91C1C!important;font-weight:700;font-size:12px;min-width:64px}
+.fr-nueva{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr) auto;gap:8px;margin-top:12px;padding:10px;border:1.5px dashed var(--line);border-radius:12px}
+@media(max-width:700px){
+ .fr-cab{display:none}
+ .fr-fila{grid-template-columns:24px 1fr;grid-template-areas:"n nom" "n tx" "n acc";padding:10px;row-gap:6px}
+ .fr-acc button{min-width:34px;min-height:32px}
+ .fr-num{grid-area:n;align-self:start;padding-top:10px}.fr-nom{grid-area:nom}.fr-tx{grid-area:tx}.fr-acc{grid-area:acc}
+ .fr-nueva{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body class="tema-pupr">
@@ -919,8 +939,12 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 </div>
 <div class="card">
     <h2>Frases frecuentes</h2>
-    <div class="hint" style="margin-top:-6px">Una por línea, así: <b>Nombre del botón | lo que se escribe en la nota</b>. Escribe cosas completas que se trabajaron (ej. "Técnicas de estudio | trabajamos técnicas de estudio"). Usa @ donde va o/a.</div>
-    <textarea id="cfgFrases" rows="6" style="margin-top:8px"></textarea>
+    <div class="hint" style="margin-top:-6px">Cada frase tiene dos partes: el <b>nombre</b> que ves en la lista "Mis frases" y el <b>texto</b> que se escribe en la nota. Usa <b>@</b> donde va o/a (ej. "receptiv@").</div>
+    <div class="fr-cab" aria-hidden="true"><span>Nombre en la lista</span><span>Texto que se escribe en la nota</span><span></span></div>
+    <div id="frasesEd" class="fr-lista"></div>
+    <div class="fr-nueva"><input id="frNom" placeholder="Nombre, ej. Readmisión" aria-label="Nombre de la frase nueva"><input id="frTx" placeholder="Texto, ej. se le orientó sobre la readmisión" aria-label="Texto de la frase nueva"><button type="button" class="btn" id="frAdd">+ Añadir</button></div>
+    <div class="btns"><button type="button" class="btn-link" id="frRestaurar">Restaurar las frases originales</button></div>
+    <textarea id="cfgFrases" rows="6" hidden></textarea>
 </div>
 
 </section>
@@ -2698,7 +2722,7 @@ function encabezadoDe(t){
   if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
   else{h.textContent=TITULOS[t]||"";sub.hidden=true;ra.style.display="none"}
 }
-function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();if(t==="documentos")renderDocs();if(t==="config")renderListasEd();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
+function irTab(t){if(!$("tab-"+t))t="inicio";encabezadoDe(t);if(t==="historial")renderInicio();if(t==="resumen")renderResumenMes();if(t==="documentos")renderDocs();if(t==="plantillas")renderFrasesEd();if(t==="config")renderListasEd();window.scrollTo(0,0);if(t==="inicio"){renderCalMini();renderResumenMini()}if(t==="calendario")renderCalGrande();if(t==="archivos")renderArchivos();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab===t));document.querySelectorAll(".tab").forEach(s=>s.classList.toggle("act",s.id==="tab-"+t));if(t==="historial"){render();renderResumenMes()}if(t==="carpetas")renderCarpetas()}
 document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
 encabezadoDe("inicio");
 $("tipo").innerHTML='<option value="auto">Detectar automáticamente</option>'+TIPOS.filter(t=>!t.oculto).map(t=>`<option value="${t.id}">${t.label}</option>`).join("");
@@ -3214,6 +3238,24 @@ function modalFraseNueva(){const sel=textoSeleccionadoNota();
   const chk=()=>$("fnUsar").checked;$("fnGuardar").addEventListener("click",()=>{},{once:true});
   const g=$("fnGuardar"),orig=g.onclick;g.onclick=()=>{const usar=chk();const antes=(cfg.frases||FRASES_DEF).length;orig();const l=cfg.frases||[];if(usar&&l.length>antes)insertarFrase(l.length-1)};
 }
+
+// ===== Editor ordenado de frases frecuentes =====
+function listaFrases(){return (cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF).slice()}
+function guardarFrases(l,msg){cfg.frases=l.length?l:null;LS.set("np_cfg",cfg);renderFrases();renderFrasesEd();if(msg)toast(msg)}
+function renderFrasesEd(){const el=$("frasesEd");if(!el)return;const l=listaFrases();
+  el.innerHTML=l.map((f,i)=>{const p=partesFrase(f);return `<div class="fr-fila" data-fi="${i}"><span class="fr-num">${i+1}</span><input class="fr-nom" value="${esc(p.et)}" aria-label="Nombre de la frase ${i+1}"><input class="fr-tx" value="${esc(p.tx)}" aria-label="Texto de la frase ${i+1}"><span class="fr-acc"><button type="button" data-frsub aria-label="Subir">▲</button><button type="button" data-frbaj aria-label="Bajar">▼</button><button type="button" data-frdel aria-label="Quitar frase" class="fr-x">✕</button></span></div>`}).join("")}
+$("frasesEd").addEventListener("change",e=>{const f=e.target.closest(".fr-fila");if(!f)return;const i=+f.dataset.fi,l=listaFrases();
+  const nom=f.querySelector(".fr-nom").value.replace(/\|/g,"/").trim(),tx=f.querySelector(".fr-tx").value.trim();if(!tx){toast("El texto no puede quedar vacío");return}
+  l[i]=(nom||tx.split(" ").slice(0,5).join(" "))+" | "+tx;guardarFrases(l,"Guardado")});
+$("frasesEd").addEventListener("click",e=>{const f=e.target.closest(".fr-fila");if(!f)return;const i=+f.dataset.fi,l=listaFrases();
+  if(e.target.closest("[data-frdel]")){const b=e.target.closest("[data-frdel]");if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="¿Quitar?";b.classList.add("conf");setTimeout(()=>{if(b.isConnected){b.dataset.ok="";b.textContent="✕";b.classList.remove("conf")}},3000);return}l.splice(i,1);guardarFrases(l,"Frase quitada");return}
+  if(e.target.closest("[data-frsub]")&&i>0){[l[i-1],l[i]]=[l[i],l[i-1]];guardarFrases(l)}
+  if(e.target.closest("[data-frbaj]")&&i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];guardarFrases(l)}});
+$("frAdd").addEventListener("click",()=>{const tx=$("frTx").value.trim();if(!tx){toast("Escribe el texto de la frase");$("frTx").focus();return}let nom=$("frNom").value.replace(/\|/g,"/").trim();if(!nom){nom=tx.split(" ").slice(0,5).join(" ");nom=nom.charAt(0).toUpperCase()+nom.slice(1)}
+  const l=listaFrases();l.push(nom+" | "+tx);$("frNom").value="";$("frTx").value="";guardarFrases(l,"Frase añadida");$("frNom").focus()});
+["frNom","frTx"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("frAdd").click()}}));
+$("frRestaurar").addEventListener("click",e=>{const b=e.currentTarget;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Toca otra vez para confirmar (se reemplaza tu lista)";return}b.dataset.ok="";b.textContent="Restaurar las frases originales";guardarFrases(FRASES_DEF.slice(),"Frases originales restauradas")});
+setTimeout(renderFrasesEd,40);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
