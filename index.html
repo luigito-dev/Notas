@@ -1982,7 +1982,7 @@ function textoCompleto(d,cuerpo){
   return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${MODALIDAD_TXT[d.modalidad]}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
 }
 function htmlDocumento(d,cuerpo){
-  const td='style="border:none;background:none;padding:0 20px 0 0;vertical-align:top;width:auto;font-weight:normal"';
+  const td='style="border:none;background:none;padding:0 16px 0 0;vertical-align:top;width:auto;font-weight:normal"';
   const datos=[[fechaLarga(d.fecha),"Fecha"],[horarioTxt(d),"Horario"],[d.tipoLabel,"Gestión"],[MODALIDAD_TXT[d.modalidad],"Modalidad"],[d.curso,"Curso"],[d.programa,"Programa"]].filter(x=>x[0]);
   const cuerpoHTML=d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("");
   const firmaEst=d.firmaEst?`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:52px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:"";
@@ -1990,8 +1990,8 @@ function htmlDocumento(d,cuerpo){
   const quien=firmaTxt();
   return `<div class="doc-e" style="border-left:7px solid #0B2B63;padding-left:22px">
 <div style="font-family:Arial,Helvetica,sans-serif;font-size:9pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
-<div style="font-family:Georgia,'Times New Roman',serif;font-size:16pt;margin:4px 0 6px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#666;font-weight:normal">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
-<table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:9pt;color:#222">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#8a94a6;letter-spacing:1px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;margin:4px 0 5px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#666;font-weight:normal">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
+<table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#222">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5.5pt;color:#8a94a6;letter-spacing:1px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>
 <table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],quien.slice(1).join(" · ")||"Consejero")}${d.firmaEst||true?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):""}</tr></table>
 <div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#888">Confidencial · Uso exclusivo del expediente</div>
