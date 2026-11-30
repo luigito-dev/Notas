@@ -779,6 +779,18 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 @media(max-width:640px){.hoja{padding:22px 16px 20px}.hj-2,.hj-firmas{grid-template-columns:1fr}.caja.caja-doc{padding:14px 8px}}
 .hj-l{flex-wrap:wrap}.hj-l input{min-width:130px}
 .hj-firmas>div{display:flex;flex-direction:column}.hj-firmas #fmPadEst,.hj-firmas #fmPadCons{display:contents}.hj-firmas #fmPadCons[hidden]{display:none}.hj-firmas .btn-link{order:3;align-self:flex-start;font-size:12.5px!important;padding:2px 0}.hj-firmas .hj-fl{order:2}
+
+.hoja-mesa{background:#E9EDF3;border-radius:0 0 14px 14px;padding:22px 18px;border:1.5px solid var(--line);border-top:0}
+.hoja-papel{background:#fff;color:#111;max-width:816px;margin:0 auto;padding:54px 60px 46px;box-shadow:0 2px 12px rgba(0,0,0,.13);border-radius:3px}
+.hoja-papel .doc-e{min-height:520px}
+#hojaNota .editor{border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;min-height:220px;font-family:Georgia,"Times New Roman",serif;font-size:15.3px;line-height:1.6;text-align:justify;color:#111;box-shadow:none!important;outline:none}
+#hojaNota .editor:focus{background:#FBFCFE!important}
+#hojaNota .editor:empty::before{color:#9AA3B2;font-style:italic}
+.hoja-ver .doc-e{min-height:0}
+.hoja-ver p{margin:0 0 .8em}
+@media(max-width:640px){.hoja-mesa{padding:10px 6px}.hoja-papel{padding:26px 18px 24px}.hoja-papel .doc-e{padding-left:14px!important;border-left-width:5px!important;min-height:0}}
+.hoja-papel .doc-e>table:first-of-type tr{display:flex;flex-wrap:wrap;gap:8px 0}.hoja-papel .doc-e>table:first-of-type td{display:block;white-space:nowrap}
+@media(max-width:640px){.hoja-papel .doc-e>table:last-of-type tr{display:flex;flex-direction:column;gap:26px}.hoja-papel .doc-e>table:last-of-type td{width:100%!important;display:block}}
 </style>
 </head>
 <body class="tema-pupr">
@@ -2219,11 +2231,10 @@ function render(){
 function verNota(id){
   const n=LS.get("np_notas",[]).find(x=>x.id===id);if(!n)return;
   setTimeout(async()=>{const el=$("modalAdj");if(!el)return;const l=await adjDeNota(n.id);const ch=[];for(const r of l){const m=await adjMeta(r);if(m)ch.push(`<span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-modaladj="${esc(r.id)}">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span></span>`)}el.innerHTML=ch.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${ch.join("")}</div>`:""},0);
-  $("modalCont").innerHTML=`<h3>${esc(n.estudiante||"[sin nombre]")}${n.numero?" · ID "+esc(n.numero):""}${n.curso?" – "+esc(n.curso):""}${n.privada?' <span class="tag-prior" style="background:#E2E8F2;color:#0B1F44">Nota privada</span>':""}</h3>
-  <div class="hint">${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} · ${esc(MODALIDAD_TXT[n.modalidad]||"")}</div>
-  ${n.cuerpoHtml?`<div class="txt html">${limpiarHTML(n.cuerpoHtml)}</div>`:`<div class="txt">${esc(n.cuerpo)}</div>`}<div id="modalAdj"></div>
+  $("modalCont").innerHTML=`<div class="hj-barra"><b>${esc(n.estudiante||"[sin nombre]")}</b> · ${esc(fechaCorta(n.fecha))}</div>
+  <div class="hoja-papel hoja-ver">${htmlDocumento(n,n.cuerpo||"")}</div><div id="modalAdj" style="margin-top:12px"></div>
   <div class="btns"><button class="btn" data-a="abrir" data-id="${n.id}">Editar</button><button class="btn sec" data-a="copiarN" data-id="${n.id}">Copiar</button><button class="btn sec" data-a="imp" data-id="${n.id}">Imprimir / PDF</button><button class="btn sec" data-a="referir" data-id="${n.id}">✉️ Referir</button><button class="btn sec" data-a="word" data-id="${n.id}">Word</button><button class="btn del" data-a="borrar" data-id="${n.id}">Borrar</button></div>`;
-  $("modal").hidden=false;
+  $("modal").querySelector(".caja").classList.add("caja-doc");$("modal").hidden=false;
 }
 function cerrarModal(){$("modal").hidden=true;const c=$("modal").querySelector(".caja");if(c)c.classList.remove("caja-doc")}
 function accionHist(e){
@@ -3474,6 +3485,9 @@ async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=
   const firma=(x,img,lab,nom)=>{if(img){const s=Math.min(170/img.width,44/img.height);p.drawImage(img,{x:x+4,y:y+1,width:img.width*s,height:img.height*s})}linea(x,x+half,y);
     p.drawText(PDF_TXT(lab),{x,y:y-15,size:9,font:H,color:gris});if(nom)p.drawText(PDF_TXT(nom),{x,y:y-27,size:9,font:HB,color:negro})};
   firma(M,imgE,"Firma del estudiante",blanco?"":o.e.nombre);firma(M+half+24,imgC,"Firma del consejero",cfg.nombre||"");
+  // campos de firma reales para firmar el PDF descargado (Adobe, Edge y otros)
+  const sig=(nombre,x)=>{try{const {PDFName,PDFString}=PDFLib;const d=doc.context.obj({Type:"Annot",Subtype:"Widget",FT:"Sig",T:PDFString.of(nombre),Rect:[x,y,x+half,y+46],F:4,P:p.ref});const r=doc.context.register(d);p.node.addAnnot(r);form.acroForm.addField(r)}catch(e){}};
+  if(!imgE)sig("Firma del estudiante",M);if(!imgC)sig("Firma del consejero",M+half+24);
   if(!blanco)p.drawText(PDF_TXT("Firmado el "+fechaLarga(isoDe(new Date()))),{x:M,y:y-46,size:8,font:H,color:rgb(.5,.5,.5)});
   form.updateFieldAppearances(T);return doc.save()}
 
@@ -3589,6 +3603,21 @@ function htmlCamposDoc(f){const otro=o=>/^otr[oa]$/i.test(o);let h="";const cs=f
 // Permitir desmarcar una opción ya marcada (Sí/No y opciones de una sola respuesta)
 document.addEventListener("pointerdown",e=>{const l=e.target.closest&&e.target.closest(".hj-op,.fm-op");if(!l)return;const r=l.querySelector('input[type=radio]');if(r)r.dataset.era=r.checked?"1":""},true);
 document.addEventListener("click",e=>{const r=e.target;if(!r.matches||!r.matches('.hj-op input[type=radio],.fm-op input[type=radio]'))return;if(r.dataset.era==="1"){r.checked=false;r.dispatchEvent(new Event("change",{bubbles:true}))}r.dataset.era=""},true);
+// ===== La nota se ve y se edita como un documento de Word =====
+(function(){const ed=$("resultado");if(!ed)return;
+  const env=document.createElement("div");env.className="hoja-mesa";const pap=document.createElement("div");pap.className="hoja-papel";pap.id="hojaNota";
+  ed.parentNode.insertBefore(env,ed);env.appendChild(pap);pap.appendChild(ed);
+  window.renderHojaNota=function(){try{const d=datos();d.cuerpoHtml="";const h=htmlDocumento(d,"@@CUERPO@@").replace(/<p>@@CUERPO@@<\/p>/,'<div id="hojaSlot"></div>');
+      const tmp=document.createElement("div");tmp.innerHTML=h;const nd=tmp.firstElementChild;const od=pap.querySelector(".doc-e");
+      if(!od||!od.contains(ed)){ed.remove();pap.innerHTML="";pap.appendChild(nd);const sl=nd.querySelector("#hojaSlot");if(sl)sl.replaceWith(ed);else nd.appendChild(ed);return}
+      const ocu=ed.closest(".cuerpo")||ed;const ncu=nd.querySelector(".cuerpo");[...od.children].forEach(c=>{if(c!==ocu)c.remove()});
+      let pasado=false;[...nd.children].forEach(c=>{if(c===ncu){pasado=true;return}if(!pasado)od.insertBefore(c,ocu);else od.appendChild(c)})}catch(e){console.error(e);if(!ed.isConnected)pap.appendChild(ed)}};
+  let t=null;const pedir=()=>{clearTimeout(t);t=setTimeout(renderHojaNota,250)};
+  ["estudiante","numero","programa","curso","fecha","hora","horaFin","tipo","modalidad","otroTipo","genero"].forEach(id=>{const x=$(id);if(x){x.addEventListener("input",pedir);x.addEventListener("change",pedir)}});
+  const r0=renderFirmaEst;renderFirmaEst=function(){r0.apply(this,arguments);pedir()};
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest('[data-tab="nueva"],[data-a="abrir"]'))setTimeout(renderHojaNota,120)});
+  setTimeout(renderHojaNota,300);
+})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
