@@ -3585,6 +3585,10 @@ function htmlCamposDoc(f){const otro=o=>/^otr[oa]$/i.test(o);let h="";const cs=f
     else if(c.t==="sino")h+=`<div class="hj-sino"><span>${esc(c.l)}</span>${["Sí","No"].map(o=>`<label class="hj-op"><span>${o}</span><input type="radio" name="fmA${i}" data-fa="${i}" value="${o}"></label>`).join("")}</div>`;
     else h+=`<div class="hj-t">${esc(c.l)}</div><div class="hj-ops">${c.o.map(o=>`<label class="hj-op"><input type="${c.t==="op"?"radio":"checkbox"}" name="fmA${i}" data-fa="${i}" value="${esc(o)}"${otro(o)?" data-otro":""}><span>${esc(o)}</span></label>`).join("")}</div>${caja(c,i)}`}
   return h}
+
+// Permitir desmarcar una opción ya marcada (Sí/No y opciones de una sola respuesta)
+document.addEventListener("pointerdown",e=>{const l=e.target.closest&&e.target.closest(".hj-op,.fm-op");if(!l)return;const r=l.querySelector('input[type=radio]');if(r)r.dataset.era=r.checked?"1":""},true);
+document.addEventListener("click",e=>{const r=e.target;if(!r.matches||!r.matches('.hj-op input[type=radio],.fm-op input[type=radio]'))return;if(r.dataset.era==="1"){r.checked=false;r.dispatchEvent(new Event("change",{bubbles:true}))}r.dataset.era=""},true);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
