@@ -699,11 +699,19 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .doc-est label{margin-top:4px!important}
 .doc-fila{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:4px 0}
 .doc-fila:last-of-type{border-bottom:0}
-.doc-fila .ld-it{flex:1 1 0;min-width:0}
+.doc-fila .ld-it{flex:0 1 auto;min-width:0}
 .doc-fila{flex-wrap:nowrap}
 .doc-fila .ld-it{display:flex;align-items:flex-start;gap:10px}.doc-fila .ld-it input{flex-shrink:0;margin-top:3px}.doc-llenar{flex-shrink:0}
-.exp-fila{flex-wrap:wrap}.exp-fila>div{flex:1 1 calc(100% - 60px)!important}.exp-fila b{display:block;overflow-wrap:anywhere}.exp-acc{display:flex;gap:14px;align-items:center;width:100%;padding-left:46px}.exp-acc .le-x{margin-left:auto}
-.doc-llenar{min-height:34px!important;font-size:12.5px!important}
+.exp-fila{flex-wrap:wrap}.exp-fila>div{flex:1 1 calc(100% - 60px)!important}.exp-fila b{display:block;overflow-wrap:anywhere}.exp-acc{display:flex;gap:14px;align-items:center;width:100%;padding-left:46px;margin-top:-8px}.exp-acc .le-x{margin-left:auto}
+.doc-llenar{display:inline-block;margin-left:4px;vertical-align:1px;background:#E8F0FE;color:var(--azul,#0B4DA2);border:0;border-radius:8px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.doc-acc{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.doc-fila{flex-wrap:wrap!important;row-gap:4px}
+.fm-ops{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.fm-op{display:inline-flex!important;align-items:center;gap:6px;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px!important;margin:0!important;font-weight:600!important;font-size:13.5px!important;cursor:pointer;background:var(--card,#fff)}
+.fm-op input{width:auto;min-height:0;margin:0}
+.fm-op:has(input:checked){border-color:var(--azul,#0B4DA2);background:#E8F0FE;color:var(--azul,#0B4DA2)}
+.fm-est{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+.fm-sec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
 .doc-tpl{font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border-radius:6px;padding:2px 7px}
 .doc-tpl[hidden]{display:none}
 .exp-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
@@ -3117,7 +3125,7 @@ let DOC_T=null;
 function renderDocs(){const L=listasDoc(),ks=Object.keys(L);if(!ks.length){$("docTabs").innerHTML="";$("docLista").innerHTML='<div class="vacío">No hay listas. Créalas abajo.</div>';return}
   if(!DOC_T||!L[DOC_T])DOC_T=ks[0];
   $("docTabs").innerHTML=ks.map(k=>`<button type="button" class="chip${k===DOC_T?" act":""}" role="tab" aria-selected="${k===DOC_T}" data-doct="${esc(k)}">${esc((TIPO_NOM[k]||k).charAt(0).toUpperCase()+(TIPO_NOM[k]||k).slice(1))}</button>`).join("");
-  $("docLista").innerHTML=L[DOC_T].map((x,i)=>`<div class="doc-fila"><label class="ld-it"><input type="checkbox" data-ld="${i}"><span>${esc(x)} <span class="doc-tpl" data-tplde="${esc(x)}" hidden>PDF oficial</span></span></label><button type="button" class="chip chip-az doc-llenar" data-docform="${i}">Llenar y firmar</button></div>`).join("")+'<div class="hint" style="margin:8px 0 0">Marca lo que <b>falta</b> por entregar.</div>';marcarPlantillas();renderExpediente()}
+  $("docLista").innerHTML=L[DOC_T].map((x,i)=>`<div class="doc-fila"><label class="ld-it"><input type="checkbox" data-ld="${i}"><span>${esc(x)} <button type="button" class="doc-llenar" data-docform="${i}">Llenar y firmar</button> <span class="doc-tpl" data-tplde="${esc(x)}" hidden>Oficial</span></span></label></div>`).join("")+'<div class="hint" style="margin:8px 0 0">Marca lo que <b>falta</b> por entregar.</div>';marcarPlantillas();renderExpediente()}
 document.addEventListener("click",e=>{if(!e.target.closest)return;
   const t=e.target.closest("[data-doct]");if(t){DOC_T=t.dataset.doct;renderDocs();return}
   if(e.target.closest("#docLimpiar")){document.querySelectorAll("#docLista [data-ld]").forEach(x=>x.checked=false);return}
@@ -3309,7 +3317,7 @@ async function renderExpediente(){const el=$("docExp");if(!el)return;const e=doc
   if(!k){el.innerHTML='<div class="hint" style="margin:0">Escribe el nombre o el ID del estudiante para ver y guardar sus documentos.</div>';return}
   const g=grupoDe(e.nombre,e.num);const claves=new Set([k]);if(g){(g.nums||new Set()).forEach(n=>claves.add("exp:"+n));(g.noms||new Set()).forEach(n=>claves.add("exp:"+n))}
   const l=[];for(const r of (await adjTodos()).filter(r=>claves.has(r.notaId)).reverse()){const m=await adjMeta(r);if(m)l.push({r,m})}
-  el.innerHTML=`<div class="exp-cab"><b>Expediente digital</b><span class="hint" style="margin:0">${l.length} ${l.length===1?"documento":"documentos"}</span></div>`+(l.map(({r,m})=>`<div class="exp-fila"><span class="ext">PDF</span><div style="flex:1;min-width:0"><b title="${esc(m.nombre)}">${esc(m.nombre.replace(/\.pdf$/i,"").replace(/_\d{4}-\d\d-\d\d$/,"").replace(/_/g," "))}</b><div class="hint" style="margin:0">${esc(fechaCorta(String(m.fecha).slice(0,10)))} · ${tamTxt(m.tam)}</div></div><div class="exp-acc"><button type="button" class="btn-link" data-expbajar="${esc(r.id)}">Descargar</button><button type="button" class="btn-link" data-expenviar="${esc(r.id)}">Enviar</button><button type="button" class="le-x" data-expborrar="${esc(r.id)}" aria-label="Borrar">✕</button></div></div>`).join("")||'<div class="hint" style="margin:6px 0 0">Todavía no hay documentos en su expediente.</div>')}
+  el.innerHTML=`<div class="exp-cab"><b>Expediente digital</b><span class="hint" style="margin:0">${l.length} ${l.length===1?"documento":"documentos"}</span></div><div class="btns" style="margin:0 0 6px"><button type="button" class="btn sec" id="expSubir">＋ Subir documento o foto</button><input type="file" id="expIn" accept="application/pdf,image/*" multiple hidden></div>`+(l.map(({r,m})=>`<div class="exp-fila"><span class="ext">${/^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)?"PDF":"DOC"}</span><div style="flex:1;min-width:0"><b title="${esc(m.nombre)}">${esc(m.nombre.replace(/\.pdf$/i,"").replace(/_\d{4}-\d\d-\d\d$/,"").replace(/_/g," "))}</b><div class="hint" style="margin:0">${esc(fechaCorta(String(m.fecha).slice(0,10)))} · ${tamTxt(m.tam)}</div></div><div class="exp-acc"><button type="button" class="btn-link" data-expbajar="${esc(r.id)}">Descargar</button><button type="button" class="btn-link" data-expenviar="${esc(r.id)}">Enviar</button><button type="button" class="le-x" data-expborrar="${esc(r.id)}" aria-label="Borrar">✕</button></div></div>`).join("")||'<div class="hint" style="margin:6px 0 0">Todavía no hay documentos en su expediente.</div>')}
 async function compartirArchivo(nombre,bytes,tipo){const f=new File([bytes],nombre,{type:tipo||"application/pdf"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nombre});return}}catch(e){if(e&&e.name==="AbortError")return}
   descargar(nombre,bytes,tipo||"application/pdf");toast("Se descargó. Adjúntalo en Outlook o en la app que uses para enviarlo")}
@@ -3329,33 +3337,36 @@ function crearPad(cont){cont.innerHTML='<div class="pad-caja"><canvas></canvas><
   return {dato:()=>hay?recortarFirma(cv):""}}
 // --- formulario ---
 const PDF_TXT=t=>String(t||"").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/[–—]/g,"-").replace(/[^\x0A\x20-\x7E\xA0-\xFF]/g,"");
-async function modalFormulario(item){const e=docEst();if(!e.nombre&&!e.num){toast("Escribe primero el nombre o el ID del estudiante");$("docEst").focus();return}
+async function modalFormulario(item){const e=docEst();const FD=formDe(item);
   const tpl=await plantillaDe(item);let campos=[];
-  if(tpl){try{await cargarPDFLib();const doc=await PDFLib.PDFDocument.load(await bytesDe(tpl),{ignoreEncryption:true});const f=doc.getForm();campos=f.getFields().map(x=>({n:x.getName(),t:x instanceof PDFLib.PDFCheckBox?"Check":x instanceof PDFLib.PDFTextField?"Text":"Otro"})).filter(x=>x.t!=="Otro"&&!/firma|sign/i.test(x.n)).slice(0,40)}catch(err){}}
+  if(tpl&&/pdf/i.test(((await adjMeta(tpl))||{}).tipo||"pdf")){try{await cargarPDFLib();const doc=await PDFLib.PDFDocument.load(await bytesDe(tpl),{ignoreEncryption:true});const f=doc.getForm();campos=f.getFields().map(x=>({n:x.getName(),t:x instanceof PDFLib.PDFCheckBox?"Check":x instanceof PDFLib.PDFTextField?"Text":"Otro"})).filter(x=>x.t!=="Otro"&&!/firma|sign/i.test(x.n)).slice(0,40)}catch(err){}}
   const pre=n=>{const t=sinAcento(n.toLowerCase());if(/numero|num\b|\bid\b|matricula|student id|no\. de/.test(t))return e.num;if(/nombre|name|estudiante/.test(t))return e.nombre;if(/fecha|date/.test(t))return fechaCorta(isoDe(new Date()));if(/consejer|counsel/.test(t))return cfg.nombre||"";return ""};
   const tplM=tpl?await adjMeta(tpl):null;
-  $("modalCont").innerHTML=`<h3>${esc(item)}</h3><div class="hint">${esc(e.nombre||"")}${e.num?" · ID "+esc(e.num):""}</div>
-  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el PDF oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label><div class="btns" style="margin:4px 0 0"><button type="button" class="btn-link" id="fmCambiar">Cambiar PDF oficial</button><button type="button" class="btn-link" id="fmQuitarTpl" style="color:#B91C1C">Quitar PDF oficial</button></div>`:`<div class="hint" style="margin:0">Se usará el formulario de la app. Si tienes el formulario oficial en PDF, súbelo y se usará para este documento.</div><div class="btns" style="margin:6px 0 0"><button type="button" class="btn sec" id="fmSubir">Subir PDF oficial</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf" hidden></div>
-  ${campos.length?`<div class="fm-campos" id="fmCampos"><div class="cfg-sub">Campos del PDF oficial</div>${campos.map((c,i)=>/Check/.test(c.t)?`<label class="chk"><input type="checkbox" data-fmc="${i}"> ${esc(c.n)}</label>`:`<label>${esc(c.n)}</label><input data-fmc="${i}" value="${esc(pre(c.n))}">`).join("")}</div>`:""}
-  <label for="fmObs">Detalles u observaciones</label><textarea id="fmObs" rows="3" placeholder="Opcional"></textarea>
-  <div class="fm-firmas"><div><div class="cfg-sub">Firma del estudiante</div><div id="fmPadEst"></div></div>
-   <div><div class="cfg-sub">Tu firma</div>${firmaData()?`<label class="chk"><input type="checkbox" id="fmUsarMia" checked> Usar mi firma guardada</label>`:""}<div id="fmPadCons"${firmaData()?" hidden":""}></div></div></div>
+  $("modalCont").innerHTML=`<h3>${esc(item)}</h3><div class="fm-est"><div><label for="fmNom">Estudiante</label><input id="fmNom" list="listaEst" autocomplete="off" value="${esc(e.nombre||"")}" placeholder="Nombre"></div><div><label for="fmNum">ID</label><input id="fmNum" inputmode="numeric" autocomplete="off" value="${esc(e.num||"")}"></div></div>
+  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el documento oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label><div class="btns" style="margin:4px 0 0"><button type="button" class="btn-link" id="fmCambiar">Cambiar documento oficial</button><button type="button" class="btn-link" id="fmQuitarTpl" style="color:#B91C1C">Quitar documento oficial</button></div>`:`<div class="hint" style="margin:0">Formulario de prueba de la app. Cuando tengas el oficial, súbelo en PDF o como foto y se usará para este documento.</div><div class="btns" style="margin:6px 0 0"><button type="button" class="btn sec" id="fmSubir">Subir documento oficial (PDF o foto)</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf,image/*" hidden></div>
+  <div id="fmApp"${tpl?" hidden":""}><div class="fm-sec">${esc(FD.t)}</div>${htmlCampos(FD)}</div>
+  ${campos.length?`<div class="fm-campos" id="fmCampos"><div class="fm-sec">Campos del documento oficial</div>${campos.map((c,i)=>/Check/.test(c.t)?`<label class="chk"><input type="checkbox" data-fmc="${i}"> ${esc(c.n)}</label>`:`<label>${esc(c.n)}</label><input data-fmc="${i}" value="${esc(pre(c.n))}">`).join("")}</div>`:""}
+  <label for="fmObs">Observaciones</label><textarea id="fmObs" rows="3" placeholder="Opcional"></textarea>
+  <div class="fm-firmas"><div><div class="fm-sec">Firma del estudiante</div><div id="fmPadEst"></div></div>
+   <div><div class="fm-sec">Tu firma</div>${firmaData()?`<label class="chk"><input type="checkbox" id="fmUsarMia" checked> Usar mi firma guardada</label>`:""}<div id="fmPadCons"${firmaData()?" hidden":""}></div></div></div>
   <div class="btns"><button type="button" class="btn" id="fmCrear">Crear PDF firmado</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>
   <div id="fmListo" hidden></div>`;
   $("modal").hidden=false;
   const padE=crearPad($("fmPadEst"));let padC=null;const mkC=()=>{if(!padC){$("fmPadCons").hidden=false;padC=crearPad($("fmPadCons"))}};
   if(!firmaData())mkC();if($("fmUsarMia"))$("fmUsarMia").onchange=ev=>{if(ev.target.checked){$("fmPadCons").hidden=true}else mkC()};
+  document.querySelectorAll("input[name=fmFuente]").forEach(r=>r.onchange=()=>{if(r.checked){$("fmApp").hidden=r.value==="oficial";if($("fmCampos"))$("fmCampos").hidden=r.value!=="oficial"}});
   const subir=()=>$("fmTplIn").click();if($("fmSubir"))$("fmSubir").onclick=subir;if($("fmCambiar"))$("fmCambiar").onclick=subir;
-  $("fmTplIn").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast("Escoge un archivo PDF");return}
-    const vieja=await plantillaDe(item);if(vieja)await adjBorrar(vieja.id);await adjGuardar(f,clavePlantilla(item));toast("PDF oficial guardado para «"+item+"»");modalFormulario(item);renderDocs()};
-  if($("fmQuitarTpl"))$("fmQuitarTpl").onclick=async ev=>{const b=ev.currentTarget;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Toca otra vez para quitarlo";return}await adjBorrar(tpl.id);toast("PDF oficial quitado");modalFormulario(item);renderDocs()};
+  $("fmTplIn").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;if(!/pdf$|^image\//i.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name)){toast("Escoge un PDF o una foto");return}
+    const vieja=await plantillaDe(item);if(vieja)await adjBorrar(vieja.id);await adjGuardar(f,clavePlantilla(item));toast("Documento oficial guardado para «"+item+"»");modalFormulario(item);renderDocs()};
+  if($("fmQuitarTpl"))$("fmQuitarTpl").onclick=async ev=>{const b=ev.currentTarget;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Toca otra vez para quitarlo";return}await adjBorrar(tpl.id);toast("Documento oficial quitado");modalFormulario(item);renderDocs()};
   $("fmCrear").onclick=async()=>{const fe=padE.dato();const fc=($("fmUsarMia")&&$("fmUsarMia").checked)?firmaData():(padC?padC.dato():"");
+    const e2={nombre:nombrePropio($("fmNom").value.trim()),num:$("fmNum").value.trim()};if(!e2.nombre&&!e2.num){toast("Escribe el nombre o el ID del estudiante");$("fmNom").focus();return}e.nombre=e2.nombre;e.num=e2.num;$("docEst").value=e.nombre;$("docId").value=e.num;
     if(!fe&&!fc){toast("Falta la firma");return}
     const b=$("fmCrear");b.disabled=true;b.textContent="Creando…";
     try{await cargarPDFLib();
       const oficial=tpl&&(document.querySelector('input[name=fmFuente]:checked')||{}).value==="oficial";
       const vals={};document.querySelectorAll("[data-fmc]").forEach(x=>vals[campos[+x.dataset.fmc].n]=x.type==="checkbox"?x.checked:x.value);
-      const bytes=oficial?await pdfOficial(await bytesDe(tpl),vals,{e,item,obs:$("fmObs").value,fe,fc}):await pdfApp({e,item,obs:$("fmObs").value,fe,fc});
+      const tm=tpl?await adjMeta(tpl):null;const bytes=oficial?await pdfOficial(await bytesDe(tpl),vals,{e,item,obs:$("fmObs").value,fe,fc,img:tm&&/^image\//.test(tm.tipo)?tm.tipo:""}):await pdfApp({e,item,obs:$("fmObs").value,fe,fc,campos:valoresCampos(FD),titulo:FD.t});
       const nombre=`${item.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")}_${(e.nombre||e.num).replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}_${isoDe(new Date())}.pdf`;
       await adjGuardar(new File([bytes],nombre,{type:"application/pdf"}),claveExp(e.nombre,e.num));
       window._fmPDF={nombre,bytes};renderExpediente();
@@ -3376,19 +3387,24 @@ async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=
   const H=await doc.embedFont(StandardFonts.Helvetica),HB=await doc.embedFont(StandardFonts.HelveticaBold),T=await doc.embedFont(StandardFonts.TimesRoman);
   const navy=rgb(.043,.169,.388);p.drawRectangle({x:54,y:72,width:5,height:648,color:navy});let y=700;
   p.drawText("DOCUMENTO DEL EXPEDIENTE",{x:72,y,size:7.5,font:HB,color:navy,characterSpacing:2});y-=20;
-  p.drawText(PDF_TXT(o.item),{x:72,y,size:14,font:T,color:rgb(.07,.07,.07)});y-=18;
+  p.drawText(PDF_TXT(o.titulo||o.item),{x:72,y,size:14,font:T,color:rgb(.07,.07,.07)});y-=18;
   p.drawText(PDF_TXT(o.e.nombre||""),{x:72,y,size:10,font:HB,color:rgb(.2,.2,.2)});if(o.e.num)p.drawText("ID "+PDF_TXT(o.e.num),{x:72+HB.widthOfTextAtSize(PDF_TXT(o.e.nombre||""),10)+8,y,size:8,font:H,color:rgb(.5,.5,.5)});y-=22;
   const meta=[[fechaLarga(isoDe(new Date())),"FECHA"],[TIPO_NOM[DOC_T]?TIPO_NOM[DOC_T].charAt(0).toUpperCase()+TIPO_NOM[DOC_T].slice(1):DOC_T,"GESTIÓN"]];let x=72;
   for(const [v,l] of meta){p.drawText(PDF_TXT(v),{x,y,size:8,font:H,color:rgb(.29,.31,.35)});p.drawText(PDF_TXT(l),{x,y:y-9,size:5,font:H,color:rgb(.7,.73,.77),characterSpacing:1});x+=H.widthOfTextAtSize(PDF_TXT(v),8)+24}y-=34;
+  if(o.campos){p.drawText("INFORMACIÓN".replace("Ó","O"),{x:72,y,size:7,font:HB,color:navy,characterSpacing:1.5});y-=16;
+    for(const c of o.campos){p.drawText(PDF_TXT(c.l).toUpperCase(),{x:72,y,size:6,font:H,color:rgb(.55,.58,.62),characterSpacing:.8});y-=12;
+      const ls=envolver(PDF_TXT(c.v||"—"),T,10.5,470);for(const l of ls){p.drawText(l,{x:72,y,size:10.5,font:T,color:c.v?rgb(.1,.1,.1):rgb(.7,.7,.7)});y-=14}
+      p.drawLine({start:{x:72,y:y+8},end:{x:540,y:y+8},thickness:.4,color:rgb(.88,.89,.91)});y-=6}y-=8}
   const lista=listasDoc()[DOC_T]||[];const falta=new Set([...document.querySelectorAll("#docLista [data-ld]:checked")].map(c=>+c.dataset.ld));
-  if(lista.length){p.drawText("DOCUMENTOS DE LA GESTIÓN".replace("Ó","O"),{x:72,y,size:7,font:HB,color:navy,characterSpacing:1.5});y-=16;
+  if(lista.length&&!o.campos){p.drawText("DOCUMENTOS DE LA GESTIÓN".replace("Ó","O"),{x:72,y,size:7,font:HB,color:navy,characterSpacing:1.5});y-=16;
     lista.forEach((it,i)=>{const ok=!falta.has(i);p.drawRectangle({x:72,y:y-1,width:8,height:8,borderColor:rgb(.4,.4,.4),borderWidth:.7,color:ok?rgb(.043,.169,.388):undefined});p.drawText(PDF_TXT(it)+(ok?"":"  (pendiente)"),{x:86,y,size:9.5,font:T,color:rgb(.13,.13,.13)});y-=15});y-=10}
   if(o.obs&&o.obs.trim()){p.drawText("DETALLES",{x:72,y,size:7,font:HB,color:navy,characterSpacing:1.5});y-=15;for(const l of envolver(PDF_TXT(o.obs),T,10.5,470)){p.drawText(l,{x:72,y,size:10.5,font:T,color:rgb(.1,.1,.1)});y-=15}y-=10}
   await hojaFirmas(doc,p,o,Math.min(y-60,250));
   p.drawText("Confidencial · Uso exclusivo del expediente".replace("·","-"),{x:72,y:84,size:6.5,font:H,color:rgb(.67,.67,.67)});
   return doc.save()}
-async function pdfOficial(buf,vals,o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.load(buf,{ignoreEncryption:true});let firmado=false;
-  try{const form=doc.getForm();for(const [n,v] of Object.entries(vals)){try{const f=form.getField(n);if(f instanceof PDFLib.PDFCheckBox){v?f.check():f.uncheck()}else if(f instanceof PDFLib.PDFTextField)f.setText(PDF_TXT(v))}catch(e){}}
+async function pdfOficial(buf,vals,o){const {PDFDocument,StandardFonts,rgb}=PDFLib;let doc;let firmado=false;
+  if(o.img){doc=await PDFDocument.create();const im=/png/i.test(o.img)?await doc.embedPng(buf):await doc.embedJpg(await aJPG(buf,o.img));const pg=doc.addPage([612,792]);const s=Math.min(576/im.width,756/im.height);pg.drawImage(im,{x:(612-im.width*s)/2,y:(792-im.height*s)/2,width:im.width*s,height:im.height*s})}else doc=await PDFDocument.load(buf,{ignoreEncryption:true});
+  if(!o.img)try{const form=doc.getForm();for(const [n,v] of Object.entries(vals)){try{const f=form.getField(n);if(f instanceof PDFLib.PDFCheckBox){v?f.check():f.uncheck()}else if(f instanceof PDFLib.PDFTextField)f.setText(PDF_TXT(v))}catch(e){}}
     const imgE=await imgFirma(doc,o.fe),imgC=await imgFirma(doc,o.fc);
     const poner=[];
     for(const f of form.getFields()){const n=sinAcento(f.getName().toLowerCase());if(!/firma|sign/.test(n))continue;const img=/estud|student|alumno/.test(n)?imgE:(/consej|counsel|oficial|staff/.test(n)?imgC:(imgE||imgC));if(!img)continue;
@@ -3405,8 +3421,38 @@ async function pdfOficial(buf,vals,o){const {PDFDocument,StandardFonts,rgb}=PDFL
   return doc.save()}
 
 async function marcarPlantillas(){const t=new Set((await adjTodos()).map(r=>r.notaId));document.querySelectorAll("[data-tplde]").forEach(el=>el.hidden=!t.has(clavePlantilla(el.dataset.tplde)))}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-docform]");if(b){const it=(listasDoc()[DOC_T]||[])[+b.dataset.docform];if(it)modalFormulario(it)}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-docform]");if(b){e.preventDefault();const it=(listasDoc()[DOC_T]||[])[+b.dataset.docform];if(it)modalFormulario(it)}});
 ["docEst","docId"].forEach(id=>$(id).addEventListener("change",()=>{if(id==="docEst"){const g=grupoDe($("docEst").value,"");if(g){$("docEst").value=g.nombre||$("docEst").value;if(!$("docId").value&&g.numero)$("docId").value=g.numero}}else{const g=grupoDe("",$("docId").value);if(g&&!$("docEst").value)$("docEst").value=g.nombre||""}renderExpediente()}));
+// ===== Formularios de la app (de prueba, hasta subir los oficiales) =====
+const SINO=["Sí","No"];
+const FORMS={
+ "formulario de baja firmado":{t:"Formulario de baja",c:[{l:"Término académico",t:"text",ph:"Ej. Otoño 2026"},{l:"Tipo de baja",t:"op",o:["Total","Parcial"]},{l:"Cursos que se dan de baja",t:"area",ph:"Código y nombre de cada curso"},{l:"Razón principal",t:"op",o:["Económica","Personal o familiar","Salud","Trabajo","Académica","Otra"]},{l:"Explicación",t:"area"},{l:"¿Planifica regresar?",t:"op",o:["Sí","No","No sabe"]},{l:"Orientación ofrecida",t:"multi",o:["Efecto en la ayuda económica","Política de reembolso","Proceso de readmisión","Servicios de apoyo disponibles"]}]},
+ "identificacion con foto":{t:"Verificación de identificación",c:[{l:"Tipo de identificación",t:"op",o:["Licencia de conducir","Pasaporte","Identificación estudiantil","Otra"]},{l:"Últimos 4 dígitos del número",t:"text",ph:"Ej. 4417"},{l:"Fecha de expiración",t:"fecha"},{l:"Identidad verificada en persona",t:"op",o:SINO}]},
+ "visto bueno de asistencia economica":{t:"Visto bueno de Asistencia Económica",c:[{l:"Oficial que atendió",t:"text"},{l:"Fecha de la consulta",t:"fecha"},{l:"Resultado",t:"op",o:["Aprobado","Pendiente","Requiere documentos"]},{l:"Comentarios",t:"area"}]},
+ "solicitud fafsa completada":{t:"Solicitud FAFSA",c:[{l:"Año académico",t:"text",ph:"Ej. 2027-2028"},{l:"Fecha de envío",t:"fecha"},{l:"Estado",t:"op",o:["Completada","En proceso","Seleccionada para verificación"]},{l:"Comentarios",t:"area"}]},
+ "evidencia de ingresos":{t:"Evidencia de ingresos",c:[{l:"Documento entregado",t:"multi",o:["Planilla de contribución","W-2","Carta de empleo","Certificación de no ingresos","Otro"]},{l:"Año que cubre",t:"text"},{l:"Comentarios",t:"area"}]},
+ "documentos de verificacion":{t:"Documentos de verificación",c:[{l:"Documentos entregados",t:"area"},{l:"Fecha de entrega",t:"fecha"},{l:"Completo",t:"op",o:SINO}]},
+ "plan de estudios actualizado":{t:"Plan de estudios",c:[{l:"Programa",t:"text"},{l:"Créditos aprobados",t:"text"},{l:"Créditos por aprobar",t:"text"},{l:"Cursos recomendados para el próximo término",t:"area"}]},
+ "saldo de cuenta al dia":{t:"Estado de cuenta",c:[{l:"¿Tiene saldo pendiente?",t:"op",o:SINO},{l:"Acuerdo o plan de pago",t:"op",o:SINO},{l:"Comentarios",t:"area"}]},
+ "permiso del departamento (si aplica)":{t:"Permiso del departamento",c:[{l:"Departamento",t:"text"},{l:"Curso",t:"text"},{l:"Razón del permiso",t:"area"},{l:"Aprobado por",t:"text"}]},
+ "certificacion medica o profesional":{t:"Certificación profesional",c:[{l:"Profesional que certifica",t:"text"},{l:"Fecha de la certificación",t:"fecha"},{l:"Vigencia",t:"text",ph:"Ej. hasta mayo 2027"},{l:"Recomendaciones del profesional",t:"area"}]},
+ "formulario de solicitud de acomodo":{t:"Solicitud de acomodo razonable",c:[{l:"Término académico",t:"text"},{l:"Cursos",t:"area"},{l:"Acomodos solicitados",t:"multi",o:["Tiempo adicional en exámenes","Lugar con menos distracciones","Asiento preferente","Grabación de clases","Copia de apuntes","Otro"]},{l:"Detalles",t:"area"}]},
+ "transcripcion de creditos":{t:"Solicitud de transcripción de créditos",c:[{l:"Tipo",t:"op",o:["Oficial","No oficial"]},{l:"Propósito o destino",t:"text"},{l:"Copias",t:"text",ph:"1"},{l:"Forma de entrega",t:"op",o:["Recogido en persona","Correo electrónico","Correo postal"]}]}
+};
+const FORM_GEN={c:[{l:"Descripción",t:"area"},{l:"Entregado",t:"op",o:SINO}]};
+function formDe(item){return FORMS[sinAcento(String(item).toLowerCase()).trim()]||{t:item,c:FORM_GEN.c}}
+function htmlCampos(f){return f.c.map((c,i)=>{const id="fmA"+i;
+  if(c.t==="area")return `<label for="${id}">${esc(c.l)}</label><textarea id="${id}" data-fa="${i}" rows="2" placeholder="${esc(c.ph||"")}"></textarea>`;
+  if(c.t==="fecha")return `<label for="${id}">${esc(c.l)}</label><input type="date" id="${id}" data-fa="${i}">`;
+  if(c.t==="op")return `<label>${esc(c.l)}</label><div class="fm-ops">${c.o.map(o=>`<label class="fm-op"><input type="radio" name="fmA${i}" data-fa="${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>`;
+  if(c.t==="multi")return `<label>${esc(c.l)}</label><div class="fm-ops">${c.o.map(o=>`<label class="fm-op"><input type="checkbox" data-fa="${i}" value="${esc(o)}"><span>${esc(o)}</span></label>`).join("")}</div>`;
+  return `<label for="${id}">${esc(c.l)}</label><input id="${id}" data-fa="${i}" placeholder="${esc(c.ph||"")}">`}).join("")}
+function valoresCampos(f){return f.c.map((c,i)=>{const els=[...document.querySelectorAll(`[data-fa="${i}"]`)];let v;
+  if(c.t==="op")v=(els.find(x=>x.checked)||{}).value||"";else if(c.t==="multi")v=els.filter(x=>x.checked).map(x=>x.value).join(", ");else if(c.t==="fecha")v=els[0].value?fechaLarga(els[0].value):"";else v=els[0].value.trim();return {l:c.l,v}})}
+
+function aJPG(buf,tipo){return new Promise((ok,no)=>{const u=URL.createObjectURL(new Blob([buf],{type:tipo}));const im=new Image();im.onload=()=>{const c=document.createElement("canvas");const k=Math.min(1,2200/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b.arrayBuffer().then(ok),"image/jpeg",.88)};im.onerror=no;im.src=u})}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#expSubir")){const d=docEst();if(!d.nombre&&!d.num){toast("Escribe primero el nombre o el ID del estudiante");$("docEst").focus();return}$("expIn").click()}});
+document.addEventListener("change",async e=>{if(e.target.id!=="expIn")return;const fs=[...e.target.files];e.target.value="";const d=docEst(),k=claveExp(d.nombre,d.num);if(!k)return;for(const f of fs)await adjGuardar(f,k);toast(fs.length>1?fs.length+" documentos guardados en el expediente":"Guardado en el expediente");renderExpediente()});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
