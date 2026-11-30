@@ -766,7 +766,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <div class="blq-cuerpo">
         <label for="nota" class="sr-only">¿Qué se trabajó?</label>
         <div class="chips-fila">
-          <label class="chip chip-az chip-sel">+ Frase<select class="lista-trabajado" id="frasesSel" aria-label="Agregar algo que se trabajó"></select></label>
+          <label class="chip chip-az chip-sel">+ Mis frases<select class="lista-trabajado" id="frasesSel" aria-label="Agregar algo que se trabajó"></select></label>
           <button type="button" class="chip chip-az" id="btnAdj"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.8-8.9A6 6 0 0 1 17.8 8a4.5 4.5 0 0 1-.3 10"/><path d="M12 12v8M8.8 15 12 11.8 15.2 15"/></svg><span>Adjuntar</span><span class="adj-num" id="adjNum">0</span></button>
           <input type="file" id="adjInput" multiple hidden>
           <button type="button" class="chip chip-az solo-tel" id="btnEscanear">📷 Escanear</button><input type="file" id="escInput" accept="image/*" capture="environment" hidden>
@@ -1616,7 +1616,7 @@ function renderFrases(){
 function renderFrasesSel(){
   const el=$("frasesSel");if(!el)return;const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF);
   const o=generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value)==="f"?"a":"o";
-  el.innerHTML='<option value="">+ Agregar lo que se trabajó…</option>'+l.map((f,i)=>`<option value="${i}">${esc(partesFrase(f).et.replace(/@/g,o))}</option>`).join("");
+  el.innerHTML='<option value="">Mis frases frecuentes…</option>'+l.map((f,i)=>`<option value="${i}">${esc(partesFrase(f).et.replace(/@/g,o))}</option>`).join("")+'<option disabled>──────────</option><option value="nueva">＋ Guardar una frase nueva…</option><option value="editar">Editar mis frases…</option>';
 }
 function insertarFrase(i){
   const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF),f=l[i];if(f==null)return;
@@ -2744,7 +2744,7 @@ $("numero").addEventListener("change",()=>{if(autocompletarEst(true)){actualizar
 ["estudiante","numero","nota","fecha","hora"].forEach(i=>$(i).addEventListener("input",actualizarPanel));
 let autoT;$("resultado").addEventListener("input",()=>{if(!notaActualId)return;clearTimeout(autoT);autoT=setTimeout(()=>guardar("silencio"),1200)});
 $("estudiante").addEventListener("change",renderFrases);
-$("frasesSel").addEventListener("change",e=>{const v=e.target.value;if(v!==""){insertarFrase(+v);e.target.value=""}});
+$("frasesSel").addEventListener("change",e=>{const v=e.target.value;e.target.value="";if(v==="nueva"){modalFraseNueva();return}if(v==="editar"){irTab("plantillas");setTimeout(()=>{const t=$("cfgFrases");if(t){t.scrollIntoView({block:"center"});t.focus()}},80);return}if(v!==""){insertarFrase(+v)}});
 $("frases").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)insertarFrase(+b.dataset.i)});
 let frasesT;$("cfgFrases").addEventListener("input",()=>{clearTimeout(frasesT);frasesT=setTimeout(()=>{const l=$("cfgFrases").value.split("\n").map(x=>x.replace(/\s+$/,"")).filter(x=>x.trim());cfg.frases=l.length?l:null;LS.set("np_cfg",cfg);const v=$("cfgFrases").value;renderFrases();$("cfgFrases").value=v;},500)});
 $("pendLista").addEventListener("click",onPendiente);
@@ -3194,6 +3194,26 @@ setTimeout(actMejorar,0);
 
 $("cfgReescribir").checked=!!cfg.reescribir;
 $("cfgReescribir").addEventListener("change",()=>{cfg.reescribir=$("cfgReescribir").checked;LS.set("np_cfg",cfg);actMejorar();toast(cfg.reescribir?"«Versión formal» activada":"«Versión formal» oculta")});
+
+// ===== Guardar frases frecuentes propias =====
+function textoSeleccionadoNota(){try{const r=(typeof RANGO_ED!=="undefined"&&RANGO_ED)?RANGO_ED:null;if(r&&!r.collapsed&&$("resultado").contains(r.startContainer))return r.toString().trim()}catch(e){}return ""}
+function modalFraseNueva(){const sel=textoSeleccionadoNota();
+  $("modalCont").innerHTML=`<h3>Guardar frase frecuente</h3><div class="hint">Escribe una frase u oración que uses a menudo. Luego la añades a cualquier nota con un toque desde "Mis frases".</div>
+  <label for="fnTexto">Frase u oración</label><textarea id="fnTexto" rows="3" placeholder="Ej. se le orientó sobre el proceso de readmisión">${esc(sel)}</textarea>
+  <label for="fnNombre">Nombre corto en la lista (opcional)</label><input id="fnNombre" placeholder="Ej. Readmisión">
+  <div class="hint" style="margin-top:4px">Consejo: escribe <b>@</b> donde va o/a (ej. "receptiv@") y la app pone la letra según el estudiante.</div>
+  <label class="chk" style="margin-top:8px"><input type="checkbox" id="fnUsar" checked> Añadirla también a esta nota</label>
+  <div class="btns"><button class="btn" id="fnGuardar">Guardar frase</button><button class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;setTimeout(()=>$(sel?"fnNombre":"fnTexto").focus(),60);
+  $("fnGuardar").onclick=()=>{const tx=$("fnTexto").value.replace(/\s+/g," ").trim();if(!tx){toast("Escribe la frase");return}
+    let nom=$("fnNombre").value.trim();if(!nom){nom=tx.split(" ").slice(0,5).join(" ");nom=nom.charAt(0).toUpperCase()+nom.slice(1)}
+    const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF).slice();if(l.some(f=>partesFrase(f).tx.toLowerCase()===tx.toLowerCase())){toast("Esa frase ya está en tu lista");return}
+    l.push(nom.replace(/\|/g,"/")+" | "+tx);cfg.frases=l;LS.set("np_cfg",cfg);renderFrases();cerrarModal();
+    if($("fnUsar")?$("fnUsar").checked:true){}
+    toast("Frase guardada en Mis frases")};
+  const chk=()=>$("fnUsar").checked;$("fnGuardar").addEventListener("click",()=>{},{once:true});
+  const g=$("fnGuardar"),orig=g.onclick;g.onclick=()=>{const usar=chk();const antes=(cfg.frases||FRASES_DEF).length;orig();const l=cfg.frases||[];if(usar&&l.length>antes)insertarFrase(l.length-1)};
+}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
