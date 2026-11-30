@@ -374,6 +374,8 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
   #printArea td:first-child{width:28%;font-weight:bold;background:#f0f0f0}
   #printArea .cuerpo p{text-align:justify;margin:0 0 10px;line-height:1.5}
   #printArea .firma{margin-top:40px}
+  #printArea .doc-e td{border:none!important;background:none!important;width:auto;font-weight:normal}
+  #printArea .doc-e table{margin-bottom:0}
   @page{margin:2cm}
 }
 
@@ -1980,11 +1982,20 @@ function textoCompleto(d,cuerpo){
   return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${MODALIDAD_TXT[d.modalidad]}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
 }
 function htmlDocumento(d,cuerpo){
-  const filas=[["Fecha",fechaLarga(d.fecha)],["Horario",horarioTxt(d)],["Estudiante",d.estudiante||"[Nombre del estudiante]"],["Curso",d.curso||""],["ID del estudiante",d.numero||""],["Programa",d.programa||""],["Tipo de gestión",d.tipoLabel],["Modalidad",MODALIDAD_TXT[d.modalidad]]];
-  return `<div class="enc"><b>NOTA DE PROGRESO</b></div>
-<table>${filas.filter(f=>f[1]).map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
-<div class="cuerpo">${d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>
-${d.firmaEst?`<table class="firmas" style="width:100%;margin-top:40px;border:0"><tr><td style="border:0;width:50%;vertical-align:bottom;padding:0 12px 0 0">${firmaImg(d)}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</td><td style="border:0;width:50%;vertical-align:bottom;padding:0">${`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`}_____________________________<br>Firma del estudiante<br>${esc(d.estudiante||"")}</td></tr></table>`:`<div class="firma">${firmaImg(d)}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`}`;
+  const td='style="border:none;background:none;padding:0 26px 0 0;vertical-align:top;width:auto;font-weight:normal"';
+  const datos=[[fechaLarga(d.fecha),"Fecha"],[horarioTxt(d),"Horario"],[d.tipoLabel,"Gestión"],[MODALIDAD_TXT[d.modalidad],"Modalidad"],[d.curso,"Curso"],[d.programa,"Programa"]].filter(x=>x[0]);
+  const cuerpoHTML=d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("");
+  const firmaEst=d.firmaEst?`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:52px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:"";
+  const celFirma=(img,nom,rol)=>`<td style="border:none;background:none;width:50%;vertical-align:bottom;padding:0 28px 0 0;font-weight:normal">${img}<div style="border-top:1px solid #0B2B63;padding-top:5px;font-family:Arial,Helvetica,sans-serif"><b style="font-size:10.5pt;color:#111">${esc(nom)}</b><br><span style="font-size:9pt;color:#555">${esc(rol)}</span></div></td>`;
+  const quien=firmaTxt();
+  return `<div class="doc-e" style="border-left:7px solid #0B2B63;padding-left:22px">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:9pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:19pt;margin:4px 0 8px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#666;font-weight:normal">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
+<table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#222">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a94a6;letter-spacing:1px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
+<div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>
+<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],quien.slice(1).join(" · ")||"Consejero")}${d.firmaEst||true?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):""}</tr></table>
+<div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#888">Confidencial · Uso exclusivo del expediente</div>
+</div>`;
 }
 function guardar(auto){
   const cuerpo=cuerpoActual();if(!cuerpo){if(auto!==true)toast("No hay nota para guardar");return}
@@ -2005,7 +2016,7 @@ function imprimir(d,cuerpo){if(!cuerpo){toast("No hay nota");return}$("printArea
 function descargar(nombre,contenido,tipo){const b=new Blob([contenido],{type:tipo});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function word(d,cuerpo){
   if(!cuerpo){toast("No hay nota");return}
-  const css=`body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px;font-size:11pt}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}p{text-align:justify;line-height:1.5}`;
+  const css=`body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px;font-size:11pt}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}p{text-align:justify;line-height:1.5}.doc-e td{border:none;background:none;font-weight:normal;width:auto}`;
   const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>${css}</style></head><body>${htmlDocumento(d,cuerpo)}</body></html>`;
   const nom=`Nota_${d.fecha||"sin-fecha"}_${(d.estudiante||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`;
   descargar(nom,"﻿"+html,"application/msword");
