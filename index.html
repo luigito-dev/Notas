@@ -608,6 +608,10 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .cfg-sec{border-top:0!important;margin:0!important;padding:0!important;background:none!important}
 .cfg-sec>summary,.lista-ed>summary{color:var(--ink)!important;font-weight:inherit;opacity:1!important}
 .cfg-sec>summary::before,.lista-ed>summary::before{content:none!important;display:none!important}
+
+.firma-caja{border:1.5px dashed var(--line);border-radius:14px;padding:12px}
+.firma-prev{min-height:70px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;margin-bottom:10px}
+.firma-prev img{max-height:80px;max-width:100%}
 </style>
 </head>
 <body class="tema-pupr">
@@ -943,6 +947,11 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 <label>Tu nombre</label><input id="cfgNombre" placeholder="Ej. Luigui …">
     <label>Puesto</label><input id="cfgPuesto" placeholder="Ej. Consejero Académico">
     <label>Oficina (opcional)</label><input id="cfgOficina" placeholder="Déjalo en blanco si no quieres que aparezca">
+    <label>Firma digital (opcional)</label>
+    <div class="firma-caja"><div class="firma-prev" id="firmaPrev"><span class="hint" style="margin:0">Sin firma</span></div>
+      <div class="btns" style="margin:0"><button type="button" class="btn sec" id="btnFirmaSubir">Subir imagen de la firma</button><button type="button" class="btn-link" id="btnFirmaQuitar" hidden>Quitar</button></div>
+      <input type="file" id="firmaInput" accept="image/*" hidden>
+      <div class="hint" style="margin:6px 0 0">Firma en papel blanco y tómale una foto. Sale sobre la línea de firma al imprimir o guardar en PDF. Se guarda solo en este teléfono y queda protegida con tu contraseña.</div></div>
     <div class="btns"><button class="btn" id="btnCfgGuardar">Guardar configuración</button></div>
 </div></details>
 <details class="cfg-sec" id="secIA"><summary><span class="cfg-ic" aria-hidden="true">🤖</span><span class="cfg-tit">IA local (opcional)<small id="secIASub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
@@ -1086,7 +1095,7 @@ const $ = id => document.getElementById(id);
 const sinAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 // Notas cifradas con contraseña (AES-GCM). Si hay contraseña, las notas solo existen descifradas en memoria.
 const CIFRA={activa:false,clave:null,cache:null,cola:Promise.resolve()};
-const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst"]; // lo que queda protegido con la contraseña
+const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma"]; // lo que queda protegido con la contraseña
 try{CIFRA.activa=!!localStorage.getItem("np_lock")}catch(e){}
 const LS = {
   get(k,d){
@@ -1484,7 +1493,7 @@ function bloquearAhora(){
   $("visitaPanel").style.display="none";$("lista").innerHTML="";$("listaInicio").innerHTML="";$("adjLista").innerHTML="";$("listaArchivos").innerHTML="";ADJ.tmp=[];$("listaCarp").innerHTML="";$("carpDetalle").style.display="none";
   $("bloqueo").hidden=false;$("claveEntrada").value="";$("claveError").textContent="";setTimeout(()=>$("claveEntrada").focus(),50);
 }
-function refrescarTodo(){renderAdjEditor();llenarListaEst();render();renderPendientes();renderResumenMes();renderClaveUI();actualizarPanel()}
+function refrescarTodo(){renderAdjEditor();llenarListaEst();render();renderPendientes();renderResumenMes();renderClaveUI();actualizarPanel();try{renderFirma()}catch(e){}}
 function renderClaveUI(){
   const el=$("claveUI");if(!el)return;
   $("btnBloquear").hidden=!CIFRA.activa;
@@ -1949,7 +1958,7 @@ function htmlDocumento(d,cuerpo){
   return `<div class="enc"><b>NOTA DE PROGRESO</b></div>
 <table>${filas.filter(f=>f[1]).map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
 <div class="cuerpo">${d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>
-<div class="firma">_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
+<div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
 }
 function guardar(auto){
   const cuerpo=cuerpoActual();if(!cuerpo){if(auto!==true)toast("No hay nota para guardar");return}
@@ -2121,7 +2130,7 @@ function htmlExpediente(g){
   return `<div class="enc"><b>EXPEDIENTE DE NOTAS DE PROGRESO</b></div>
 <table>${filas.map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
 ${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")} (${esc(MODALIDAD_TXT[n.modalidad]||"")})</h3><div class="cuerpo">${n.cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>`).join("")}
-<div class="firma">_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
+<div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
 }
 function limpiarSinPreguntar(){
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
@@ -2870,7 +2879,7 @@ function htmlInforme(d){
   <h3>Resumen</h3><table>${filas.map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
   ${tabla("Por tipo de gestión",d.porGestion)}${tabla("Por modalidad",d.porModalidad)}${tabla("Por categoría",d.porCategoria)}
   <p style="font-size:10pt;color:#555;margin-top:18px">Este informe contiene solo cifras agregadas. No incluye nombres, números de estudiante ni el contenido de las notas, para proteger la confidencialidad.</p>
-  <p style="margin-top:36px">______________________________<br>${esc(cfg.nombre||"Firma")}${cfg.puesto?"<br>"+esc(cfg.puesto):""}</p>
+  <p style="margin-top:36px">${firmaImg()}______________________________<br>${esc(cfg.nombre||"Firma")}${cfg.puesto?"<br>"+esc(cfg.puesto):""}</p>
   <p style="font-size:10pt;color:#555">Preparado el ${esc(fechaLarga(isoDe(new Date())))}</p>`;
 }
 function informeListo(){const m=$("mesRes").value;if(!m){toast("Escoge el mes");return null}const d=datosInforme(m);if(!d.total){toast("No hay notas en ese mes");return null}return d}
@@ -2958,6 +2967,22 @@ $("irEditarListas").addEventListener("click",()=>{irTab("config");const d=$("sec
 function subtitulosCfg(){try{$("secFormatoSub").textContent=(FORMATOS[cfg.formato]||FORMATOS.pirp).nombre;$("secColorSub").textContent=(cfg.modo==="claro"?"Claro":"Oscuro")+(TEMAS[cfg.tema]?" · "+TEMAS[cfg.tema].n:"");$("secFirmaSub").textContent=cfg.nombre||"";$("secClaveSub").textContent=CIFRA&&CIFRA.activa?"Activada":"Sin contraseña"}catch(e){}}
 document.addEventListener("change",subtitulosCfg);document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#tab-config"))setTimeout(subtitulosCfg,50)});
 setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
+
+// ===== Firma digital =====
+function firmaData(){const f=LS.get("np_firma","");return typeof f==="string"&&f.startsWith("data:image/")?f:""}
+function firmaImg(){const f=firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
+function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaSubir").textContent=f?"Cambiar firma":"Subir imagen de la firma"}
+async function procesarFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+  const esc_=Math.min(1,600/im.width),w=Math.round(im.width*esc_),h=Math.round(im.height*esc_);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
+  const d=x.getImageData(0,0,w,h),p=d.data;let minX=w,minY=h,maxX=0,maxY=0;
+  for(let i=0;i<p.length;i+=4){const lum=0.3*p[i]+0.59*p[i+1]+0.11*p[i+2];if(lum>185){p[i+3]=0}else{const k=(i/4);const xx=k%w,yy=(k-xx)/w;if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(yy<minY)minY=yy;if(yy>maxY)maxY=yy;const a=Math.min(255,Math.round((185-lum)*2.2));p[i+3]=Math.max(p[i+3]===255?a:p[i+3],60)}}
+  x.putImageData(d,0,0);if(maxX<=minX||maxY<=minY){toast("No se ve la firma. Usa tinta oscura sobre papel blanco.");return}
+  const m=6,cw=Math.min(w,maxX-minX+2*m),ch=Math.min(h,maxY-minY+2*m),c2=document.createElement("canvas");c2.width=cw;c2.height=ch;c2.getContext("2d").drawImage(c,Math.max(0,minX-m),Math.max(0,minY-m),cw,ch,0,0,cw,ch);
+  LS.set("np_firma",c2.toDataURL("image/png"));renderFirma();toast("Firma guardada")}catch(e){toast("No se pudo leer la imagen")}finally{URL.revokeObjectURL(url)}}
+$("btnFirmaSubir").addEventListener("click",()=>$("firmaInput").click());
+$("firmaInput").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)procesarFirma(f)});
+$("btnFirmaQuitar").addEventListener("click",()=>{LS.set("np_firma","");renderFirma();toast("Firma quitada")});
+setTimeout(renderFirma,50);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
