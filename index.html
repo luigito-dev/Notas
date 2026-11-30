@@ -621,6 +621,7 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 
 .tag.orientacion{background:#E0F2FE;color:#0369A1}.tag.personal{background:#FCE7F3;color:#BE185D}.tag.crisis{background:#FEE2E2;color:#B91C1C}.tag.vocacional{background:#CCFBF1;color:#0F766E}.tag.economica{background:#FEF9C3;color:#854D0E}.tag.referido{background:#E0E7FF;color:#4338CA}.tag.administrativa{background:#F1F5F9;color:#334155}
 body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.personal{background:#500724;color:#F9A8D4}body.oscuro .tag.crisis{background:#450A0A;color:#FCA5A5}body.oscuro .tag.vocacional{background:#042F2E;color:#5EEAD4}body.oscuro .tag.economica{background:#422006;color:#FDE047}body.oscuro .tag.referido{background:#1E1B4B;color:#A5B4FC}body.oscuro .tag.administrativa{background:#1E293B;color:#CBD5E1}
+.crudo-link{display:block;margin:8px auto 0;font-size:14px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -746,7 +747,8 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       </div>
       <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option><option value="orientacion">Orientación</option><option value="personal">Personal</option><option value="crisis">Intervención en crisis</option><option value="vocacional">Vocacional / carrera</option><option value="economica">Asistencia económica</option><option value="referido">Referido</option><option value="administrativa">Administrativa</option></select></div></div>
     </details>
-        <button class="btn btn-ancho" id="btnRedactar">Redactar nota →</button><span class="hint" id="metodo" hidden></span>
+        <button class="btn btn-ancho" id="btnRedactar">Redactar nota →</button>
+        <button type="button" class="btn-link crudo-link" id="btnCrudo">Usar mi texto sin redactar</button><span class="hint" id="metodo" hidden></span>
       </div>
     </section>
 
@@ -756,6 +758,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
         <div class="chips-fila">
           <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
           <button type="button" class="chip" id="btnReferir">✉️ Referir</button>
+          <button type="button" class="chip" id="btnFirmaCons">✍️ Mi firma</button>
           <button type="button" class="chip" id="btnFirmaEst">✍️ Firma del estudiante</button>
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">📋 Copiar</button><button id="btnImprimir">🖨️ Imprimir / PDF</button><button id="btnWord">📄 Word</button></div></details>
         </div>
@@ -1299,7 +1302,7 @@ function datos(){
     cierreTipo: tipo.cierre, modalidad:$("modalidad").value,
     nota:$("nota").value.trim(), seguimiento:$("seguimiento").value.trim(),
     enlazar:$("chkEnlazar")?$("chkEnlazar").checked:true,
-    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:"")
+    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:""), firmaCons:(typeof FIRMA_CONS!=="undefined"?FIRMA_CONS:"")
   };
 }
 function nombrePropio(n){
@@ -1799,12 +1802,16 @@ const C_PLAN=/^(proxima|nueva cita|cita\b|referid|referi\b|refiero|se refirio|se
 const C_RESP=/^(entendio|comprendio|se calmo|se mostro|se fue|acepto|agradecio|quedo|respondio|se sintio|estuvo de acuerdo|receptiv|mas tranquil|logro|reconocio|verbalizo|expreso sentirse mejor|se estabilizo|estable)/;
 const C_PROB=/^(para |por |vino|acudio|llego|paso\b|visito|llamo|escribio|se comunico|se presento|presenta|refiere|reporta|indica|informa|manifiesta|expresa|solicita|necesita|quiere|desea|tiene|motivo|situacion|problema|dificultad|crisis|conflicto|duelo|perdio|le preocupa|estudiante|esta |no puede|no sabe|reprobo|fracaso)/;
 const VERB_1P={"escuche":"se escuchó a ESTU","valide":"se validaron","acompane":"se acompañó","contuve":"se brindó contención","brinde":"se brindó","ofreci":"se ofreció","exploramos":"se exploraron","explore":"se exploró","practicamos":"se practicaron","practique":"se practicó","ensene":"se enseñó","modele":"se modeló","apoye":"se apoyó"};
+const FUT_IRR={ir:"irá",hacer:"hará",tener:"tendrá",venir:"vendrá",poner:"pondrá",salir:"saldrá",decir:"dirá",poder:"podrá",saber:"sabrá",querer:"querrá",traer:"traerá"};
+function aFuturo(l){return l.replace(/^(?:(el|la)\s+estudiante\s+)?(va|van)\s+a\s+([a-záéíóúñ]+(?:ar|er|ir))\b/i,(m,ar,v,inf)=>{const f=FUT_IRR[inf.toLowerCase()]||(inf.toLowerCase()+"á");return (ar?ar+" estudiante ":"")+(v.toLowerCase()==="van"?f.replace(/á$/,"án"):f)})}
+function primeraAImpersonal(w){w=w.toLowerCase();const s0=sinAcento(w);if(/qué$/.test(w))return w.replace(/qué$/,"có");if(/gué$/.test(w))return w.replace(/gué$/,"gó");if(/cé$/.test(w))return w.replace(/cé$/,"zó");if(/é$/.test(w))return w.replace(/é$/,"ó");if(/í$/.test(w))return w.replace(/í$/,"ió");return null}
 function lineasDe(t){
   ABREV.forEach(([re,r])=>t=t.replace(re,r));
-  return t.split(/\n|;|\.(?=\s|$)/).map(x=>x.trim().replace(/^[-•*·\d.)\s]+/,"").replace(/\s*\b(ayer|anteayer|antier|hoy|en el dia de hoy|en el día de hoy)\b\s*/gi," ").replace(/\s+/g," ").trim()).filter(Boolean);
+  return t.split(/\n|;|\.(?=\s|$)/).map(x=>aFuturo(x.trim().replace(/^[-•*·\d.)\s]+/,"").replace(/\s*\b(ayer|anteayer|antier|hoy|en el dia de hoy|en el día de hoy)\b\s*/gi," ").replace(/^(ella|él)\s+/i,"").replace(/\s+/g," ").trim())).filter(Boolean);
 }
 function clasificar(l){
-  const t=sinAcento(l).replace(/^(el|la|el\/la)\s+estudiante\s+/,"");
+  const t=sinAcento(l).toLowerCase().replace(/^((el|la|el\/la)\s+)?estudiante\s+/,"");
+  if(/^(expreso|manifesto|indico|dijo|verbalizo|comento) (sentirse|estar|que se siente)|^se siente\b/.test(t))return "animo2";
   if(/^(meta|objetivo|su meta|la meta|el objetivo)\b/.test(t))return "meta";
   if(C_PLAN.test(t))return "plan";
   if(C_RESP.test(t))return "resp";
@@ -1823,7 +1830,9 @@ function frasePIRP(l,g){
   if(/^(se fue|se sintio|se calmo|se mostro|se estabilizo|se tranquilizo|quedo)\b/.test(sinAcento(l)))return limpiarFrase(le(g)+" "+minus(l),g);
   // "referida a Psicología" → "Se realizó un referido a Psicología"
   if(/^referid[oa]s?\b/i.test(l))return limpiarFrase("se realizó un referido"+l.replace(/^\S+/,""),g);
-  return limpiarFrase(l,g);
+  let mm=l.match(/^(le|les)\s+(\S+)\s*(.*)$/i);if(mm){const k=sinAcento(mm[2].toLowerCase());if(VERBOS[k]&&/^se /.test(VERBOS[k]))return limpiarFrase(VERBOS[k].replace(/^se /,"se "+mm[1].toLowerCase()+" ")+" "+mm[3],g);const v=primeraAImpersonal(mm[2]);if(v&&/[éí]$/i.test(mm[2]))return limpiarFrase(`se ${mm[1].toLowerCase()} ${v} ${mm[3]}`.trim(),g)}
+  mm=l.match(/^(\S+)\s*(.*)$/);if(mm&&/[a-zñ]{3,}é$/i.test(mm[1])&&!VERBOS[sinAcento(mm[1].toLowerCase())]){const v=primeraAImpersonal(mm[1]);if(v)return limpiarFrase(`se ${v} ${mm[2]}`.trim(),g)}
+  return limpiarFrase(l,g).replace(/^Se refirió a /,"Se le refirió a ");
 }
 function redactarPIRP(d){
   d={...d};const g=d.genero;
@@ -1840,12 +1849,17 @@ function redactarPIRP(d){
     const c=clasificar(l);
     if(c==="animo"){ // estado emocional: antes de intervenir = problema; después = respuesta
       const despues=B.int.length>0;
-      (despues?B.resp:B.prob).push(`${le(g)} ${despues?"se mostró":"manifestó sentirse"} ${minus(l).replace(/\.$/,"")}.`);return}
+      (despues?B.resp:B.prob).push(`${le(g)} ${despues?"se mostró":"manifestó sentirse"} ${minus(l).replace(/^((el|la|el\/la)\s+)?estudiante\s+/i,"").replace(/\.$/,"")}.`);return}
+    if(c==="animo2"){const despues=B.int.length>0;(despues?B.resp:B.prob).push(frasePIRP(/^(el|la)\s+estudiante/i.test(l)?l:le(g)+" "+minus(l),g));return}
     if(c==="prob"){
       const t=sinAcento(l);
       // "vino por X" → motivo de la visita
       const m=l.replace(/^(el|la|el\/la)\s+estudiante\s+/i,"").match(/^(vino|acudi[oó]|lleg[oó]|pas[oó](?: por la oficina)?|visit[oó] la oficina|se present[oó](?: a la oficina)?|se comunic[oó]|llam[oó]|escribi[oó])\s+(por|para|a)\s+(.*)$/i);
-      if(m){B.prob.push({motivo:(m[2].toLowerCase()==="a"?"a ":m[2].toLowerCase()+" ")+m[3]});return}
+      if(m){let resto=m[3],pre=m[2].toLowerCase();
+        if(/^(llam|se comunic)/i.test(sinAcento(m[1]))){B.canal="telefono";if(/^tel[eé]fono\b/i.test(resto)){const k=resto.replace(/^tel[eé]fono\s*/i,"");const mm=k.match(/^(para|por|a)\s+(.*)$/i);if(mm){pre=mm[1].toLowerCase();resto=mm[2]}else{pre="";resto=k}}}
+        if(/^escrib/i.test(sinAcento(m[1])))B.canal="correo";
+        if(pre==="a"){if(/^[a-záéíóúñ]+(ar|er|ir)\b/i.test(resto))pre="para";else{pre="para recibir";if(!/^(orientaci|ayuda|asistencia|informaci|consejer|tutor|apoyo)/i.test(sinAcento(resto)))pre="para atender asuntos de"}}
+        B.prob.push({motivo:(pre?pre+" ":"")+resto});return}
       if(/^(para|por) /.test(t)&&!B.prob.some(x=>x&&x.motivo)){B.prob.push({motivo:minus(l)});return}
       if(/^(preocupad|motivo)/.test(t)){B.prob.push(limpiarFrase(l,g));return}
     }
@@ -1857,7 +1871,8 @@ function redactarPIRP(d){
   // P — Problema
   const motivo=B.prob.find(x=>x&&x.motivo);
   const resto=B.prob.filter(x=>typeof x==="string");
-  let P=apert+(motivo?" "+motivo.motivo.replace(/\.$/,""):"")+".";
+  let ap=apert;if(B.canal&&(!d.modalidad||d.modalidad==="presencial")){ap=`${esHoy?azar(["En el día de hoy, ","Hoy, "]):"El "}${F}, ${art(g)} ${nombre}${d.numero?", ID de estudiante "+d.numero+",":""} ${azar(MODS[B.canal])}`}
+  let P=ap+(motivo?" "+motivo.motivo.replace(/\.$/,""):"")+".";
   if(resto.length)P+=" "+prosa(resto,"");
   if(v&&v.ref){
     const acPrev=[v.ref.seguimiento,...String(v.ref.nota||"").split("\n").map(l=>l.trim().replace(/^[-•*·\d.)\s]+/,"")).filter(l=>RE_ACUERDO.test(sinAcento(l)))].filter(Boolean).map(x=>x.replace(/\.$/,""));
@@ -1873,6 +1888,7 @@ function redactarPIRP(d){
     const acu=[],otras=[];
     B.plan.forEach(f=>{
       const x=minus(sinPunto(f)),w0=x.split(" ")[0];
+      if(/^se dio seguimiento\b/.test(sinAcento(x))){acu.push(x.replace(/^se dio seguimiento/,"se dará seguimiento"));return}
       if(/^(proxima|nueva) cita|^cita\b/.test(sinAcento(x)))acu.push("se programará una "+x.replace(/^una /,""));
       else if(/rá$/.test(w0))acu.push(art(g)+" "+x);
       else otras.push(f);
@@ -1968,7 +1984,7 @@ function htmlDocumento(d,cuerpo){
   return `<div class="enc"><b>NOTA DE PROGRESO</b></div>
 <table>${filas.filter(f=>f[1]).map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
 <div class="cuerpo">${d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>
-${d.firmaEst?`<table class="firmas" style="width:100%;margin-top:40px;border:0"><tr><td style="border:0;width:50%;vertical-align:bottom;padding:0 12px 0 0">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</td><td style="border:0;width:50%;vertical-align:bottom;padding:0">${`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`}_____________________________<br>Firma del estudiante<br>${esc(d.estudiante||"")}</td></tr></table>`:`<div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`}`;
+${d.firmaEst?`<table class="firmas" style="width:100%;margin-top:40px;border:0"><tr><td style="border:0;width:50%;vertical-align:bottom;padding:0 12px 0 0">${firmaImg(d)}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</td><td style="border:0;width:50%;vertical-align:bottom;padding:0">${`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`}_____________________________<br>Firma del estudiante<br>${esc(d.estudiante||"")}</td></tr></table>`:`<div class="firma">${firmaImg(d)}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`}`;
 }
 function guardar(auto){
   const cuerpo=cuerpoActual();if(!cuerpo){if(auto!==true)toast("No hay nota para guardar");return}
@@ -2042,7 +2058,7 @@ function accionHist(e){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");
     $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
-    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";renderFirmaEst();
+    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
   }
   if(b.dataset.a==="imp")imprimir(n,n.cuerpo);
@@ -2145,7 +2161,7 @@ ${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(hora
 function limpiarSinPreguntar(){
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
-  $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";if(typeof FIRMA_EST!=="undefined"){FIRMA_EST="";renderFirmaEst()}
+  $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";if(typeof FIRMA_EST!=="undefined"){FIRMA_EST="";FIRMA_CONS="";renderFirmaEst()}
 }
 
 // ================== DISEÑO v3 (MiNotas) ==================
@@ -2980,7 +2996,7 @@ setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
 
 // ===== Firma digital =====
 function firmaData(){const f=LS.get("np_firma","");return typeof f==="string"&&f.startsWith("data:image/")?f:""}
-function firmaImg(){const f=firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
+function firmaImg(d){const f=(d&&d.firmaCons)||firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
 function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaDibujar").textContent=f?"✍️ Dibujar otra":"✍️ Dibujar"}
 async function procesarFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
   const esc_=Math.min(1,600/im.width),w=Math.round(im.width*esc_),h=Math.round(im.height*esc_);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
@@ -3032,6 +3048,23 @@ $("btnFirmaEst").addEventListener("click",()=>{
   pedirFirmaEst()});
 function pedirFirmaEst(){if(!cuerpoActual()){toast("Primero redacta la nota");return}const nom=$("estudiante").value.trim();
   modalFirmaPad({titulo:"Firma del estudiante",ayuda:(nom?"<b>"+esc(nom)+"</b>. ":"")+"Antes de firmar, muéstrale la nota al estudiante para que la lea.",alGuardar:d=>{FIRMA_EST=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma del estudiante añadida")}})}
+
+// ===== Firma del consejero en el momento =====
+let FIRMA_CONS="";
+const _rfe=renderFirmaEst;renderFirmaEst=function(){_rfe();const b=$("btnFirmaCons");if(!b)return;b.innerHTML=FIRMA_CONS?"✍️ Firmada por mí ✓":firmaData()?"✍️ Mi firma (guardada)":"✍️ Mi firma";b.classList.toggle("act",!!(FIRMA_CONS||firmaData()))};
+$("btnFirmaCons").addEventListener("click",()=>{
+  const actual=FIRMA_CONS||firmaData();
+  const firmarAhora=()=>{if(!cuerpoActual()){toast("Primero redacta la nota");return}modalFirmaPad({titulo:"Tu firma para esta nota",ayuda:"Firma con el dedo o un lápiz. Solo se usa en esta nota.",alGuardar:d=>{FIRMA_CONS=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma añadida a la nota")}})};
+  if(!actual){firmarAhora();return}
+  $("modalCont").innerHTML=`<h3>Tu firma en esta nota</h3><div class="hint">${FIRMA_CONS?"Firmaste esta nota en el momento.":"Se usa tu firma guardada en Configuración."}</div><div class="firma-prev" style="margin:12px 0"><img src="${actual}" alt="Tu firma"></div><div class="btns"><button class="btn sec" id="fcOtra">Firmar ahora</button>${FIRMA_CONS?'<button class="btn gris" id="fcQuitar">Quitar esta firma</button>':""}<button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;$("modal").hidden=false;
+  $("fcOtra").onclick=firmarAhora;if($("fcQuitar"))$("fcQuitar").onclick=()=>{FIRMA_CONS="";renderFirmaEst();cerrarModal();if(notaActualId)guardar("silencio");toast(firmaData()?"Se usará tu firma guardada":"Firma quitada")}});
+setTimeout(renderFirmaEst,80);
+// ===== Usar el texto sin redactar =====
+function textoCrudo(t){let x=String(t||"");ABREV.forEach(([re,r])=>x=x.replace(re,r));
+  return x.split(/\n+/).map(l=>l.trim().replace(/^[-•*·]\s*/,"").replace(/\s+/g," ")).filter(Boolean).map(l=>{l=l.charAt(0).toUpperCase()+l.slice(1);return /[.!?:]$/.test(l)?l:l+"."}).join(" ")}
+$("btnCrudo").addEventListener("click",()=>{const t=$("nota").value.trim();if(!t){toast("Primero escribe lo que se trabajó");return}
+  $("resultado").value=textoCrudo(t);$("metodo").textContent="· tu texto, sin redactar";if($("blqNota").classList.contains("cerrado"))$("blqNota").classList.remove("cerrado");
+  try{guardar(true)}catch(e){}toast("Se usó tu texto tal cual");setTimeout(()=>{try{irAlEditor()}catch(e){}},60)});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
