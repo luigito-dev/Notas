@@ -3352,7 +3352,7 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
   const pre=n=>{const t=sinAcento(n.toLowerCase());if(/numero|num\b|\bid\b|matricula|student id|no\. de/.test(t))return e.num;if(/nombre|name|estudiante/.test(t))return e.nombre;if(/fecha|date/.test(t))return fechaCorta(isoDe(new Date()));if(/consejer|counsel/.test(t))return cfg.nombre||"";return ""};
   const tplM=tpl?await adjMeta(tpl):null;
   $("modalCont").innerHTML=`<h3>${esc(item)}</h3><div class="fm-est"><div><label for="fmNom">Estudiante</label><input id="fmNom" list="listaEst" autocomplete="off" value="${esc(e.nombre||"")}" placeholder="Nombre"></div><div><label for="fmNum">ID</label><input id="fmNum" inputmode="numeric" autocomplete="off" value="${esc(e.num||"")}"></div></div>
-  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el documento oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label><div class="btns" style="margin:4px 0 0"><button type="button" class="btn-link" id="fmCambiar">Cambiar documento oficial</button><button type="button" class="btn-link" id="fmQuitarTpl" style="color:#B91C1C">Quitar documento oficial</button></div>`:`<div class="hint" style="margin:0">Formulario de prueba de la app. Cuando tengas el oficial, súbelo en PDF o como foto y se usará para este documento.</div><div class="btns" style="margin:6px 0 0"><button type="button" class="btn sec" id="fmSubir">Subir documento oficial (PDF o foto)</button><button type="button" class="btn sec" id="fmBlanco">Descargar en blanco para imprimir</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf,image/*" hidden></div>
+  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el documento oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label><div class="btns" style="margin:4px 0 0"><button type="button" class="btn-link" id="fmCambiar">Cambiar documento oficial</button><button type="button" class="btn-link" id="fmQuitarTpl" style="color:#B91C1C">Quitar documento oficial</button></div>`:`<div class="hint" style="margin:0">Formulario de prueba de la app. Cuando tengas el oficial, súbelo en PDF o como foto y se usará para este documento.</div><div class="btns" style="margin:6px 0 0"><button type="button" class="btn sec" id="fmSubir">Subir documento oficial (PDF o foto)</button><button type="button" class="btn sec" id="fmBlanco">En blanco (PDF para llenar)</button><button type="button" class="btn sec" id="fmBlancoW">En blanco (Word)</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf,image/*" hidden></div>
   <div id="fmApp"${tpl?" hidden":""}><div class="fm-sec">${esc(FD.t)}</div>${htmlCampos(FD)}</div>
   ${campos.length?`<div class="fm-campos" id="fmCampos"><div class="fm-sec">Campos del documento oficial</div>${campos.map((c,i)=>/Check/.test(c.t)?`<label class="chk"><input type="checkbox" data-fmc="${i}"> ${esc(c.n)}</label>`:`<label>${esc(c.n)}</label><input data-fmc="${i}" value="${esc(pre(c.n))}">`).join("")}</div>`:""}
   <label for="fmObs">Observaciones</label><textarea id="fmObs" rows="3" placeholder="Opcional"></textarea>
@@ -3365,6 +3365,8 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
   if(!firmaData())mkC();if($("fmUsarMia"))$("fmUsarMia").onchange=ev=>{if(ev.target.checked){$("fmPadCons").hidden=true}else mkC()};
   document.querySelectorAll("input[name=fmFuente]").forEach(r=>r.onchange=()=>{if(r.checked){$("fmApp").hidden=r.value==="oficial";if($("fmCampos"))$("fmCampos").hidden=r.value!=="oficial"}});
   if($("fmBlanco"))$("fmBlanco").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{await cargarPDFLib();const by=await pdfApp({e:{nombre:"",num:""},item,campos:FD.c.map(c=>({...c,v:"",sel:[],items:[],otro:""})),titulo:FD.t,blanco:true});descargar(FD.t.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")+"_en_blanco.pdf",by,"application/pdf")}catch(err){toast(String(err&&err.message)==="pdflib"?"Abre la app desde tu enlace de GitHub para crear PDF":"No se pudo crear el PDF")}b.disabled=false};
+  const nomArch=x=>FD.t.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")+x;
+  if($("fmBlancoW"))$("fmBlancoW").onclick=()=>descargar(nomArch("_en_blanco.doc"),wordForm({e:{nombre:"",num:""},item,campos:FD.c.map(c=>({...c,v:"",sel:[],items:[],otro:""})),titulo:FD.t,blanco:true}),"application/msword");
   const subir=()=>$("fmTplIn").click();if($("fmSubir"))$("fmSubir").onclick=subir;if($("fmCambiar"))$("fmCambiar").onclick=subir;
   $("fmTplIn").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;if(!/pdf$|^image\//i.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name)){toast("Escoge un PDF o una foto");return}
     const vieja=await plantillaDe(item);if(vieja)await adjBorrar(vieja.id);await adjGuardar(f,clavePlantilla(item));toast("Documento oficial guardado para «"+item+"»");modalFormulario(item);renderDocs()};
@@ -3380,8 +3382,8 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
       const nombre=`${item.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")}_${(e.nombre||e.num).replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}_${isoDe(new Date())}.pdf`;
       await adjGuardar(new File([bytes],nombre,{type:"application/pdf"}),claveExp(e.nombre,e.num));
       window._fmPDF={nombre,bytes};renderExpediente();
-      $("fmListo").hidden=false;$("fmListo").innerHTML=`<div class="fm-ok"><b>✓ Guardado en el expediente</b><div class="hint" style="margin:2px 0 8px">${esc(nombre)}</div><div class="btns" style="margin:0"><button type="button" class="btn" id="fmBajar">Descargar</button><button type="button" class="btn sec" id="fmEnviar">Enviar</button><button type="button" class="btn sec" onclick="cerrarModal()">Listo</button></div></div>`;
-      $("fmBajar").onclick=()=>descargar(nombre,bytes,"application/pdf");$("fmEnviar").onclick=()=>compartirArchivo(nombre,bytes,"application/pdf");
+      $("fmListo").hidden=false;$("fmListo").innerHTML=`<div class="fm-ok"><b>✓ Guardado en el expediente</b><div class="hint" style="margin:2px 0 8px">${esc(nombre)}</div><div class="btns" style="margin:0"><button type="button" class="btn" id="fmBajar">Descargar</button><button type="button" class="btn sec" id="fmEnviar">Enviar</button>${oficial?"":`<button type="button" class="btn sec" id="fmWord">Word</button>`}<button type="button" class="btn sec" onclick="cerrarModal()">Listo</button></div></div>`;
+      $("fmBajar").onclick=()=>descargar(nombre,bytes,"application/pdf");if($("fmWord")){const datosW={e:{...e},item,obs:$("fmObs").value,fe,fc,campos:valoresCampos(FD),titulo:FD.t};$("fmWord").onclick=()=>descargar(nombre.replace(/\.pdf$/,".doc"),wordForm(datosW),"application/msword")}$("fmEnviar").onclick=()=>compartirArchivo(nombre,bytes,"application/pdf");
       b.hidden=true;$("fmListo").scrollIntoView({block:"center"});
     }catch(err){console.error(err);toast(String(err&&err.message)==="pdflib"?"Para crear PDF abre la app desde tu enlace de GitHub (no funciona en el archivo suelto)":"No se pudo crear el PDF");b.disabled=false;b.textContent="Crear PDF firmado"}};
 }
@@ -3396,14 +3398,17 @@ async function hojaFirmas(doc,pag,o,y0){const {rgb,StandardFonts}=PDFLib;const H
 async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.create();
   const H=await doc.embedFont(StandardFonts.Helvetica),HB=await doc.embedFont(StandardFonts.HelveticaBold),T=await doc.embedFont(StandardFonts.TimesRoman);
   const negro=rgb(.08,.08,.08),gris=rgb(.35,.35,.35),tinta=rgb(.04,.12,.36),M=72,W=612-2*M,blanco=!!o.blanco;let p,y;
-  const nueva=()=>{p=doc.addPage([612,792]);y=730;p.drawText("Confidencial - Uso exclusivo del expediente",{x:M,y:40,size:6.5,font:H,color:rgb(.6,.6,.6)})};
+  const form=doc.getForm();let nf=0;const nom=l=>PDF_TXT(l).replace(/[^A-Za-z0-9 ]/g,"").trim().slice(0,40)+"_"+(++nf);
+  const tf=(l,x,yy,w,h,val,multi)=>{const f=form.createTextField(nom(l));if(multi)f.enableMultiline();f.addToPage(p,{x,y:yy,width:w,height:h,borderWidth:0,font:T});f.setFontSize(11);sinFondo(f);if(val)f.setText(PDF_TXT(val));return f};
+  function sinFondo(f){for(const w of f.acroField.getWidgets()){const mk=w.getAppearanceCharacteristics();if(mk){mk.dict.delete(PDFLib.PDFName.of("BG"));mk.dict.delete(PDFLib.PDFName.of("BC"))}const bs=w.getBorderStyle&&w.getBorderStyle();if(bs)bs.setWidth(0)}}
+  const cb=(l,x,yy,on)=>{const f=form.createCheckBox(nom(l));f.addToPage(p,{x,y:yy,width:10,height:10,borderWidth:.8,borderColor:rgb(.25,.25,.25)});if(on)f.check()};
+  const nueva=()=>{p=doc.addPage([612,792]);y=730;p.drawText("Confidencial - Uso exclusivo del expediente",{x:M,y:16,size:6.5,font:H,color:rgb(.6,.6,.6)})};
   const espacio=n=>{if(y-n<90){nueva()}};
   const centro=(t,f,s,c)=>{t=PDF_TXT(t);p.drawText(t,{x:(612-f.widthOfTextAtSize(t,s))/2,y,size:s,font:f,color:c||negro})};
   const linea=(x1,x2,yy)=>p.drawLine({start:{x:x1,y:yy-2.5},end:{x:x2,y:yy-2.5},thickness:.6,color:rgb(.3,.3,.3)});
-  const campo=(x,ancho,lab,val)=>{lab=PDF_TXT(lab)+":";p.drawText(lab,{x,y,size:10,font:H,color:negro});const x0=x+H.widthOfTextAtSize(lab,10)+5;linea(x0,x+ancho,y);
-    if(val){let v=PDF_TXT(val);while(v&&T.widthOfTextAtSize(v,11)>x+ancho-x0-4)v=v.slice(0,-1);p.drawText(v,{x:x0+3,y:y+1,size:11,font:T,color:tinta})}};
+  const campo=(x,ancho,lab,val)=>{lab=PDF_TXT(lab)+":";p.drawText(lab,{x,y,size:10,font:H,color:negro});const x0=x+H.widthOfTextAtSize(lab,10)+5;linea(x0,x+ancho,y);tf(lab,x0+1,y-2,x+ancho-x0-1,14,val)};
   const etiqueta=lab=>{for(const l of envolver(PDF_TXT(lab),H,10,W)){espacio(20);p.drawText(l,{x:M,y,size:10,font:H,color:negro});y-=15}};
-  const caja=(x,on)=>{p.drawRectangle({x,y:y-1.5,width:9,height:9,borderColor:rgb(.25,.25,.25),borderWidth:.7});if(on){p.drawLine({start:{x:x+1.5,y:y},end:{x:x+7.5,y:y+6},thickness:1.2,color:tinta});p.drawLine({start:{x:x+1.5,y:y+6},end:{x:x+7.5,y:y},thickness:1.2,color:tinta})}};
+  const caja=(x,on,l)=>cb(l||"op",x,y-2,on);
   nueva();
   if(cfg.oficina){centro(String(cfg.oficina).toUpperCase(),HB,11);y-=16}
   centro(String(o.titulo||o.item).toUpperCase(),HB,12);y-=36;
@@ -3414,15 +3419,15 @@ async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=
   while(i<cs.length){const c=cs[i];
     if(c.half&&cs[i+1]&&cs[i+1].half){espacio(26);campo(M,half,c.l,c.v);campo(M+half+24,half,cs[i+1].l,cs[i+1].v);y-=26;i+=2;continue}
     if(c.t==="text"||c.t==="fecha"){espacio(26);campo(M,W,c.l,c.v);y-=26}
-    else if(c.t==="area"){etiqueta(c.l);const ls=c.v?envolver(PDF_TXT(c.v),T,11,W-6):[];const n=Math.max(blanco?3:2,ls.length);for(let k=0;k<n;k++){espacio(20);y-=4;linea(M,M+W,y);if(ls[k])p.drawText(ls[k],{x:M+3,y:y+1,size:11,font:T,color:tinta});y-=16}y-=8}
-    else if(c.t==="lista"){etiqueta(c.l);y-=2;for(let k=0;k<(c.n||5);k++){espacio(20);p.drawText((k+1)+".",{x:M+6,y,size:10,font:H});linea(M+24,M+W,y);const v=(c.items||[])[k];if(v)p.drawText(PDF_TXT(v).slice(0,95),{x:M+28,y:y+1,size:11,font:T,color:tinta});y-=19}y-=6}
+    else if(c.t==="area"){etiqueta(c.l);const ls=c.v?envolver(PDF_TXT(c.v),T,11,W-6):[];const n=Math.min(8,Math.max(3,ls.length));espacio(n*20);const top=y+8;for(let k=0;k<n;k++){y-=4;linea(M,M+W,y);y-=16}tf(c.l,M,y+14,W,top-(y+14),c.v,true);y-=8}
+    else if(c.t==="lista"){etiqueta(c.l);y-=2;for(let k=0;k<(c.n||5);k++){espacio(20);p.drawText((k+1)+".",{x:M+6,y,size:10,font:H});linea(M+24,M+W,y);tf(c.l+" "+(k+1),M+25,y-2,W-25,14,(c.items||[])[k]);y-=19}y-=6}
     else if(c.t==="sino"){espacio(26);const lab=PDF_TXT(c.l);p.drawText(lab,{x:M,y,size:10,font:H});let x=M+H.widthOfTextAtSize(lab,10)+14;
-      for(const op of ["Sí","No"]){const t=PDF_TXT(op);p.drawText(t,{x,y,size:10,font:H});x+=H.widthOfTextAtSize(t,10)+4;linea(x,x+30,y);if(c.sel&&c.sel.includes(op))p.drawText("X",{x:x+11,y:y+1,size:11,font:HB,color:tinta});x+=50}y-=26}
+      for(const op of ["Sí","No"]){const t=PDF_TXT(op);p.drawText(t,{x,y,size:10,font:H});x+=H.widthOfTextAtSize(t,10)+6;cb(c.l+" "+op,x,y-2,c.sel&&c.sel.includes(op));x+=34}y-=26}
     else if(c.t==="op"||c.t==="multi"){etiqueta(c.l);let x=M+6;espacio(20);
-      for(const op of c.o){const t=PDF_TXT(op),w=13+H.widthOfTextAtSize(t,10)+18;if(x+w>M+W){y-=18;x=M+6;espacio(20)}caja(x,c.sel&&c.sel.includes(op));p.drawText(t,{x:x+13,y,size:10,font:H,color:negro});x+=w}
+      for(const op of c.o){const t=PDF_TXT(op),w=13+H.widthOfTextAtSize(t,10)+18;if(x+w>M+W){y-=18;x=M+6;espacio(20)}caja(x,c.sel&&c.sel.includes(op),c.l+" "+op);p.drawText(t,{x:x+13,y,size:10,font:H,color:negro});x+=w}
       y-=20;if(c.o.some(z=>/^otr[oa]$/i.test(z))){espacio(22);campo(M+6,W-6,"Especifique",c.otro||"");y-=22}y-=4}
     i++}
-  if(!blanco&&o.obs&&o.obs.trim()||blanco){etiqueta("Observaciones");const ls=o.obs&&!blanco?envolver(PDF_TXT(o.obs),T,11,W-6):[];for(let k=0;k<Math.max(2,ls.length);k++){espacio(20);y-=4;linea(M,M+W,y);if(ls[k])p.drawText(ls[k],{x:M+3,y:y+1,size:11,font:T,color:tinta});y-=16}y-=8}
+  {etiqueta("Observaciones");const ls=o.obs&&!blanco?envolver(PDF_TXT(o.obs),T,11,W-6):[];const n=Math.min(6,Math.max(2,ls.length));espacio(n*20);const top=y+8;for(let k=0;k<n;k++){y-=4;linea(M,M+W,y);y-=16}tf("Observaciones",M,y+14,W,top-(y+14),blanco?"":o.obs,true);y-=8}
   // firmas
   if(y<110)nueva();y-=36;
   const imgE=blanco?null:await imgFirma(doc,o.fe),imgC=blanco?null:await imgFirma(doc,o.fc);
@@ -3430,7 +3435,7 @@ async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=
     p.drawText(PDF_TXT(lab),{x,y:y-15,size:9,font:H,color:gris});if(nom)p.drawText(PDF_TXT(nom),{x,y:y-27,size:9,font:HB,color:negro})};
   firma(M,imgE,"Firma del estudiante",blanco?"":o.e.nombre);firma(M+half+24,imgC,"Firma del consejero",cfg.nombre||"");
   if(!blanco)p.drawText(PDF_TXT("Firmado el "+fechaLarga(isoDe(new Date()))),{x:M,y:y-46,size:8,font:H,color:rgb(.5,.5,.5)});
-  return doc.save()}
+  form.updateFieldAppearances(T);return doc.save()}
 
 async function pdfOficial(buf,vals,o){const {PDFDocument,StandardFonts,rgb}=PDFLib;let doc;let firmado=false;
   if(o.img){doc=await PDFDocument.create();const im=/png/i.test(o.img)?await doc.embedPng(buf):await doc.embedJpg(await aJPG(buf,o.img));const pg=doc.addPage([612,792]);const s=Math.min(576/im.width,756/im.height);pg.drawImage(im,{x:(612-im.width*s)/2,y:(792-im.height*s)/2,width:im.width*s,height:im.height*s})}else doc=await PDFDocument.load(buf,{ignoreEncryption:true});
@@ -3512,6 +3517,23 @@ document.addEventListener("change",async e=>{if(e.target.id!=="expIn")return;con
 
 document.addEventListener("change",e=>{const x=e.target;if(!x.matches||!x.matches(".fm-op input"))return;const i=x.dataset.fa,ot=document.querySelector(`[data-faotro="${i}"]`);if(!ot)return;
   const on=!![...document.querySelectorAll(`.fm-op input[data-fa="${i}"][data-otro]`)].find(y=>y.checked);ot.hidden=!on;if(on&&x.hasAttribute("data-otro")&&x.checked)ot.focus()});
+function wordForm(o){const U=n=>"_".repeat(n),v=(x,n)=>x?`<u><span class="v">&nbsp;${esc(x)}&nbsp;&nbsp;&nbsp;</span></u>`:U(n);
+  const uno=(l,val,n)=>`<p>${esc(l)}: ${v(val,n||Math.max(20,70-l.length))}</p>`;
+  const dos=(a,b)=>`<p>${esc(a[0])}: ${v(a[1],Math.max(12,34-a[0].length))}&nbsp;&nbsp;&nbsp;&nbsp;${esc(b[0])}: ${v(b[1],Math.max(12,34-b[0].length))}</p>`;
+  const lineas=(arr,n,num)=>Array.from({length:n},(_,k)=>`<p class="ln">${num?(k+1)+".&nbsp; ":""}${arr[k]?`<u><span class="v">${esc(arr[k])}</span></u>`:U(num?70:74)}</p>`).join("");
+  const bx=on=>on?"☒":"☐",tit=t=>`<p class="lb">${esc(t)}</p>`;let h="";const cs=o.campos||[];
+  h+=dos(["Nombre",o.blanco?"":o.e.nombre],["Número de estudiante",o.blanco?"":o.e.num])+dos(["Fecha",o.blanco?"":fechaCorta(isoDe(new Date()))],["Gestión",TIPO_NOM[DOC_T]||""]);
+  for(let i=0;i<cs.length;i++){const c=cs[i];
+    if(c.half&&cs[i+1]&&cs[i+1].half){h+=dos([c.l,c.v],[cs[i+1].l,cs[i+1].v]);i++;continue}
+    if(c.t==="text"||c.t==="fecha")h+=uno(c.l,c.v);
+    else if(c.t==="area"){const ls=(c.v||"").split(/\n/).filter(Boolean);h+=tit(c.l)+lineas(ls,Math.max(3,ls.length))}
+    else if(c.t==="lista")h+=tit(c.l)+lineas(c.items||[],c.n||5,true);
+    else if(c.t==="sino")h+=`<p>${esc(c.l)} &nbsp;&nbsp; Sí ${bx(c.sel&&c.sel.includes("Sí"))} &nbsp;&nbsp; No ${bx(c.sel&&c.sel.includes("No"))}</p>`;
+    else{h+=tit(c.l)+`<p style="margin-left:10pt">${c.o.map(op=>`${bx(c.sel&&c.sel.includes(op))}&nbsp;${esc(op)}`).join(" &nbsp;&nbsp; ")}</p>`;if(c.o.some(z=>/^otr[oa]$/i.test(z)))h+=uno("Especifique",c.otro)}}
+  const ob=o.blanco?[]:(o.obs||"").split(/\n/).filter(Boolean);h+=tit("Observaciones")+lineas(ob,Math.max(2,ob.length));
+  const fi=d=>d&&!o.blanco?`<img src="${d}" height="48"><br>`:"<br><br>";
+  h+=`<br><table width="100%"><tr><td width="50%" valign="bottom">${fi(o.fe)}${U(34)}<br><span class="fm">Firma del estudiante</span><br><b>${esc(o.blanco?"":o.e.nombre||"")}</b></td><td width="50%" valign="bottom">${fi(o.fc)}${U(34)}<br><span class="fm">Firma del consejero</span><br><b>${esc(cfg.nombre||"")}</b></td></tr></table>`;
+  return "﻿"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:8.5in 11in;margin:1in}body,p,td{font-family:Arial;font-size:10.5pt}h1{font-size:11pt;text-align:center;margin:0;font-family:Arial}h2{font-size:12pt;text-align:center;margin:2pt 0 14pt;font-family:Arial}.v{font-family:'Times New Roman';font-size:11.5pt;color:#0B1F5C}.fm{color:#555;font-size:9pt}.lb{margin:12pt 0 2pt}.ln{margin:6pt 0 0 8pt}p{margin:9pt 0}</style></head><body>${cfg.oficina?`<h1>${esc(String(cfg.oficina).toUpperCase())}</h1>`:""}<h2>${esc(String(o.titulo||o.item).toUpperCase())}</h2>${h}</body></html>`}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
