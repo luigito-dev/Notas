@@ -624,6 +624,39 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .tag.orientacion{background:#E0F2FE;color:#0369A1}.tag.personal{background:#FCE7F3;color:#BE185D}.tag.crisis{background:#FEE2E2;color:#B91C1C}.tag.vocacional{background:#CCFBF1;color:#0F766E}.tag.economica{background:#FEF9C3;color:#854D0E}.tag.referido{background:#E0E7FF;color:#4338CA}.tag.administrativa{background:#F1F5F9;color:#334155}
 body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.personal{background:#500724;color:#F9A8D4}body.oscuro .tag.crisis{background:#450A0A;color:#FCA5A5}body.oscuro .tag.vocacional{background:#042F2E;color:#5EEAD4}body.oscuro .tag.economica{background:#422006;color:#FDE047}body.oscuro .tag.referido{background:#1E1B4B;color:#A5B4FC}body.oscuro .tag.administrativa{background:#1E293B;color:#CBD5E1}
 .crudo-link{display:block;margin:8px auto 0;font-size:14px}
+
+/* Hitos y línea de tiempo */
+.hitos{background:var(--tinte);border-radius:20px;padding:16px;margin:20px 0}
+.hitos-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.hitos-cab h3{margin:0;font-size:18px;font-weight:800}
+.hitos-num{background:var(--card,#fff);color:var(--acento);font-weight:800;font-size:13.5px;padding:5px 12px;border-radius:999px}
+.hitos-sel{width:100%;margin-bottom:16px}
+.hitos-lista{position:relative;padding-left:34px}
+.hitos-lista::before{content:"";position:absolute;left:12px;top:14px;bottom:14px;width:3px;border-radius:2px;background:#BFD7F5}
+.hito{position:relative;margin-bottom:14px}
+.hito-pt{position:absolute;left:-30px;top:16px;width:20px;height:20px;border-radius:50%;background:var(--card,#fff);border:3px solid #3B82F6;box-sizing:border-box}
+.hito-pt::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#3B82F6}
+.hito.primero .hito-pt{background:#2563EB;box-shadow:0 0 0 5px rgba(37,99,235,.18)}
+.hito.primero .hito-pt::after{background:#fff;inset:4px}
+.hito-pt.ve{border-color:#10B981}.hito-pt.ve::after{background:#10B981}
+.hito-pt.am{border-color:#F59E0B}.hito-pt.am::after{background:#F59E0B}
+.hito-pt.vi{border-color:#8B5CF6}.hito-pt.vi::after{background:#8B5CF6}
+.hito-pt.gr{border-color:#94A3B8}.hito-pt.gr::after{background:#94A3B8}
+.hito-card{display:block;width:100%;text-align:left;background:var(--card,#fff);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;font:inherit;color:var(--ink)}
+.hito.primero .hito-card{border-color:#60A5FA}
+.hito-card:hover{border-color:var(--acento)}
+.hito-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.hito-f{color:var(--muted);font-size:13.5px;font-weight:600}
+.hito-est{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px}
+.hito-est.az{background:#DBEAFE;color:#1D4ED8}.hito-est.am{background:#FEF3C7;color:#B45309}.hito-est.ve{background:#D1FAE5;color:#047857}.hito-est.vi{background:#EDE9FE;color:#6D28D9}.hito-est.gr{background:#F1F5F9;color:#475569}
+.hito-tit{font-weight:800;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hito.primero .hito-tit{color:#1D4ED8}
+.hito-res{color:var(--muted);font-size:14px;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hito-pie{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.hito-tags{display:flex;flex-wrap:wrap;gap:6px}
+.hito-tags span{background:#EFF6FF;color:#1D4ED8;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px}
+.hito-adj{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.hito-adj[hidden]{display:none}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1982,19 +2015,19 @@ function textoCompleto(d,cuerpo){
   return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${MODALIDAD_TXT[d.modalidad]}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
 }
 function htmlDocumento(d,cuerpo){
-  const td='style="border:none;background:none;padding:0 16px 0 0;vertical-align:top;width:auto;font-weight:normal"';
+  const td='style="border:none;background:none;padding:0 18px 0 0;vertical-align:top;line-height:1.25;width:auto;font-weight:normal"';
   const datos=[[fechaLarga(d.fecha),"Fecha"],[horarioTxt(d),"Horario"],[d.tipoLabel,"Gestión"],[MODALIDAD_TXT[d.modalidad],"Modalidad"],[d.curso,"Curso"],[d.programa,"Programa"]].filter(x=>x[0]);
   const cuerpoHTML=d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("");
   const firmaEst=d.firmaEst?`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:52px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:"";
-  const celFirma=(img,nom,rol)=>`<td style="border:none;background:none;width:50%;vertical-align:bottom;padding:0 28px 0 0;font-weight:normal">${img}<div style="border-top:1px solid #0B2B63;padding-top:5px;font-family:Arial,Helvetica,sans-serif"><b style="font-size:10.5pt;color:#111">${esc(nom)}</b><br><span style="font-size:9pt;color:#555">${esc(rol)}</span></div></td>`;
+  const celFirma=(img,nom,rol)=>`<td style="border:none;background:none;width:50%;vertical-align:bottom;padding:0 28px 0 0;font-weight:normal">${img}<div style="border-top:1px solid #0B2B63;padding-top:5px;font-family:Arial,Helvetica,sans-serif"><b style="font-size:9pt;color:#222">${esc(nom)}</b><br><span style="font-size:7.5pt;color:#777">${esc(rol)}</span></div></td>`;
   const quien=firmaTxt();
   return `<div class="doc-e" style="border-left:7px solid #0B2B63;padding-left:22px">
-<div style="font-family:Arial,Helvetica,sans-serif;font-size:9pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
-<div style="font-family:Georgia,'Times New Roman',serif;font-size:14pt;margin:4px 0 5px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#666;font-weight:normal">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
-<table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#222">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5.5pt;color:#8a94a6;letter-spacing:1px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
+<table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>
 <table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],quien.slice(1).join(" · ")||"Consejero")}${d.firmaEst||true?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):""}</tr></table>
-<div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:8pt;color:#888">Confidencial · Uso exclusivo del expediente</div>
+<div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
 </div>`;
 }
 function guardar(auto){
@@ -2158,6 +2191,7 @@ function abrirCarpeta(gid){
   <h3 style="margin:22px 0 4px">Notas completas</h3>
   <div style="margin-top:8px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
   $("volverCarp").onclick=renderCarpetas;
+  setTimeout(marcarAdjHitos,30);
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
   $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
   $("wordCarp").onclick=()=>descargar(`Expediente_${(g.nombre||g.numero||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`,"\ufeff"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}h3{color:#0053a5;font-size:12pt;border-bottom:1px solid #0053a5}p{text-align:justify;line-height:1.5}</style></head><body>${htmlExpediente(g)}</body></html>`,"application/msword");
@@ -2813,15 +2847,36 @@ $("busqRes").addEventListener("click",e=>{const b=e.target.closest("[data-busqve
 const _refrescarDashOrig=refrescarDash;refrescarDash=function(){_refrescarDashOrig.apply(this,arguments);try{renderAgendaHoy();renderAvisoResp();if($("busqGlobal").value)buscarGlobal()}catch(e){console.error(e)}};
 setTimeout(()=>{try{renderAgendaHoy();renderAvisoResp()}catch(e){}},50);
 
+let HITOS_F="todos";
 function lineaTiempo(g){const hoy=isoDe(new Date());
-  const items=g.notas.map(n=>({f:n.fecha||"",h:n.hora||"",tipo:"nota",t:resumenCorto(n),id:n.id,cat:categoriaDe(n)}));
+  const hechos=new Set(LS.get("np_hechos",[]));
+  const abiertos=new Set();try{pendientes().forEach(p=>{if(p.nota)abiertos.add(p.nota.id)})}catch(e){}
+  const notas=g.notas.slice().sort((a,b)=>ordenNota(b).localeCompare(ordenNota(a)));
+  const it=notas.map((n,i)=>{const cat=categoriaDe(n);const tags=[CAT_TXT[cat]||"",n.tipoLabel||"",MODALIDAD_TXT[n.modalidad]&&n.modalidad!=="presencial"?MODALIDAD_TXT[n.modalidad]:""].filter(Boolean).map(t=>"#"+t.replace(/\s*\/\s*/g,"").replace(/\s+(\S)/g,(m,c)=>c.toUpperCase()).replace(/^(\S)/,c=>c.toUpperCase()));
+    const full=String(n.cuerpo||htmlATexto(n.cuerpoHtml||"")||"").replace(/\s+/g," ").trim();const ors=full.split(/(?<=\.)\s+/);const txt=(/^(En el día de hoy|Hoy|El \d)/.test(ors[0]||"")&&ors.length>1?ors.slice(1).join(" "):full);
+    return {tipo:"nota",f:n.fecha||"",h:n.hora||"",id:n.id,estado:i===0?(abiertos.has(n.id)?"curso":"reciente"):"completo",tit:(n.tipoLabel||"Nota de progreso")+(resumenCorto(n)&&!n.privada?" — "+resumenCorto(n):""),res:n.privada?"Nota privada":txt,tags:[...new Set(tags)]}});
   const noms=g.noms||new Set([normNom(g.nombre)]);
-  for(const c of citas()){if(!noms.has(normNom(c.estudiante)))continue;
-    const ocs=c.repetir&&c.repetir!=="no"?ocurrencias(c,sumarDias(hoy,-365),sumarDias(hoy,60)):[c.fecha];
-    ocs.forEach(f=>items.push({f,h:c.todoDia?"":c.hora||"",tipo:"cita",t:(c.motivo||"Cita"),cid:c.id,col:c.color||"#F59E0B",fut:f>=hoy}))}
-  items.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
-  if(!items.length)return "";
-  return `<h3 style="margin:22px 0 10px">Línea de tiempo</h3><div class="tlinea">${items.slice(0,40).map(it=>`<div class="tl-it ${it.tipo}${it.fut?" fut":""}" style="--cc:${it.tipo==="cita"?esc(it.col):"var(--acento)"}"><span class="tl-pt"></span><div class="tl-f">${esc(fechaCorta(it.f))}${it.fut&&it.f===hoy?" · hoy":it.fut?" · próxima":""}</div><div class="tl-t"><span class="tl-tipo">${it.tipo==="cita"?"Cita":"Nota"}</span> ${esc(it.t)}</div>${it.tipo==="nota"?`<button class="btn-link" data-a="abrir" data-id="${esc(it.id)}">Abrir</button>`:""}</div>`).join("")}</div>`}
+  for(const c of citas()){if(!noms.has(normNom(c.estudiante)))continue;const f=(c.repetir&&c.repetir!=="no")?(ocurrencias(c,hoy,sumarDias(hoy,90))[0]||c.fecha):c.fecha;
+    it.push({tipo:"cita",f,h:c.todoDia?"":c.hora||"",cid:c.id,estado:f>=hoy?"proxima":"pasada",tit:"Cita"+(c.motivo?" — "+c.motivo:""),res:(c.todoDia?"Todo el día":horaTxt(c.hora||"09:00"))+(c.lugar?" · "+c.lugar:"")+(c.descripcion?" · "+c.descripcion:""),tags:["#Cita"]})}
+  it.sort((a,b)=>(b.f+b.h).localeCompare(a.f+a.h));
+  if(it.length<2)return "";
+  const F={todos:"Todos los hitos del caso",notas:"Solo notas",citas:"Solo citas",curso:"En curso (con pendientes)"};
+  const vis=it.filter(x=>HITOS_F==="todos"||(HITOS_F==="notas"&&x.tipo==="nota")||(HITOS_F==="citas"&&x.tipo==="cita")||(HITOS_F==="curso"&&x.estado==="curso"));
+  const EST={reciente:["Más reciente","az"],curso:["En curso","am"],completo:["Completado","ve"],proxima:["Próxima cita","vi"],pasada:["Cita pasada","gr"]};
+  const fc=f=>f?new Date(f+"T12:00").toLocaleDateString("es-PR",{day:"numeric",month:"short",year:"numeric"}).replace(".",""):"";
+  const nN=notas.length;
+  return `<div class="hitos"><div class="hitos-cab"><h3>Hitos y línea de tiempo</h3><span class="hitos-num">${nN} ${nN===1?"nota":"notas"}</span></div>
+  <select class="hitos-sel" id="hitosSel" aria-label="Qué mostrar">${Object.entries(F).map(([k,t])=>`<option value="${k}"${k===HITOS_F?" selected":""}>${t}</option>`).join("")}</select>
+  <div class="hitos-lista">${vis.map((x,i)=>{const [et,cl]=EST[x.estado];return `<div class="hito${i===0?" primero":""}"><span class="hito-pt ${cl}" aria-hidden="true"></span><button type="button" class="hito-card" ${x.tipo==="nota"?`data-hitover="${esc(x.id)}"`:`data-hitocita="${esc(x.cid)}" data-fechaoc="${esc(x.f)}"`}>
+    <div class="hito-top"><span class="hito-f">${esc(fc(x.f))}</span><span class="hito-est ${cl}">${et}</span></div>
+    <div class="hito-tit">${esc(x.tit)}</div>
+    <div class="hito-res">${esc(x.res)}</div>
+    <div class="hito-pie"><span class="hito-tags">${x.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</span>${x.tipo==="nota"?`<span class="hito-adj" data-adjde="${esc(x.id)}" hidden>📎 Adjuntos</span>`:""}</div>
+  </button></div>`}).join("")||'<div class="vacío">Nada que mostrar con este filtro.</div>'}</div></div>`}
+async function marcarAdjHitos(){const els=document.querySelectorAll("[data-adjde]");if(!els.length)return;try{const t=await adjTodos();const con=new Set(t.map(r=>r.notaId));els.forEach(e=>{e.hidden=!con.has(e.dataset.adjde)})}catch(e){}}
+document.addEventListener("change",e=>{if(e.target.id==="hitosSel"){HITOS_F=e.target.value;if(grupoAbierto){const g=grupos().find(x=>x.id===grupoAbierto.id)||grupoAbierto;abrirCarpeta(g.id);setTimeout(()=>{const h=document.querySelector(".hitos");if(h)h.scrollIntoView({block:"start"})},30)}}});
+document.addEventListener("click",e=>{if(!e.target.closest)return;const v=e.target.closest("[data-hitover]");if(v){verNota(v.dataset.hitover);return}
+  const c=e.target.closest("[data-hitocita]");if(c){const ci=citas().find(x=>x.id===c.dataset.hitocita);if(ci)modalCita(ci,null,c.dataset.fechaoc)}});
 
 // formato de nota también en Configuración (sincronizado con Plantillas)
 function sincFormato2(){if(!$("cfgFormato2"))return;$("cfgFormato2").value=$("cfgFormato").value;$("cfgTitulos2").checked=$("cfgTitulos").checked;const f=FORMATOS[$("cfgFormato").value]||FORMATOS.pirp;$("formatoDesc2").textContent=f.desc||""}
