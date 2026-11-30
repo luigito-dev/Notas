@@ -788,13 +788,13 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       </div>
       <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option><option value="orientacion">Orientación</option><option value="personal">Personal</option><option value="crisis">Intervención en crisis</option><option value="vocacional">Vocacional / carrera</option><option value="economica">Asistencia económica</option><option value="referido">Referido</option><option value="administrativa">Administrativa</option></select></div></div>
     </details>
-        <button class="btn btn-ancho" id="btnRedactar">Redactar nota →</button>
-        <button type="button" class="btn-link crudo-link" id="btnCrudo">Usar mi texto sin redactar</button><span class="hint" id="metodo" hidden></span>
+        <button type="button" class="btn btn-ancho" id="btnCrudo">Crear nota →</button>
+        <button type="button" class="btn-link crudo-link" id="btnRedactar">✨ Redactar formalmente (opcional)</button><span class="hint" id="metodo" hidden></span>
       </div>
     </section>
 
     <section class="blq" id="blqNota">
-      <button type="button" class="blq-cab" data-blq="blqNota" aria-expanded="true"><span class="blq-tit">Nota formal</span><span class="blq-flecha" aria-hidden="true">▾</span></button>
+      <button type="button" class="blq-cab" data-blq="blqNota" aria-expanded="true"><span class="blq-tit">Nota</span><span class="blq-flecha" aria-hidden="true">▾</span></button>
       <div class="blq-cuerpo">
         <div class="chips-fila">
           <button type="button" class="chip" id="btnAa" aria-expanded="false" aria-controls="barraFormato">Aa Formato</button>
@@ -818,9 +818,9 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
       <button data-cmd="adjuntar" title="Adjuntar imagen o archivo" aria-label="Adjuntar imagen o archivo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg></button>
       <select id="formatoBloque" aria-label="Estilo de la línea" title="Cambia la línea donde está el cursor a título, subtítulo o texto normal"><option value="p">Texto normal</option><option value="h3">Título</option><option value="h4">Subtítulo</option></select>
     </div>
-        <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Aquí aparecerá la nota formal al pulsar “Redactar nota”. Puedes editarla y darle formato."></div>
+        <div class="editor" id="resultado" contenteditable="true" spellcheck="true" lang="es" role="textbox" aria-multiline="true" aria-label="Nota formal" data-ph="Aquí aparecerá tu nota al tocar “Crear nota”. Puedes editarla y darle formato."></div>
         <div class="aviso-huecos" id="avisoHuecos" hidden></div>
-        <div class="hint">¿No te convence? Pulsa "Redactar nota" otra vez para obtener otra versión. Revisa siempre la nota antes de guardarla: tú eres quien la valida.</div>
+        <div class="hint">Si la quieres más formal, toca «Redactar formalmente». Revisa siempre la nota antes de guardarla.</div>
         <div hidden><label class="privada" style="margin:0 0 0 auto"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg><input type="checkbox" id="notaPrivada"> Nota privada</label></div>
       </div>
     </section>
@@ -2010,7 +2010,7 @@ async function redactar(){
     b.disabled=true;b.textContent="Redactando con IA local…";$("metodo").textContent="";
     try{$("resultado").value=await redactarIA(d);$("metodo").textContent="· redactada con IA local ("+cfg.modelo+")"}
     catch(e){$("resultado").value=redactarPIRP(d);$("metodo").textContent="· la IA no respondió, se usó plantilla";}
-    b.disabled=false;b.textContent="Redactar nota →";
+    b.disabled=false;b.textContent="✨ Redactar formalmente (opcional)";
   }else{
     $("resultado").value=redactarPIRP(d);$("metodo").textContent="· modelo "+(FORMATOS[cfg.formato]||FORMATOS.pirp).nombre;
   }
@@ -2833,7 +2833,7 @@ function atenderCita(c){limpiarSinPreguntar();const g=grupoDe(c.estudiante,"");
   $("fecha").value=isoDe(new Date());if(!c.todoDia&&c.hora){$("hora").value=c.hora;if(c.horaFin)$("horaFin").value=c.horaFin}
   if(c.motivo)$("nota").value=c.motivo.charAt(0).toLowerCase()+c.motivo.slice(1)+"\n";
   irTab("nueva");try{actualizarPanel();renderFrases()}catch(e){}setTimeout(()=>{const t=$("nota");t.focus();t.setSelectionRange(t.value.length,t.value.length)},80);
-  toast("Escribe lo que se trabajó y pulsa Redactar nota")}
+  toast("Escribe lo que se trabajó y toca Crear nota")}
 document.addEventListener("click",e=>{
   const a=e.target.closest&&e.target.closest("[data-agatender]");if(a){const c=citas().find(x=>x.id===a.dataset.agatender);if(c)atenderCita(c);return}
   const p=e.target.closest&&e.target.closest("[data-agpend]");if(p){const it=(window._pendHoy||[])[+p.dataset.agpend];if(it){window._pend=[it];const b=document.createElement("button");b.dataset.atender=it.id;onPendiente({target:b})}return}
@@ -3147,8 +3147,8 @@ setTimeout(renderFirmaEst,80);
 function textoCrudo(t){let x=String(t||"");ABREV.forEach(([re,r])=>x=x.replace(re,r));
   return x.split(/\n+/).map(l=>l.trim().replace(/^[-•*·]\s*/,"").replace(/\s+/g," ")).filter(Boolean).map(l=>{l=l.charAt(0).toUpperCase()+l.slice(1);return /[.!?:]$/.test(l)?l:l+"."}).join(" ")}
 $("btnCrudo").addEventListener("click",()=>{const t=$("nota").value.trim();if(!t){toast("Primero escribe lo que se trabajó");return}
-  $("resultado").value=textoCrudo(t);$("metodo").textContent="· tu texto, sin redactar";if($("blqNota").classList.contains("cerrado"))$("blqNota").classList.remove("cerrado");
-  try{guardar(true)}catch(e){}toast("Se usó tu texto tal cual");setTimeout(()=>{try{irAlEditor()}catch(e){}},60)});
+  $("resultado").value=textoCrudo(t);$("metodo").textContent="· tu texto";if($("blqNota").classList.contains("cerrado"))$("blqNota").classList.remove("cerrado");
+  try{guardar(true)}catch(e){}toast("Nota creada con tu texto");setTimeout(()=>{try{irAlEditor()}catch(e){}},60)});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
