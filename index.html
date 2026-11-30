@@ -618,6 +618,9 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .pad-linea{position:absolute;left:24px;right:24px;bottom:42px;border-bottom:1.5px dashed #9AA8C0;pointer-events:none}
 .pad-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9AA8C0;font-size:14px;pointer-events:none}
 .pad-ph[hidden]{display:none}
+
+.tag.orientacion{background:#E0F2FE;color:#0369A1}.tag.personal{background:#FCE7F3;color:#BE185D}.tag.crisis{background:#FEE2E2;color:#B91C1C}.tag.vocacional{background:#CCFBF1;color:#0F766E}.tag.economica{background:#FEF9C3;color:#854D0E}.tag.referido{background:#E0E7FF;color:#4338CA}.tag.administrativa{background:#F1F5F9;color:#334155}
+body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.personal{background:#500724;color:#F9A8D4}body.oscuro .tag.crisis{background:#450A0A;color:#FCA5A5}body.oscuro .tag.vocacional{background:#042F2E;color:#5EEAD4}body.oscuro .tag.economica{background:#422006;color:#FDE047}body.oscuro .tag.referido{background:#1E1B4B;color:#A5B4FC}body.oscuro .tag.administrativa{background:#1E293B;color:#CBD5E1}
 </style>
 </head>
 <body class="tema-pupr">
@@ -741,7 +744,7 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
           </select>
         </div>
       </div>
-      <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option></select></div></div>
+      <div class="row3"><div><label for="categoriaSel">Categoría</label><select id="categoriaSel"><option value="">Automática</option><option value="academica">Académica</option><option value="seguimiento">Seguimiento</option><option value="reunion">Reunión</option><option value="plan">Plan</option><option value="orientacion">Orientación</option><option value="personal">Personal</option><option value="crisis">Intervención en crisis</option><option value="vocacional">Vocacional / carrera</option><option value="economica">Asistencia económica</option><option value="referido">Referido</option><option value="administrativa">Administrativa</option></select></div></div>
     </details>
         <button class="btn btn-ancho" id="btnRedactar">Redactar nota →</button><span class="hint" id="metodo" hidden></span>
       </div>
@@ -2272,10 +2275,10 @@ $("listaArchivos").addEventListener("click",async e=>{
 });
 
 // ---- Categorías y lista "Mis Notas" de Inicio ----
-const CAT_TXT={academica:"Académica",seguimiento:"Seguimiento",reunion:"Reunión",plan:"Plan"};
-const CATS=[["todas","Todas"],["academica","Académicas"],["seguimiento","Seguimiento"],["reunion","Reuniones"],["plan","Planes"]];
+const CAT_TXT={academica:"Académica",seguimiento:"Seguimiento",reunion:"Reunión",plan:"Plan",orientacion:"Orientación",personal:"Personal",crisis:"Intervención en crisis",vocacional:"Vocacional / carrera",economica:"Asistencia económica",referido:"Referido",administrativa:"Administrativa"};
+const CATS=[["todas","Todas"],["academica","Académicas"],["seguimiento","Seguimiento"],["reunion","Reuniones"],["plan","Planes"],["orientacion","Orientación"],["personal","Personal"],["crisis","Crisis"],["vocacional","Vocacional"],["economica","Económica"],["referido","Referidos"],["administrativa","Administrativa"]];
 const CAT_COLOR={academica:"#1F6FE5",seguimiento:"#22C55E",reunion:"#8B5CF6",plan:"#F59E0B"};
-function categoriaDe(n){if(n.categoria)return n.categoria;if(n.refId)return "seguimiento";if(["plan","probatoria","cambio"].includes(n.tipoId))return "plan";if(n.modalidad==="virtual"||/reuni[oó]n/i.test(n.nota||""))return "reunion";return "academica"}
+function categoriaDe(n){if(n.categoria)return n.categoria;if(/crisis|ideaci[oó]n suicida|suicid|autolesi|ataque de p[aá]nico|emergencia emocional/i.test((n.nota||"")+" "+(n.seguimiento||"")))return "crisis";if(n.tipoId==="personal")return "personal";if(n.tipoId==="economica")return "economica";if(n.tipoId==="referido")return "referido";if(n.refId)return "seguimiento";if(["plan","probatoria","cambio"].includes(n.tipoId))return "plan";if(n.modalidad==="virtual"||/reuni[oó]n/i.test(n.nota||""))return "reunion";return "academica"}
 function fechaCorta(f){if(!f)return"";const[y,m,d]=f.split("-");return `${d}/${m}/${y}`}
 const INI={cat:"todas",dia:null};
 // Cómo se identifica a cada estudiante (se toca el ícono para cambiarlo)
@@ -2335,7 +2338,7 @@ function resumenCorto(n){if(n.privada)return "Nota privada";const l=lineasDe(n.n
 function renderInicio(){
   if(!$("listaInicio"))return;
   const base=notasFiltradasInicio();const cuenta={todas:base.length};base.forEach(n=>{const c=categoriaDe(n);cuenta[c]=(cuenta[c]||0)+1});
-  $("cats").innerHTML=CATS.map(([k,t])=>`<button data-cat="${k}" class="${INI.cat===k?"act":""}" aria-pressed="${INI.cat===k}">${t} (${cuenta[k]||0})</button>`).join("");
+  $("cats").innerHTML=CATS.filter(([k])=>["todas","academica","seguimiento","reunion","plan"].includes(k)||cuenta[k]||INI.cat===k).map(([k,t])=>`<button data-cat="${k}" class="${INI.cat===k?"act":""}" aria-pressed="${INI.cat===k}">${t} (${cuenta[k]||0})</button>`).join("");
   $("chipDiaWrap").innerHTML=INI.dia?`<span class="chip-dia">Notas del ${esc(fechaCorta(INI.dia))}<button data-quitardia aria-label="Quitar filtro de fecha">×</button></span>`:"";
   const l=base.filter(n=>INI.cat==="todas"||categoriaDe(n)===INI.cat);
   const vis=l.slice(0,200);
