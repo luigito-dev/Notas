@@ -2309,13 +2309,15 @@ function htmlDocumento(d,cuerpo){
   const firmaEst=d.firmaEst?`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:52px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:"";
   const celFirma=(img,nom,rol)=>`<td style="border:none;background:none;width:50%;vertical-align:bottom;padding:0 28px 0 0;font-weight:normal">${img}<div style="border-top:1px solid #0B2B63;padding-top:5px;font-family:Arial,Helvetica,sans-serif"><b style="font-size:9pt;color:#222">${esc(nom)}</b><br><span style="font-size:7.5pt;color:#777">${String(rol).split("<br>").map(esc).join("<br>")}</span></div></td>`;
   const quien=firmaTxt();
+  // el espacio de firma solo aparece al imprimir o descargar (o si ya hay una firma tomada en el momento)
+  const verFirma=!!(d._imp||d.firmaEst||d.firmaCons);
   return `<div class="doc-e" style="border-left:7px solid #0B2B63;padding-left:22px">
 <div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
 <div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||(d.numero?"Estudiante":"[Nombre del estudiante]"))}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
 <table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>${(d.adendas||[]).map(a=>`<div style="margin-top:18px;padding-top:10px;border-top:1px solid #d6dbe3"><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:1.5px;color:#0B2B63;font-weight:bold">ADENDA · ${esc(fechaHoraTxt(a.fecha))}</div><div style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;margin-top:4px">${esc(a.texto).replace(/\n/g,"<br>")}</div><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#777;margin-top:4px">Firmado electrónicamente por ${esc(cfg.nombre||"")}</div></div>`).join("")}
-<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+"")}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>
-<div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
+${verFirma?`<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+"")}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>`:""}
+<div style="margin-top:${verFirma?40:30}px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
 </div>`;
 }
 function guardar(auto){
@@ -3944,7 +3946,7 @@ function conFirma(seguir){
   $("cfNo").onclick=()=>{cerrarModal();seguir(false)};
   $("cfSi").onclick=()=>{if(firmaData()){cerrarModal();seguir(true);return}
     modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o un lápiz.",alGuardar:d=>{if(!guardarMiFirma(d))return;cerrarModal();seguir(true)}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Guardar y firmar"},0)}}
-(function(){const i0=imprimir,w0=word;const con=(fn)=>function(d,c){conFirma(si=>fn.call(this,{...d,_conFirma:si},c))};imprimir=con(i0);word=con(w0)})();
+(function(){const i0=imprimir,w0=word;const con=(fn)=>function(d,c){conFirma(si=>fn.call(this,{...d,_conFirma:si,_imp:true},c))};imprimir=con(i0);word=con(w0)})();
 // modalidad "Otra" (solo para esa nota)
 (function(){const sel=$("modalidad");if(!sel)return;if(!sel.querySelector('option[value="otra"]')){const o=document.createElement("option");o.value="otra";o.textContent="Otra…";sel.appendChild(o)}
   const inp=document.createElement("input");inp.id="modalidadOtra";inp.placeholder="Escribe la modalidad (solo para esta nota)";inp.style.marginTop="8px";inp.hidden=true;sel.after(inp);
