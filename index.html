@@ -2174,7 +2174,7 @@ function redactarPIRP(d){
       if(m){let resto=m[3],pre=m[2].toLowerCase();
         if(/^(llam|se comunic)/i.test(sinAcento(m[1]))){B.canal="telefono";if(/^tel[eé]fono\b/i.test(resto)){const k=resto.replace(/^tel[eé]fono\s*/i,"");const mm=k.match(/^(para|por|a)\s+(.*)$/i);if(mm){pre=mm[1].toLowerCase();resto=mm[2]}else{pre="";resto=k}}}
         if(/^escrib/i.test(sinAcento(m[1])))B.canal="correo";
-        if(pre==="a"){if(/^[a-záéíóúñ]+(ar|er|ir)\b/i.test(resto))pre="para";else{pre="para recibir";if(!/^(orientaci|ayuda|asistencia|informaci|consejer|tutor|apoyo)/i.test(sinAcento(resto)))pre="para atender asuntos de"}}
+        if(pre==="a"){if(/^[a-záéíóúñ]+(ar|er|ir)(se|le|la|lo|les|los|las)?\b/i.test(resto))pre="para";else{pre="para recibir";if(!/^(orientaci|ayuda|asistencia|informaci|consejer|tutor|apoyo)/i.test(sinAcento(resto)))pre="para atender asuntos de"}}
         B.prob.push({motivo:(pre?pre+" ":"")+resto});return}
       if(/^(para|por) /.test(t)&&!B.prob.some(x=>x&&x.motivo)){B.prob.push({motivo:minus(l)});return}
       if(/^(preocupad|motivo)/.test(t)){B.prob.push(limpiarFrase(l,g));return}
@@ -3889,13 +3889,19 @@ const RE_CONTACTO=/\b(vino|viene|vinieron|acudi|llego|llegaron|visito|se present
 function esGestionSinEstudiante(d){if(d.modalidad==="gestion")return true;if(d.modalidad&&d.modalidad!=="presencial")return false;const t=sinAcento(String(d.nota||"").toLowerCase());return !!t.trim()&&!RE_CONTACTO.test(t)}
 function normalizarTxt(x){return String(x).replace(/\be-?mails?\b/gi,"correo electrónico").replace(/\bmails?\b/gi,"correo electrónico").replace(/\bprofes\b/gi,"profesores").replace(/[ \t]+/g," ").trim()}
 function quienEst(d){const a=art(d.genero);const a2=a==="el/la"?"el/la":a;return d.estudiante?`${a} ${d.estudiante}${d.numero?" (ID de estudiante "+d.numero+")":""}`:d.numero?`${a} con ID de estudiante ${d.numero}`:`${a} [Nombre del estudiante]`}
+function ajustarGenero(t,d){const g=d.genero;
+  t=t.replace(/([a-záéíóúñ])@/gi,(m,c)=>c+(g==="f"?"a":g==="m"?"o":"o/a"));
+  if(g!=="f"&&g!=="m"){const pn=(d.estudiante||"").trim().split(/\s+/)[0];
+    if(d.estudiante){t=t.replace(new RegExp("\\b[Ee]l\\/la estudiante "+d.estudiante.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"),d.estudiante);t=t.replace(/(^|[.]\s+)El\/la estudiante\b/g,"$1"+pn).replace(/\bel\/la estudiante\b/g,pn)}}
+  return t}
 function redactarGestion(d){
   const hoy=isoDe(new Date()),F=fechaLarga(d.fecha),ini=d.fecha===hoy?"En el día de hoy, "+F+", ":"El "+F+", ";
   const fr=lineasDe(normalizarTxt(d.nota)).map(l=>minus(sinPunto(frasePIRP(normalizarTxt(l),d.genero)))).filter(Boolean);
-  let t=fr.length===1?`${ini}como gestión a favor ${quienEst(d).replace(/^el\/la /,"del/de la ").replace(/^el /,"del ").replace(/^la /,"de la ")}, ${fr[0]}.`:`${ini}se realizaron las siguientes gestiones a favor ${quienEst(d).replace(/^el\/la /,"del/de la ").replace(/^el /,"del ").replace(/^la /,"de la ")}: ${fr.slice(0,-1).join("; ")} y ${fr[fr.length-1]}.`;
+  const para=d.estudiante?`${d.estudiante}${d.numero?" (ID de estudiante "+d.numero+")":""}`:d.numero?`el ID de estudiante ${d.numero}`:"[Nombre del estudiante]";
+  let t=fr.length===1?`${ini}se realizó la siguiente gestión para ${para}: ${fr[0]}.`:`${ini}se realizaron las siguientes gestiones para ${para}: ${fr.slice(0,-1).join("; ")} y ${fr[fr.length-1]}.`;
   const seg=(d.seguimiento?lineasDe(d.seguimiento):[]).map(l=>minus(sinPunto(frasePIRP(l,d.genero))));
   if(seg.length)t+=" Como seguimiento, "+seg.join("; ")+".";
-  return t.replace(/\s+/g," ").trim()}
+  return ajustarGenero(t,d).replace(/\s+/g," ").trim()}
 (function(){const orig=redactarPIRP;
   redactarPIRP=function(d){d={...d,nota:normalizarTxt(d.nota||"")};
     if(esGestionSinEstudiante(d))return redactarGestion(d);
@@ -3904,10 +3910,11 @@ function redactarGestion(d){
     // sin nombre pero con ID
     t=t.replace(/(\b(?:el|la|el\/la) estudiante) \[Nombre del estudiante\], ID de estudiante ([^,]+),/g,"$1 con ID de estudiante $2");
     // en párrafo corrido, no se inventan partes que no escribiste
+    t=ajustarGenero(t,d);
     if(!cfg.titulos)t=t.replace(/\s*\[(Describir la intervención realizada|Describir la respuesta del estudiante al cierre|Indicar seguimiento, plan o referido)\]\.?/g,"").replace(/\s+/g," ").trim();
     return t}})();
 
-function modalidadEfectiva(sel,nota){if(sel!=="presencial")return sel;const t=sinAcento(String(nota||"").toLowerCase());
+function modalidadEfectiva(sel,nota){return sel;const t=sinAcento(String(nota||"").toLowerCase());
   if(esGestionSinEstudiante({modalidad:"presencial",nota}))return "gestion";
   if(/\b(me llamo|llamo|le llame|llamada|por telefono|via telefonica)\b/.test(t)&&!/\b(vino|acudi|visito|se presento|llego)\b/.test(t))return "telefono";
   if(/\b(me escribio|escribio|por correo|por email|via correo)\b/.test(t)&&!/\b(vino|acudi|visito|se presento|llego|llamo)\b/.test(t))return "correo";
