@@ -1398,6 +1398,7 @@ const MODALIDAD = {
   campo:      "fue atendido(a) por personal del {OF}",
   ticket:     "presentó una solicitud mediante ticket"
 };
+function modTxt(x){return x&&x.modalidad==="otra"?(x.modalidadOtra||"Otra"):MODALIDAD_TXT[x&&x.modalidad]}
 const MODALIDAD_TXT = {presencial:"Presencial",telefono:"Llamada telefónica",virtual:"Reunión virtual",correo:"Correo electrónico",campo:"Fuera de la oficina",gestion:"Gestión administrativa",ticket:"Ticket"};
 
 // Verbos en primera persona → forma impersonal formal
@@ -1605,7 +1606,7 @@ function autocompletarEst(porId){
 // ================== RECOLECTAR DATOS ==================
 function datos(){
   const sel=$("tipo").value;
-  const tipo=TIPOS.find(t=>t.id===(sel==="auto"?detectarTipo($("nota").value):sel));
+  const tipo=TIPOS.find(t=>t.id===(sel==="auto"||!sel?detectarTipo($("nota").value):sel))||TIPOS.find(t=>t.id==="general")||TIPOS[0];
   return {
     fecha:$("fecha").value, hora:$("hora").value, horaFin:$("horaFin").value,
     curso:$("curso").value.trim(), privada:$("notaPrivada").checked, categoria:$("categoriaSel").value, cuerpoHtml:limpiarHTML($("resultado").innerHTML),
@@ -1614,7 +1615,7 @@ function datos(){
     genero:generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value), tipoId:tipo.id,
     tipoLabel: tipo.id==="otro" ? ($("otroTipo").value.trim()||"Otra gestión") : tipo.label,
     motivo: tipo.id==="otro" ? ($("otroTipo").value.trim()? "atender lo siguiente: "+$("otroTipo").value.trim().toLowerCase() : "atender una gestión") : tipo.motivo,
-    cierreTipo: tipo.cierre, modalidad:(typeof modalidadEfectiva==="function"?modalidadEfectiva($("modalidad").value,$("nota").value):$("modalidad").value),
+    cierreTipo: tipo.cierre, modalidadOtra:($("modalidad").value==="otra"&&$("modalidadOtra")?$("modalidadOtra").value.trim():""), modalidad:(typeof modalidadEfectiva==="function"?modalidadEfectiva($("modalidad").value,$("nota").value):$("modalidad").value),
     nota:$("nota").value.trim(), seguimiento:$("seguimiento").value.trim(),
     enlazar:$("chkEnlazar")?$("chkEnlazar").checked:true,
     receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmada:(typeof FIRMADA!=="undefined"&&FIRMADA), incluirFirmaEst:false, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:""), firmaCons:(typeof FIRMA_CONS!=="undefined"?FIRMA_CONS:"")
@@ -2014,12 +2015,12 @@ function notasDelMes(){
   return LS.get("np_notas",[]).filter(n=>(n.fecha||"").startsWith(m)).sort((a,b)=>ordenNota(a).localeCompare(ordenNota(b)));
 }
 function primeraLinea(n){const l=lineasDe(n.nota||"")[0]||"";return l.charAt(0).toUpperCase()+l.slice(1)}
-function filasMes(){return notasDelMes().map(n=>[n.fecha?new Date(n.fecha+"T12:00").toLocaleDateString("es-PR"):"",n.hora?horaTxt(n.hora):"",n.horaFin?horaTxt(n.horaFin):"",duracionMin(n)??"",n.estudiante||"",n.numero||"",MODALIDAD_TXT[n.modalidad]||"",n.tipoLabel||"",n.privada?"(Nota privada)":primeraLinea(n)])}
+function filasMes(){return notasDelMes().map(n=>[n.fecha?new Date(n.fecha+"T12:00").toLocaleDateString("es-PR"):"",n.hora?horaTxt(n.hora):"",n.horaFin?horaTxt(n.horaFin):"",duracionMin(n)??"",n.estudiante||"",n.numero||"",modTxt(n)||"",n.tipoLabel||"",n.privada?"(Nota privada)":primeraLinea(n)])}
 const COLS_MES=["Fecha","Inicio","Fin","Duración (min)","Estudiante","ID","Modalidad","Gestión","Lo trabajado"];
 function renderResumenMes(){
   const l=notasDelMes(),f=filasMes();
   const est=new Set(l.map(n=>normNom(n.estudiante)||normNum(n.numero)||n.id)).size;
-  const porMod={};l.forEach(n=>{const k=MODALIDAD_TXT[n.modalidad]||"Otra";porMod[k]=(porMod[k]||0)+1});
+  const porMod={};l.forEach(n=>{const k=modTxt(n)||"Otra";porMod[k]=(porMod[k]||0)+1});
   const porTipo={};l.forEach(n=>{const k=n.tipoLabel||"Atención al estudiante";porTipo[k]=(porTipo[k]||0)+1});
   const totalMin=l.reduce((a,n)=>a+(duracionMin(n)||0),0);
   const barras=(o)=>{const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);const mx=Math.max(...e.map(x=>x[1]),1);return e.map(([k,v])=>`<div class="barra"><span class="et" title="${esc(k)}">${esc(k)}</span><span class="pista"><span class="relleno" style="width:${Math.round(v/mx*100)}%"></span></span><span class="num">${v}</span></div>`).join("")};
@@ -2246,7 +2247,7 @@ Reglas:
 - Fecha: ${fechaLarga(d.fecha)}${d.hora?" a las "+horaTxt(d.hora):""}
 - Estudiante: ${d.estudiante||"[Nombre del estudiante]"} (referirse como "${art(d.genero)}")${d.numero?"\n- Número de estudiante: "+d.numero:""}${d.programa?"\n- Programa: "+d.programa:""}
 ${d.tipoManual?"- Tipo de gestión: "+d.tipoLabel:"- Motivo de la visita: no indicado (no lo supongas)"}
-- Modalidad: ${MODALIDAD_TXT[d.modalidad]}
+- Modalidad: ${modTxt(d)}
 - Lo que se trabajó (nota breve del consejero):
 ${d.nota}
 ${d.seguimiento?"- Acuerdos / seguimiento:\n"+d.seguimiento:"- Acuerdos / seguimiento: no se mencionaron"}
@@ -2292,11 +2293,11 @@ async function redactar(){
 function cuerpoActual(){return $("resultado").value.trim()}
 function firmaTxt(){return [cfg.nombre||"[Nombre del consejero]",cfg.puesto,cfg.oficina].filter(Boolean)}
 function textoCompleto(d,cuerpo){
-  return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${MODALIDAD_TXT[d.modalidad]}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
+  return `NOTA DE PROGRESO\n\nFecha: ${fechaLarga(d.fecha)}${horarioTxt(d)?"  ·  Horario: "+horarioTxt(d):""}\nEstudiante: ${d.estudiante||"[Nombre del estudiante]"}${d.numero?"  ·  Núm.: "+d.numero:""}\n${d.programa?"Programa: "+d.programa+"\n":""}Gestión: ${d.tipoLabel}  ·  Modalidad: ${modTxt(d)}\n\n${cuerpo}\n\n_____________________________\n${firmaTxt().join("\n")}`;
 }
 function htmlDocumento(d,cuerpo){
   const td='style="border:none;background:none;padding:0 18px 0 0;vertical-align:top;line-height:1.25;width:auto;font-weight:normal"';
-  const datos=[[fechaLarga(d.fecha),"Fecha"],[horarioTxt(d),"Horario"],[d.tipoLabel,"Gestión"],[MODALIDAD_TXT[d.modalidad],"Modalidad"],[d.curso,"Curso"],[d.programa,"Programa"]].filter(x=>x[0]);
+  const datos=[[fechaLarga(d.fecha),"Fecha"],[horarioTxt(d),"Horario"],[d.tipoLabel,"Gestión"],[modTxt(d),"Modalidad"],[d.curso,"Curso"],[d.programa,"Programa"]].filter(x=>x[0]);
   const cuerpoHTML=d.cuerpoHtml&&htmlATexto(d.cuerpoHtml)===String(cuerpo).trim()?limpiarHTML(d.cuerpoHtml):cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("");
   const firmaEst=d.firmaEst?`<img src="${d.firmaEst}" alt="Firma del estudiante" style="display:block;height:52px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:"";
   const celFirma=(img,nom,rol)=>`<td style="border:none;background:none;width:50%;vertical-align:bottom;padding:0 28px 0 0;font-weight:normal">${img}<div style="border-top:1px solid #0B2B63;padding-top:5px;font-family:Arial,Helvetica,sans-serif"><b style="font-size:9pt;color:#222">${esc(nom)}</b><br><span style="font-size:7.5pt;color:#777">${String(rol).split("<br>").map(esc).join("<br>")}</span></div></td>`;
@@ -2306,7 +2307,7 @@ function htmlDocumento(d,cuerpo){
 <div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||(d.numero?"Estudiante":"[Nombre del estudiante]"))}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
 <table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>${(d.adendas||[]).map(a=>`<div style="margin-top:18px;padding-top:10px;border-top:1px solid #d6dbe3"><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:1.5px;color:#0B2B63;font-weight:bold">ADENDA · ${esc(fechaHoraTxt(a.fecha))}</div><div style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;margin-top:4px">${esc(a.texto).replace(/\n/g,"<br>")}</div><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#777;margin-top:4px">Firmado electrónicamente por ${esc(cfg.nombre||"")}</div></div>`).join("")}
-<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+(notaFirmada(d)&&d.firmadaEn?"<br>Firmado electrónicamente el "+esc(fechaHoraTxt(d.firmadaEn)):""))}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>
+<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+"")}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>
 <div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
 </div>`;
 }
@@ -2338,7 +2339,7 @@ function limpiar(){try{INCL_FE=!!cfg.firmaEstDef}catch(e){}
   if(!notaActualId&&($("nota").value||$("resultado").value)&&!confirm("¿Borrar lo escrito en el formulario? (Las notas guardadas en el historial no se afectan.)"))return;
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
-  MEJ=false;try{actMejorar()}catch(e){}$("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";$("estudiante").focus();
+  MEJ=false;try{actMejorar()}catch(e){}$("tipo").value="auto";$("genero").value="auto";if($("modalidadOtra")){$("modalidadOtra").value="";$("modalidadOtra").hidden=true}$("modalidad").value="presencial";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";$("estudiante").focus();
 }
 function duracionMin(n){if(!n||!n.hora||!n.horaFin)return null;const a=n.hora.split(":").map(Number),b=n.horaFin.split(":").map(Number);let m=(b[0]*60+b[1])-(a[0]*60+a[1]);if(m<0)m+=1440;return m}
 function horarioTxt(n){if(!n||!n.hora)return "";const d=duracionMin(n);return horaTxt(n.hora)+(n.horaFin?" – "+horaTxt(n.horaFin)+(d!=null?` (${d} min)`:""):"")}
@@ -2375,14 +2376,14 @@ function verNota(id){
   const cuerpoH=n.cuerpoHtml&&htmlATexto(n.cuerpoHtml)===String(n.cuerpo||"").trim()?limpiarHTML(n.cuerpoHtml):String(n.cuerpo||"").split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
   $("modalCont").innerHTML=`<div class="ehr">
    <div class="ehr-top"><div><div class="ehr-tipo">Nota de progreso</div><div class="ehr-nom">${esc(n.estudiante||"[Sin nombre]")}${n.numero?`<span class="ehr-id">ID ${esc(n.numero)}</span>`:""}</div></div>
-    ${firmado?"":`<span class="ehr-est">Borrador</span>`}</div>
-   <div class="ehr-tools">${firmado?`<button type="button" class="ehr-b prim" data-nf="adenda" data-id="${n.id}">Añadir adenda</button>`:`${bt("abrir","Editar","ed","prim")}<button type="button" class="ehr-b" data-nf="firmar" data-id="${n.id}" style="border:1px solid #D0D5DD;background:#fff">Firmar</button>`}<details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista">${bt("imp","Imprimir o PDF","pr")}${bt("word","Descargar en Word","wd")}${bt("copiarN","Copiar texto","cp")}${bt("referir","Referir por correo","rf")}${firmado?`<button type="button" class="ehr-b" data-nf="reabrir" data-id="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Reabrir para corregir</button>`:""}<hr>${bt("borrar","Borrar nota","del","rojo")}</div></details></div>
+    </div>
+   <div class="ehr-tools">${bt("abrir","Editar","ed","prim")}<details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista">${bt("imp","Imprimir o PDF","pr")}${bt("word","Descargar en Word","wd")}${bt("copiarN","Copiar texto","cp")}${bt("referir","Referir por correo","rf")}${false?`<button type="button" class="ehr-b" data-nf="reabrir" data-id="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Reabrir para corregir</button>`:""}<hr>${bt("borrar","Borrar nota","del","rojo")}</div></details></div>
    <div class="ehr-tabs"><button type="button" class="act" data-ehrtab="doc">Documento</button><button type="button" data-ehrtab="det">Detalles</button></div>
    <div data-ehrpan="det" hidden>
-    <div class="ehr-grid">${campo("Fecha del servicio",fechaLarga(n.fecha))}${campo("Horario",horarioTxt(n))}${campo("Modalidad",MODALIDAD_TXT[n.modalidad]||"")}${campo("Gestión",n.tipoLabel)}${campo("Programa",n.programa)}${campo("Curso",n.curso)}${campo("Consejero",quien[0])}</div>
+    <div class="ehr-grid">${campo("Fecha del servicio",fechaLarga(n.fecha))}${campo("Horario",horarioTxt(n))}${campo("Modalidad",modTxt(n)||"")}${campo("Gestión",n.tipoLabel)}${campo("Programa",n.programa)}${campo("Curso",n.curso)}${campo("Consejero",quien[0])}</div>
     <div class="ehr-sec">Nota</div><div class="ehr-txt">${cuerpoH}</div>
     <div id="modalAdj"></div>
-    <div class="ehr-pie">${firmado?`Firmada electrónicamente por <b>${esc(quien[0])}</b>${n.firmadaEn?" el "+esc(fechaHoraTxt(n.firmadaEn)):""}`:"Borrador · sin firmar"}${(n.adendas||[]).length?" · "+n.adendas.length+((n.adendas.length===1)?" adenda":" adendas"):""}<br>Creada ${esc(fechaCorta(String(n.creado||n.fecha).slice(0,10)))}${n.editado?` · Editada ${esc(fechaCorta(String(n.editado).slice(0,10)))}`:""}</div>
+    <div class="ehr-pie">Consejero: <b>${esc(quien[0])}</b><br>Creada ${esc(fechaCorta(String(n.creado||n.fecha).slice(0,10)))}${n.editado?` · Editada ${esc(fechaCorta(String(n.editado).slice(0,10)))}`:""}</div>
    </div>
    <div data-ehrpan="doc"><div class="hoja-papel hoja-ver">${htmlDocumento(n,n.cuerpo||"")}</div></div>
   </div>`;
@@ -2392,9 +2393,8 @@ function cerrarModal(){$("modal").hidden=true;const c=$("modal").querySelector("
 function accionHist(e){
   const b=e.target.closest("button[data-a]");if(!b)return;
   const notas=LS.get("np_notas",[]);const n=notas.find(x=>x.id===b.dataset.id);if(!n)return;
-  if(b.dataset.a==="abrir"&&notaFirmada(n)){quitarFirmaNota(n.id);return}
   if(b.dataset.a==="abrir"){
-    ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");
+    ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");if($("modalidadOtra")){$("modalidadOtra").value=n.modalidadOtra||"";$("modalidadOtra").hidden=n.modalidad!=="otra"}
     $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
     $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";INCL_FE=false;FIRMADA=false;renderFirmaEst();
@@ -2412,7 +2412,7 @@ function exportarCSV(){
   const l=filtradas();if(!l.length){toast("No hay notas para exportar");return}
   const c=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const filas=[["Fecha","Hora","Estudiante","Número","Programa","Tipo de gestión","Modalidad","Nota breve","Seguimiento","Nota formal"].map(c).join(",")]
-    .concat(l.map(n=>[n.fecha,n.hora,n.estudiante,n.numero,n.programa,n.tipoLabel,MODALIDAD_TXT[n.modalidad],n.privada?"(Nota privada)":n.nota,n.privada?"":n.seguimiento,n.privada?"(Nota privada)":n.cuerpo].map(c).join(",")));
+    .concat(l.map(n=>[n.fecha,n.hora,n.estudiante,n.numero,n.programa,n.tipoLabel,modTxt(n),n.privada?"(Nota privada)":n.nota,n.privada?"":n.seguimiento,n.privada?"(Nota privada)":n.cuerpo].map(c).join(",")));
   descargar(`Notas_de_progreso_${new Date().toISOString().slice(0,10)}.csv`,"﻿"+filas.join("\r\n"),"text/csv;charset=utf-8");
 }
 function datosRespaldo(){return {notas:LS.get("np_notas",[]),prior:LS.get("np_prior",[]),hechos:LS.get("np_hechos",[]),tipos:LS.get("np_tipoEst",[]),citas:LS.get("np_citas",[])}}
@@ -2496,7 +2496,7 @@ function htmlExpediente(g){
   const filas=[["Estudiante",g.nombre||""],["Núm. de estudiante",g.numero||""],["Programa",g.programa||""],["Total de notas",String(g.notas.length)]];
   return `<div class="enc"><b>EXPEDIENTE DE NOTAS DE PROGRESO</b></div>
 <table>${filas.map(f=>`<tr><td>${f[0]}</td><td>${esc(f[1])}</td></tr>`).join("")}</table>
-${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")} (${esc(MODALIDAD_TXT[n.modalidad]||"")})</h3><div class="cuerpo">${n.cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>`).join("")}
+${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")} (${esc(modTxt(n)||"")})</h3><div class="cuerpo">${n.cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>`).join("")}
 <div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
 }
 function limpiarSinPreguntar(){try{INCL_FE=!!cfg.firmaEstDef}catch(e){}
@@ -3160,7 +3160,7 @@ function lineaTiempo(g){const hoy=isoDe(new Date());
   const hechos=new Set(LS.get("np_hechos",[]));
   const abiertos=new Set();try{pendientes().forEach(p=>{if(p.nota)abiertos.add(p.nota.id)})}catch(e){}
   const notas=g.notas.slice().sort((a,b)=>ordenNota(b).localeCompare(ordenNota(a)));
-  const it=notas.map((n,i)=>{const cat=categoriaDe(n);const tags=[CAT_TXT[cat]||"",n.tipoLabel||"",MODALIDAD_TXT[n.modalidad]&&n.modalidad!=="presencial"?MODALIDAD_TXT[n.modalidad]:""].filter(Boolean).map(t=>"#"+t.replace(/\s*\/\s*/g,"").replace(/\s+(\S)/g,(m,c)=>c.toUpperCase()).replace(/^(\S)/,c=>c.toUpperCase()));
+  const it=notas.map((n,i)=>{const cat=categoriaDe(n);const tags=[CAT_TXT[cat]||"",n.tipoLabel||"",modTxt(n)&&n.modalidad!=="presencial"?modTxt(n):""].filter(Boolean).map(t=>"#"+t.replace(/\s*\/\s*/g,"").replace(/\s+(\S)/g,(m,c)=>c.toUpperCase()).replace(/^(\S)/,c=>c.toUpperCase()));
     const full=String(n.cuerpo||htmlATexto(n.cuerpoHtml||"")||"").replace(/\s+/g," ").trim();const ors=full.split(/(?<=\.)\s+/);const txt=(/^(En el día de hoy|Hoy|El \d)/.test(ors[0]||"")&&ors.length>1?ors.slice(1).join(" "):full);
     return {tipo:"nota",f:n.fecha||"",h:n.hora||"",id:n.id,estado:i===0?(abiertos.has(n.id)?"curso":"reciente"):"completo",tit:(n.tipoLabel||"Nota de progreso")+(resumenCorto(n)&&!n.privada?" — "+resumenCorto(n):""),res:n.privada?"Nota privada":txt,tags:[...new Set(tags)]}});
   const noms=g.noms||new Set([normNom(g.nombre)]);
@@ -3267,7 +3267,7 @@ function datosInforme(m){
   const min=l.reduce((a,n)=>a+(duracionMin(n)||0),0);
   const dias=new Set(l.map(n=>n.fecha)).size;
   return {m,mesTxt:new Date(y,mo-1,15).toLocaleDateString("es-PR",{month:"long",year:"numeric"}),total:l.length,est:est.size,nuevos,seguimiento:est.size-nuevos,lPrev,citasMes,pend,min,dias,
-    porGestion:cuenta(n=>n.tipoLabel||"Atención al estudiante"),porModalidad:cuenta(n=>MODALIDAD_TXT[n.modalidad]||"Presencial"),porCategoria:cuenta(n=>CAT_TXT[categoriaDe(n)]||"Otra")};
+    porGestion:cuenta(n=>n.tipoLabel||"Atención al estudiante"),porModalidad:cuenta(n=>modTxt(n)||"Presencial"),porCategoria:cuenta(n=>CAT_TXT[categoriaDe(n)]||"Otra")};
 }
 function htmlInforme(d){
   const tabla=(tit,arr)=>arr.length?`<h3>${tit}</h3><table><tr><td style="background:#062253;color:#fff;font-weight:bold">Tipo</td><td style="background:#062253;color:#fff;font-weight:bold;text-align:center;width:22%">Cantidad</td><td style="background:#062253;color:#fff;font-weight:bold;text-align:center;width:22%">Porcentaje</td></tr>${arr.map(([k,v])=>`<tr><td>${esc(k)}</td><td style="text-align:center">${v}</td><td style="text-align:center">${Math.round(v/d.total*100)}%</td></tr>`).join("")}</table>`:"";
@@ -3811,11 +3811,11 @@ function modalDetallesServicio(){
    <div class="ds-2"><div><label for="dsHora">Hora de inicio</label><input type="time" id="dsHora" value="${esc($("hora").value)}"></div><div><label for="dsFin">Hora de fin</label><input type="time" id="dsFin" value="${esc($("horaFin").value)}"></div></div>
    <div><label for="dsTipo">Gestión</label><select id="dsTipo"><option value="auto">Detectar según lo que escribo</option>${tipos.map(t=>`<option value="${t.id}"${t.id===tv?" selected":""}>${esc(t.label)}</option>`).join("")}</select></div>
    <div id="dsOtroW"${tv==="otro"?"":" hidden"}><label for="dsOtro">Describe la gestión</label><input id="dsOtro" value="${esc($("otroTipo").value)}"></div>
-   <div><label for="dsMod">Modalidad</label><select id="dsMod">${mods.map(([v,t])=>`<option value="${v}"${v===$("modalidad").value?" selected":""}>${esc(t)}</option>`).join("")}</select></div></div>
+   <div><label for="dsMod">Modalidad</label><select id="dsMod">${mods.map(([v,t])=>`<option value="${v}"${v===$("modalidad").value?" selected":""}>${esc(t)}</option>`).join("")}</select><input id="dsModOtra" placeholder="Escribe la modalidad (solo para esta nota)" style="margin-top:8px" value="${esc(($("modalidadOtra")||{}).value||"")}"${$("modalidad").value==="otra"?"":" hidden"}></div></div>
    <div class="btns"><button type="button" class="btn" id="dsOk">Aplicar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
-  $("modal").hidden=false;$("dsTipo").onchange=()=>{$("dsOtroW").hidden=$("dsTipo").value!=="otro"};
+  $("modal").hidden=false;$("dsTipo").onchange=()=>{$("dsOtroW").hidden=$("dsTipo").value!=="otro"};$("dsMod").onchange=()=>{$("dsModOtra").hidden=$("dsMod").value!=="otra";if(!$("dsModOtra").hidden)$("dsModOtra").focus()};
   $("dsOk").onclick=()=>{const put=(id,v)=>{const x=$(id);x.value=v;x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}))};
-    put("fecha",$("dsFecha").value);put("hora",$("dsHora").value);put("horaFin",$("dsFin").value);put("tipo",$("dsTipo").value);put("modalidad",$("dsMod").value);
+    put("fecha",$("dsFecha").value);put("hora",$("dsHora").value);put("horaFin",$("dsFin").value);put("tipo",$("dsTipo").value);put("modalidad",$("dsMod").value);if($("modalidadOtra")){$("modalidadOtra").value=$("dsMod").value==="otra"?$("dsModOtra").value.trim():"";$("modalidadOtra").hidden=$("dsMod").value!=="otra"}
     $("otroWrap").style.display=$("dsTipo").value==="otro"?"block":"none";if($("dsTipo").value==="otro")put("otroTipo",$("dsOtro").value.trim());
     cerrarModal();try{renderHojaNota()}catch(e){}if(notaActualId)guardar("silencio");toast("Detalles actualizados")}}
 (function(){const pap=$("hojaNota");if(!pap)return;
@@ -3899,7 +3899,8 @@ function redactarGestion(d){
 (function(){const orig=redactarPIRP;
   redactarPIRP=function(d){d={...d,nota:normalizarTxt(d.nota||"")};
     if(esGestionSinEstudiante(d))return redactarGestion(d);
-    let t=orig(d);
+    let t=orig(d.modalidad==="otra"?{...d,modalidad:"presencial"}:d);
+    if(d.modalidad==="otra")t=t.replace(/(acudió a la oficina|se presentó a la oficina|visitó la oficina)/,"fue "+generoTxt(d.genero,"atendido","atendida","atendido(a)")+(d.modalidadOtra?" mediante "+d.modalidadOtra:""));
     // sin nombre pero con ID
     t=t.replace(/(\b(?:el|la|el\/la) estudiante) \[Nombre del estudiante\], ID de estudiante ([^,]+),/g,"$1 con ID de estudiante $2");
     // en párrafo corrido, no se inventan partes que no escribiste
@@ -3915,6 +3916,24 @@ function modalidadEfectiva(sel,nota){if(sel!=="presencial")return sel;const t=si
 
 try{const _dt=detectarTipo;detectarTipo=function(t){const x=sinAcento(String(t||"").toLowerCase());
   if(/\bacomodo/.test(x))return "acomodo";if(/\b(baja total|baja parcial|darse de baja|dar(se)? de baja)\b/.test(x))return "baja";if(/\b(fafsa|beca|asistencia economica|pell)\b/.test(x)&&!/\bacomodo/.test(x))return _dt(t)==="otro"?"economica":_dt(t);return _dt(t)}}catch(e){}
+// ===== Proceso simple: Guardar nota; editar siempre; la firma se usa al imprimir o descargar =====
+notaFirmada=function(){return true};
+(function(){
+  const g=$("btnGuardar"),f=$("btnFirmarNota");
+  if(f)f.style.display="none";
+  if(g){g.textContent="Guardar nota";g.classList.remove("sec");g.style.cssText="";g.onclick=()=>{guardar();setTimeout(()=>{const id=notaActualId;if(!id)return;limpiarSinPreguntar();try{renderHojaNota()}catch(e){}irTab("historial");setTimeout(()=>verNota(id),150)},120)}}
+})();
+// firma al imprimir o descargar si todavía no tienes una guardada
+function conFirma(seguir){if(firmaData()||sessionStorage.getItem("np_sinFirmaOk")){seguir();return}
+  $("modal").querySelector(".caja").classList.remove("caja-ehr","caja-doc");
+  $("modalCont").innerHTML=`<h3>Firma del consejero</h3><p class="hint" style="margin:6px 0 14px">El documento lleva tu firma. Dibújala una sola vez y se guardará para tus próximos documentos. También puedes cambiarla en Configuración → Firma electrónica.</p><div class="btns"><button type="button" class="btn" id="cfDib">Dibujar mi firma</button><button type="button" class="btn sec" id="cfSin">Continuar sin firma</button></div>`;$("modal").hidden=false;
+  $("cfSin").onclick=()=>{sessionStorage.setItem("np_sinFirmaOk","1");cerrarModal();seguir()};
+  $("cfDib").onclick=()=>{modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o un lápiz.",alGuardar:d=>{LS.set("np_firma",d);try{renderFirma()}catch(e){}cerrarModal();seguir()}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Guardar mi firma"},0)}}
+(function(){const i0=imprimir,w0=word;imprimir=function(){const a=arguments;conFirma(()=>i0.apply(this,a))};word=function(){const a=arguments;conFirma(()=>w0.apply(this,a))}})();
+// modalidad "Otra" (solo para esa nota)
+(function(){const sel=$("modalidad");if(!sel)return;if(!sel.querySelector('option[value="otra"]')){const o=document.createElement("option");o.value="otra";o.textContent="Otra…";sel.appendChild(o)}
+  const inp=document.createElement("input");inp.id="modalidadOtra";inp.placeholder="Escribe la modalidad (solo para esta nota)";inp.style.marginTop="8px";inp.hidden=true;sel.after(inp);
+  const sync=()=>{inp.hidden=sel.value!=="otra";if(!inp.hidden&&!inp.value)inp.focus()};sel.addEventListener("change",sync);inp.addEventListener("input",()=>{try{renderHojaNota()}catch(e){}})})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
