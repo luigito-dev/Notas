@@ -1044,7 +1044,7 @@ input,select,textarea{border-radius:8px!important}
             <option value="telefono">Llamada</option>
             <option value="virtual">Virtual (Teams)</option>
             <option value="correo">Correo electrónico</option>
-            <option value="campo">Fuera de la oficina</option>
+            <option value="campo">Fuera de la oficina</option><option value="gestion">Gestión sin el estudiante</option>
             <option value="ticket">Ticket</option>
           </select>
         </div>
@@ -1398,7 +1398,7 @@ const MODALIDAD = {
   campo:      "fue atendido(a) por personal del {OF}",
   ticket:     "presentó una solicitud mediante ticket"
 };
-const MODALIDAD_TXT = {presencial:"Presencial",telefono:"Llamada telefónica",virtual:"Reunión virtual",correo:"Correo electrónico",campo:"Fuera de la oficina",ticket:"Ticket"};
+const MODALIDAD_TXT = {presencial:"Presencial",telefono:"Llamada telefónica",virtual:"Reunión virtual",correo:"Correo electrónico",campo:"Fuera de la oficina",gestion:"Gestión administrativa",ticket:"Ticket"};
 
 // Verbos en primera persona → forma impersonal formal
 const VERBOS = {
@@ -1614,7 +1614,7 @@ function datos(){
     genero:generoDe($("genero").value,$("estudiante").value,$("nota").value+" "+$("seguimiento").value), tipoId:tipo.id,
     tipoLabel: tipo.id==="otro" ? ($("otroTipo").value.trim()||"Otra gestión") : tipo.label,
     motivo: tipo.id==="otro" ? ($("otroTipo").value.trim()? "atender lo siguiente: "+$("otroTipo").value.trim().toLowerCase() : "atender una gestión") : tipo.motivo,
-    cierreTipo: tipo.cierre, modalidad:$("modalidad").value,
+    cierreTipo: tipo.cierre, modalidad:(typeof modalidadEfectiva==="function"?modalidadEfectiva($("modalidad").value,$("nota").value):$("modalidad").value),
     nota:$("nota").value.trim(), seguimiento:$("seguimiento").value.trim(),
     enlazar:$("chkEnlazar")?$("chkEnlazar").checked:true,
     receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmada:(typeof FIRMADA!=="undefined"&&FIRMADA), incluirFirmaEst:false, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:""), firmaCons:(typeof FIRMA_CONS!=="undefined"?FIRMA_CONS:"")
@@ -2303,7 +2303,7 @@ function htmlDocumento(d,cuerpo){
   const quien=firmaTxt();
   return `<div class="doc-e" style="border-left:7px solid #0B2B63;padding-left:22px">
 <div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:3px;color:#0B2B63;font-weight:bold">NOTA DE PROGRESO</div>
-<div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
+<div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||(d.numero?"Estudiante":"[Nombre del estudiante]"))}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
 <table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>${(d.adendas||[]).map(a=>`<div style="margin-top:18px;padding-top:10px;border-top:1px solid #d6dbe3"><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:1.5px;color:#0B2B63;font-weight:bold">ADENDA · ${esc(fechaHoraTxt(a.fecha))}</div><div style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;margin-top:4px">${esc(a.texto).replace(/\n/g,"<br>")}</div><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#777;margin-top:4px">Firmado electrónicamente por ${esc(cfg.nombre||"")}</div></div>`).join("")}
 <table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+(notaFirmada(d)&&d.firmadaEn?"<br>Firmado electrónicamente el "+esc(fechaHoraTxt(d.firmadaEn)):""))}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>
@@ -3884,6 +3884,37 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   document.querySelectorAll(".ehr-menu[open]").forEach(m=>m.open=false);
   if(a==="adenda")modalAdenda(id);if(a==="reabrir")quitarFirmaNota(id);
   if(a==="firmar"){cerrarModal();const x=document.createElement("button");x.dataset.a="abrir";x.dataset.id=id;x.style.display="none";document.body.appendChild(x);accionHist({target:x});x.remove();setTimeout(()=>$("btnFirmarNota").click(),250)}},true);
+// ===== Redacción más inteligente: gestiones sin el estudiante, sin inventar "acudió a la oficina" =====
+const RE_CONTACTO=/\b(vino|viene|vinieron|acudi|llego|llegaron|visito|se presento|present[oó] a la oficina|me llamo|le llame|llame|llamo|llamada|se comunico|me escribio|escribio|convers|hablamos|hable con|se reunio|reunion|reunimos|cita|sesion|orient|le explique|se le explico|explique|manifest|indico|expreso|dijo|comento|refiere|reporto|se mostro|trabajamos|escuche|valide|acompan|entrevist|atendi|le ayude|le brinde|le ofreci|le entregue|le di\b|firmo|traera|traer[aá]|completo el|lleno el)\b/;
+function esGestionSinEstudiante(d){if(d.modalidad==="gestion")return true;if(d.modalidad&&d.modalidad!=="presencial")return false;const t=sinAcento(String(d.nota||"").toLowerCase());return !!t.trim()&&!RE_CONTACTO.test(t)}
+function normalizarTxt(x){return String(x).replace(/\be-?mails?\b/gi,"correo electrónico").replace(/\bmails?\b/gi,"correo electrónico").replace(/\bprofes\b/gi,"profesores").replace(/[ \t]+/g," ").trim()}
+function quienEst(d){const a=art(d.genero);const a2=a==="el/la"?"el/la":a;return d.estudiante?`${a} ${d.estudiante}${d.numero?" (ID de estudiante "+d.numero+")":""}`:d.numero?`${a} con ID de estudiante ${d.numero}`:`${a} [Nombre del estudiante]`}
+function redactarGestion(d){
+  const hoy=isoDe(new Date()),F=fechaLarga(d.fecha),ini=d.fecha===hoy?"En el día de hoy, "+F+", ":"El "+F+", ";
+  const fr=lineasDe(normalizarTxt(d.nota)).map(l=>minus(sinPunto(frasePIRP(normalizarTxt(l),d.genero)))).filter(Boolean);
+  let t=fr.length===1?`${ini}como gestión a favor ${quienEst(d).replace(/^el\/la /,"del/de la ").replace(/^el /,"del ").replace(/^la /,"de la ")}, ${fr[0]}.`:`${ini}se realizaron las siguientes gestiones a favor ${quienEst(d).replace(/^el\/la /,"del/de la ").replace(/^el /,"del ").replace(/^la /,"de la ")}: ${fr.slice(0,-1).join("; ")} y ${fr[fr.length-1]}.`;
+  const seg=(d.seguimiento?lineasDe(d.seguimiento):[]).map(l=>minus(sinPunto(frasePIRP(l,d.genero))));
+  if(seg.length)t+=" Como seguimiento, "+seg.join("; ")+".";
+  return t.replace(/\s+/g," ").trim()}
+(function(){const orig=redactarPIRP;
+  redactarPIRP=function(d){d={...d,nota:normalizarTxt(d.nota||"")};
+    if(esGestionSinEstudiante(d))return redactarGestion(d);
+    let t=orig(d);
+    // sin nombre pero con ID
+    t=t.replace(/(\b(?:el|la|el\/la) estudiante) \[Nombre del estudiante\], ID de estudiante ([^,]+),/g,"$1 con ID de estudiante $2");
+    // en párrafo corrido, no se inventan partes que no escribiste
+    if(!cfg.titulos)t=t.replace(/\s*\[(Describir la intervención realizada|Describir la respuesta del estudiante al cierre|Indicar seguimiento, plan o referido)\]\.?/g,"").replace(/\s+/g," ").trim();
+    return t}})();
+
+function modalidadEfectiva(sel,nota){if(sel!=="presencial")return sel;const t=sinAcento(String(nota||"").toLowerCase());
+  if(esGestionSinEstudiante({modalidad:"presencial",nota}))return "gestion";
+  if(/\b(me llamo|llamo|le llame|llamada|por telefono|via telefonica)\b/.test(t)&&!/\b(vino|acudi|visito|se presento|llego)\b/.test(t))return "telefono";
+  if(/\b(me escribio|escribio|por correo|por email|via correo)\b/.test(t)&&!/\b(vino|acudi|visito|se presento|llego|llamo)\b/.test(t))return "correo";
+  if(/\b(teams|zoom|virtual|videollamada)\b/.test(t)&&!/\b(vino|acudi|visito|se presento|llego)\b/.test(t))return "virtual";
+  return sel}
+
+try{const _dt=detectarTipo;detectarTipo=function(t){const x=sinAcento(String(t||"").toLowerCase());
+  if(/\bacomodo/.test(x))return "acomodo";if(/\b(baja total|baja parcial|darse de baja|dar(se)? de baja)\b/.test(x))return "baja";if(/\b(fafsa|beca|asistencia economica|pell)\b/.test(x)&&!/\bacomodo/.test(x))return _dt(t)==="otro"?"economica":_dt(t);return _dt(t)}}catch(e){}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
