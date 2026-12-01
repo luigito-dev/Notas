@@ -2386,7 +2386,7 @@ function verNota(id){
   $("modalCont").innerHTML=`<div class="ehr">
    <div class="ehr-top"><div><div class="ehr-tipo">Nota de progreso</div><div class="ehr-nom">${esc(n.estudiante||"[Sin nombre]")}${n.numero?`<span class="ehr-id">ID ${esc(n.numero)}</span>`:""}</div></div>
     </div>
-   <div class="ehr-tools">${bt("abrir","Editar","ed","prim")}<details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista">${bt("imp","Imprimir o PDF","pr")}${bt("word","Descargar en Word","wd")}${bt("copiarN","Copiar texto","cp")}${bt("referir","Referir por correo","rf")}${false?`<button type="button" class="ehr-b" data-nf="reabrir" data-id="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Reabrir para corregir</button>`:""}<hr>${bt("borrar","Borrar nota","del","rojo")}</div></details></div>
+   <div class="ehr-tools">${bt("abrir","Editar","ed","prim")}<details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista">${bt("imp","Imprimir o PDF","pr")}${bt("word","Descargar en Word","wd")}<button type="button" class="ehr-b" data-plantw="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg>Todas sus notas (plantilla)</button>${bt("copiarN","Copiar texto","cp")}${bt("referir","Referir por correo","rf")}${false?`<button type="button" class="ehr-b" data-nf="reabrir" data-id="${n.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Reabrir para corregir</button>`:""}<hr>${bt("borrar","Borrar nota","del","rojo")}</div></details></div>
    <div class="ehr-tabs"><button type="button" class="act" data-ehrtab="doc">Documento</button><button type="button" data-ehrtab="det">Detalles</button></div>
    <div data-ehrpan="det" hidden>
     <div class="ehr-grid">${campo("Fecha del servicio",fechaLarga(n.fecha))}${campo("Horario",horarioTxt(n))}${campo("Modalidad",modTxt(n)||"")}${campo("Gestión",n.tipoLabel)}${campo("Programa",n.programa)}${campo("Curso",n.curso)}${campo("Consejero",quien[0])}</div>
@@ -2490,7 +2490,7 @@ function abrirCarpeta(gid){
   el.innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn sec" id="volverCarp">← Volver</button></div>
   <h2>${estrellaHTML(g)}${esc(g.nombre||"[sin nombre]")}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
   <div class="hint">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.programa?esc(g.programa)+" · ":""}${g.notas.length} nota(s)</div>
-  <div class="btns"><button class="btn" id="nuevaCarp">Nueva nota para este estudiante</button><button class="btn sec" id="docsCarp">Documentos firmados</button><button class="btn sec" id="impCarp">Imprimir expediente</button><button class="btn sec" id="wordCarp">Expediente en Word</button></div>
+  <div class="btns"><button class="btn" id="nuevaCarp">Nueva nota para este estudiante</button><button class="btn sec" id="plantCarp">Notas en plantilla (Word)</button><button class="btn sec" id="docsCarp">Documentos firmados</button><button class="btn sec" id="impCarp">Imprimir expediente</button><button class="btn sec" id="wordCarp">Expediente en Word</button></div>
   ${lineaTiempo(g)}
   <h3 style="margin:22px 0 4px">Notas completas</h3>
   <div style="margin-top:8px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
@@ -2499,6 +2499,7 @@ function abrirCarpeta(gid){
   setTimeout(marcarAdjHitos,30);
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
   $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
+  $("plantCarp").onclick=()=>plantillaNotasWord(g.nombre,g.numero,g.notas);
   $("wordCarp").onclick=()=>descargar(`Expediente_${(g.nombre||g.numero||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`,"\ufeff"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}h3{color:#0053a5;font-size:12pt;border-bottom:1px solid #0053a5}p{text-align:justify;line-height:1.5}</style></head><body>${htmlExpediente(g)}</body></html>`,"application/msword");
 }
 function htmlExpediente(g){
@@ -3969,6 +3970,39 @@ function guardarMiFirma(d){liberarEspacioFirmas();const ok=LS.set("np_firma",d)&
   if(!ok){toast("No se pudo guardar la firma: el espacio del navegador está lleno. Haz un respaldo y borra notas viejas o adjuntos.");return false}localStorage.removeItem("np_sinFirmaOk");toast("Firma guardada");return true}
 function liberarEspacioFirmas(){try{const f=firmaData();const ns=LS.get("np_notas",[]);let c=0;ns.forEach(n=>{if(n.firmaCons&&(n.firmaCons===f||!f||n.firmada!==undefined)){if(n.firmaCons===f||n.firmada===false){delete n.firmaCons;c++}}});if(c)LS.set("np_notas",ns)}catch(e){}}
 setTimeout(liberarEspacioFirmas,1500);
+// ===== Notas de un estudiante en la plantilla oficial de Word (línea de tiempo en un solo documento) =====
+function cargarJSZip(){if(window.JSZip)return Promise.resolve();return new Promise((ok,no)=>{const s=document.createElement("script");s.src="jszip.min.js";s.onload=()=>ok();s.onerror=()=>no(new Error("jszip"));document.head.appendChild(s)})}
+function inicialesDe(n){return String(n||"").split(/\s+/).filter(w=>w&&!/^(de|del|la|las|los|y)$/i.test(w)).map(w=>w[0].toUpperCase()).join("")}
+function xmlEsc(t){return String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function fechaDMA(iso){const m=String(iso||"").match(/^(\d{4})-(\d\d)-(\d\d)/);return m?`${m[3]}/${m[2]}/${m[1]}`:""}
+async function plantillaNotasWord(est,num,notas){
+  try{await cargarJSZip()}catch(e){toast("Para crear el documento abre la app desde tu enlace de GitHub");return}
+  let buf;const propia=(await adjTodos()).find(r=>r.notaId==="plantilla:notas-word");
+  if(propia)buf=await bytesDe(propia);else{const r=await fetch("plantilla-notas.docx");if(!r.ok){toast("No se encontró la plantilla");return}buf=await r.arrayBuffer()}
+  const zip=await JSZip.loadAsync(buf);let x=await zip.file("word/document.xml").async("string");
+  const RV='<w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/><w:lang w:val="es-PR"/></w:rPr>';
+  const campo=(etq,val)=>{const re=new RegExp("<w:t(?: xml:space=\"preserve\")?>("+etq.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\s*)_+</w:t>");
+    if(re.test(x))x=x.replace(re,(m,l)=>`<w:t xml:space="preserve">${xmlEsc(l)}</w:t></w:r><w:r>${RV}<w:t xml:space="preserve">${xmlEsc(val||"")}</w:t>`)};
+  const orden=notas.slice().sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));
+  campo("Nombre y apellidos del estudiante:",est);campo("Número de estudiante:",num);campo("Fecha de Inicio:",fechaDMA(orden[0]&&orden[0].fecha));
+  const ti=x.indexOf("<w:tbl>"),tf=x.indexOf("</w:tbl>")+8;let tbl=x.slice(ti,tf);
+  const filas=tbl.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)||[];const cab=filas[0].replace(/(<w:tr[^>]*>)/,'$1<w:trPr><w:tblHeader/></w:trPr>'),vacia=filas[1]||"";
+  const anchos=(tbl.match(/<w:gridCol w:w="(\d+)"\/>/g)||[]).map(g=>g.match(/\d+/)[0]);
+  const par=(t,b)=>`<w:p><w:pPr><w:spacing w:after="60" w:line="264" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Aptos" w:hAnsi="Aptos"/>${b?"<w:b/>":""}<w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="es-PR"/></w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r></w:p>`;
+  const celda=(w,ps)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${ps}</w:tc>`;
+  const ini=inicialesDe(cfg.nombre);
+  const nuevas=orden.map(n=>{const txt=String(n.cuerpo||"").split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
+    const ad=(n.adendas||[]).map(a=>"Adenda ("+fechaDMA(String(a.fecha).slice(0,10))+"): "+a.texto);
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celda(anchos[0]||1615,par(fechaDMA(n.fecha)))}${celda(anchos[1]||2070,par(ini))}${celda(anchos[2]||5665,(n.tipoLabel?par(n.tipoLabel+(modTxt(n)?" · "+modTxt(n):""),true):"")+(txt.concat(ad).map(t=>par(t)).join("")||par("")))}</w:tr>`}).join("");
+  const relleno=Array.from({length:Math.max(3,12-orden.length)},()=>vacia).join("");
+  tbl=tbl.replace(/<w:tr[ >][\s\S]*<\/w:tr>/,cab+nuevas+relleno);
+  x=x.slice(0,ti)+tbl+x.slice(tf);zip.file("word/document.xml",x);
+  const out=await zip.generateAsync({type:"uint8array",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+  const nom=`Notas_de_Progreso_${String(est||num||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.docx`;
+  descargar(nom,out,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");toast("Documento creado con "+orden.length+(orden.length===1?" nota":" notas"))}
+function notasDelEstudiante(n){const g=grupoDe(n.estudiante,n.numero);return g&&g.notas&&g.notas.length?g:{nombre:n.estudiante,numero:n.numero,notas:[n]}}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-plantw]");if(!b)return;e.preventDefault();document.querySelectorAll(".ehr-menu[open]").forEach(m=>m.open=false);
+  const n=LS.get("np_notas",[]).find(x=>x.id===b.dataset.plantw);if(!n)return;const g=notasDelEstudiante(n);plantillaNotasWord(g.nombre||n.estudiante,g.numero||n.numero,g.notas)});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
