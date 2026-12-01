@@ -885,6 +885,22 @@ input,select,textarea{border-radius:8px!important}
 .campos-ic .campo-ic{display:none!important}
 .campos-ic .campo-in label{font-weight:600!important;font-size:13px!important;color:#344054!important}
 .blq,.blq-cab{border-radius:10px!important}
+
+.ehr-tools{align-items:center;gap:8px!important}
+.ehr-b.prim{background:#0B4DA2;color:#fff;border-color:#0B4DA2}.ehr-b.prim:hover{background:#093F86;border-color:#093F86}
+.ehr-menu{position:relative;border:0!important;margin:0!important;padding:0!important;background:none!important;display:flex}.ehr-menu>summary{margin:0!important}
+.ehr-menu>summary{list-style:none;border:1px solid #D0D5DD!important;background:#fff}
+.ehr-menu>summary::-webkit-details-marker{display:none}
+.ehr-menu-lista{position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:#fff;border:1px solid #E3E7ED;border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.16);min-width:220px;padding:6px}
+.ehr-menu-lista .ehr-b{width:100%;justify-content:flex-start;border:0}
+.ehr-menu-lista .ehr-b:hover{background:#F2F4F7}
+.ehr-menu-lista hr{border:0;border-top:1px solid #EAECF0;margin:4px 0}
+
+.av-ic{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%}
+.av-ic svg{width:58%;height:58%}
+.avatar{overflow:hidden}
+.ehr-mas{padding:6px 9px!important}
+.tipos-est .avatar{width:36px!important;height:36px!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -2332,16 +2348,16 @@ function verNota(id){
   const cuerpoH=n.cuerpoHtml&&htmlATexto(n.cuerpoHtml)===String(n.cuerpo||"").trim()?limpiarHTML(n.cuerpoHtml):String(n.cuerpo||"").split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
   $("modalCont").innerHTML=`<div class="ehr">
    <div class="ehr-top"><div><div class="ehr-tipo">Nota de progreso</div><div class="ehr-nom">${esc(n.estudiante||"[Sin nombre]")}${n.numero?`<span class="ehr-id">ID ${esc(n.numero)}</span>`:""}</div></div>
-    <span class="ehr-est ${firmado?"ok":""}">${firmado?"Firmada":"Sin firmar"}</span></div>
-   <div class="ehr-tools">${bt("abrir","Editar","ed")}${bt("imp","Imprimir","pr")}${bt("word","Word","wd")}${bt("copiarN","Copiar","cp")}${bt("referir","Referir","rf")}<span style="flex:1"></span>${bt("borrar","Borrar","del","rojo")}</div>
-   <div class="ehr-tabs"><button type="button" class="act" data-ehrtab="det">Detalles</button><button type="button" data-ehrtab="doc">Vista del documento</button></div>
-   <div data-ehrpan="det">
+    ${firmado?"":`<span class="ehr-est">Sin firmar</span>`}</div>
+   <div class="ehr-tools">${bt("abrir","Editar","ed","prim")}<details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista">${bt("imp","Imprimir o PDF","pr")}${bt("word","Descargar en Word","wd")}${bt("copiarN","Copiar texto","cp")}${bt("referir","Referir por correo","rf")}<hr>${bt("borrar","Borrar nota","del","rojo")}</div></details></div>
+   <div class="ehr-tabs"><button type="button" class="act" data-ehrtab="doc">Documento</button><button type="button" data-ehrtab="det">Detalles</button></div>
+   <div data-ehrpan="det" hidden>
     <div class="ehr-grid">${campo("Fecha del servicio",fechaLarga(n.fecha))}${campo("Horario",horarioTxt(n))}${campo("Modalidad",MODALIDAD_TXT[n.modalidad]||"")}${campo("Gestión",n.tipoLabel)}${campo("Programa",n.programa)}${campo("Curso",n.curso)}${campo("Consejero",quien[0])}</div>
     <div class="ehr-sec">Nota</div><div class="ehr-txt">${cuerpoH}</div>
     <div id="modalAdj"></div>
     <div class="ehr-pie">${firmado?`Firmada electrónicamente por <b>${esc(quien[0])}</b>${quien[1]?", "+esc(quien[1]):""}`:"Pendiente de firma del consejero"}${n.firmaEst?" · Firmada por el estudiante":""}<br>Creada ${esc(fechaCorta(String(n.creado||n.fecha).slice(0,10)))}${n.editado?` · Editada ${esc(fechaCorta(String(n.editado).slice(0,10)))}`:""}</div>
    </div>
-   <div data-ehrpan="doc" hidden><div class="hoja-papel hoja-ver">${htmlDocumento(n,n.cuerpo||"")}</div></div>
+   <div data-ehrpan="doc"><div class="hoja-papel hoja-ver">${htmlDocumento(n,n.cuerpo||"")}</div></div>
   </div>`;
   $("modal").querySelector(".caja").classList.add("caja-ehr");$("modal").hidden=false;
 }
@@ -3732,7 +3748,7 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 // ===== Estilo profesional: menos botones y firma del estudiante opcional =====
 (function(){
   // avatar sobrio
-  try{avatarSVG=function(){return '<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#EEF2F6"/><circle cx="18" cy="14.5" r="5.5" fill="none" stroke="#667085" stroke-width="1.8"/><path d="M8.5 29c1.6-5 5.2-7.5 9.5-7.5s7.9 2.5 9.5 7.5" fill="none" stroke="#667085" stroke-width="1.8" stroke-linecap="round"/></svg>'}}catch(e){}
+  try{avatarSVG=function(t){const d=defTipo(t);return `<span class="av-ic" style="background:${d[2]};color:${d[3]}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d[4]}</svg></span>`}}catch(e){}
   // menú "Más acciones" en Nueva nota
   const fila=document.querySelector(".chips-fila");if(!fila)return;
   const d=document.createElement("details");d.className="mas-acc";d.id="masAcc";
@@ -3758,6 +3774,8 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 (function(){const c=$("cfgFirmaEstDef");if(!c)return;c.checked=!!cfg.firmaEstDef;c.onchange=()=>{cfg.firmaEstDef=c.checked;LS.set("np_cfg",cfg);if(!notaActualId){INCL_FE=c.checked;try{sincFirmaEst();renderHojaNota()}catch(e){}}toast("Guardado")}})();
 
 try{const _it=irTab;irTab=function(t){const r=_it.apply(this,arguments);if(t==="nueva")setTimeout(()=>{try{renderHojaNota()}catch(e){}},60);return r}}catch(e){}
+
+document.addEventListener("click",e=>{document.querySelectorAll(".ehr-menu[open]").forEach(m=>{if(!m.contains(e.target)||e.target.closest(".ehr-menu-lista .ehr-b"))m.open=false})});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
