@@ -3377,7 +3377,7 @@ setTimeout(()=>{renderListasEd();subtitulosCfg()},60);
 
 // ===== Firma digital =====
 function firmaData(){const f=LS.get("np_firma","");return typeof f==="string"&&f.startsWith("data:image/")?f:""}
-function firmaImg(d){if(d&&!notaFirmada(d))return "";const f=(d&&d.firmaCons)||firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
+function firmaImg(d){if(!d||!d._conFirma)return "";const f=(d&&d.firmaCons)||firmaData();return f?`<img src="${f}" alt="Firma" style="display:block;height:56px;max-width:220px;object-fit:contain;margin:0 0 -6px">`:""}
 function renderFirma(){const f=firmaData();$("firmaPrev").innerHTML=f?`<img src="${f}" alt="Tu firma">`:'<span class="hint" style="margin:0">Sin firma</span>';$("btnFirmaQuitar").hidden=!f;$("btnFirmaDibujar").textContent=f?"Dibujar otra":"Dibujar"}
 async function procesarFirma(file){const url=URL.createObjectURL(file);try{const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
   const esc_=Math.min(1,600/im.width),w=Math.round(im.width*esc_),h=Math.round(im.height*esc_);const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.drawImage(im,0,0,w,h);
@@ -3420,7 +3420,7 @@ function modalFirmaPad(op){
   $("padGuardar").onclick=()=>{if(!hay){toast("Primero firma en el recuadro");return}const d=recortarFirma(cv);if(!d){toast("Primero firma en el recuadro");return}cerrarModal();op.alGuardar(d)};
 }
 // consejero
-$("btnFirmaDibujar").addEventListener("click",()=>modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o con un lápiz para pantalla.",alGuardar:d=>{LS.set("np_firma",d);renderFirma();toast("Firma guardada")}}));
+$("btnFirmaDibujar").addEventListener("click",()=>modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o con un lápiz para pantalla.",alGuardar:d=>{if(!guardarMiFirma(d))return;(()=>{})("Firma guardada")}}));
 // estudiante
 function renderFirmaEst(){const b=$("btnFirmaEst");if(!b)return;b.innerHTML=FIRMA_EST?"Firmada por el estudiante ✓":"Firma del estudiante";b.classList.toggle("act",!!FIRMA_EST)}
 $("btnFirmaEst").addEventListener("click",()=>{
@@ -3938,12 +3938,13 @@ notaFirmada=function(){return true};
   if(g){g.textContent="Guardar nota";g.classList.remove("sec");g.style.cssText="";g.onclick=()=>{guardar();setTimeout(()=>{const id=notaActualId;if(!id)return;limpiarSinPreguntar();try{renderHojaNota()}catch(e){}irTab("historial");setTimeout(()=>verNota(id),150)},120)}}
 })();
 // firma al imprimir o descargar si todavía no tienes una guardada
-function conFirma(seguir){if(firmaData()||sessionStorage.getItem("np_sinFirmaOk")){seguir();return}
-  $("modal").querySelector(".caja").classList.remove("caja-ehr","caja-doc");
-  $("modalCont").innerHTML=`<h3>Firma del consejero</h3><p class="hint" style="margin:6px 0 14px">El documento lleva tu firma. Dibújala una sola vez y se guardará para tus próximos documentos. También puedes cambiarla en Configuración → Firma electrónica.</p><div class="btns"><button type="button" class="btn" id="cfDib">Dibujar mi firma</button><button type="button" class="btn sec" id="cfSin">Continuar sin firma</button></div>`;$("modal").hidden=false;
-  $("cfSin").onclick=()=>{sessionStorage.setItem("np_sinFirmaOk","1");cerrarModal();seguir()};
-  $("cfDib").onclick=()=>{modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o un lápiz.",alGuardar:d=>{LS.set("np_firma",d);try{renderFirma()}catch(e){}cerrarModal();seguir()}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Guardar mi firma"},0)}}
-(function(){const i0=imprimir,w0=word;imprimir=function(){const a=arguments;conFirma(()=>i0.apply(this,a))};word=function(){const a=arguments;conFirma(()=>w0.apply(this,a))}})();
+function conFirma(seguir){
+  $("modal").querySelector(".caja").classList.remove("caja-ehr","caja-doc");const f=firmaData();
+  $("modalCont").innerHTML=`<h3>¿Firmar el documento?</h3>${f?`<div class="fn-firma" style="margin:12px 0"><img src="${f}" alt="Tu firma"><div><b>${esc(cfg.nombre||"")}</b><br><span>${esc(cfg.puesto||"")}</span></div></div>`:`<p class="hint" style="margin:6px 0 14px">Dibuja tu firma una vez y quedará guardada para cuando quieras firmar.</p>`}<div class="btns"><button type="button" class="btn" id="cfSi">Firmar</button><button type="button" class="btn sec" id="cfNo">Sin firma</button></div>`;$("modal").hidden=false;
+  $("cfNo").onclick=()=>{cerrarModal();seguir(false)};
+  $("cfSi").onclick=()=>{if(firmaData()){cerrarModal();seguir(true);return}
+    modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o un lápiz.",alGuardar:d=>{if(!guardarMiFirma(d))return;cerrarModal();seguir(true)}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Guardar y firmar"},0)}}
+(function(){const i0=imprimir,w0=word;const con=(fn)=>function(d,c){conFirma(si=>fn.call(this,{...d,_conFirma:si},c))};imprimir=con(i0);word=con(w0)})();
 // modalidad "Otra" (solo para esa nota)
 (function(){const sel=$("modalidad");if(!sel)return;if(!sel.querySelector('option[value="otra"]')){const o=document.createElement("option");o.value="otra";o.textContent="Otra…";sel.appendChild(o)}
   const inp=document.createElement("input");inp.id="modalidadOtra";inp.placeholder="Escribe la modalidad (solo para esta nota)";inp.style.marginTop="8px";inp.hidden=true;sel.after(inp);
@@ -3960,6 +3961,12 @@ function conFirma(seguir){if(firmaData()||sessionStorage.getItem("np_sinFirmaOk"
   $("verNotaCont").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
     accionHist(e);if(a==="borrar"&&!LS.get("np_notas",[]).some(x=>x.id===id))irTab("historial")});
 })();
+
+// Firma guardada: verificar que se guarde y liberar espacio de copias repetidas
+function guardarMiFirma(d){liberarEspacioFirmas();const ok=LS.set("np_firma",d)&&firmaData()===d;try{renderFirma()}catch(e){}
+  if(!ok){toast("No se pudo guardar la firma: el espacio del navegador está lleno. Haz un respaldo y borra notas viejas o adjuntos.");return false}localStorage.removeItem("np_sinFirmaOk");toast("Firma guardada");return true}
+function liberarEspacioFirmas(){try{const f=firmaData();const ns=LS.get("np_notas",[]);let c=0;ns.forEach(n=>{if(n.firmaCons&&(n.firmaCons===f||!f||n.firmada!==undefined)){if(n.firmaCons===f||n.firmada===false){delete n.firmaCons;c++}}});if(c)LS.set("np_notas",ns)}catch(e){}}
+setTimeout(liberarEspacioFirmas,1500);
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
