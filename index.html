@@ -820,6 +820,71 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .ehr-pie{margin-top:22px;padding-top:12px;border-top:1px solid #E5E7EB;font-size:12.5px;color:#6B7280;line-height:1.6}
 .ehr #modalAdj:not(:empty){margin-top:14px}
 @media(max-width:640px){.ehr-top{padding:16px 50px 12px 16px}.ehr-tools{padding:6px 8px}.ehr-b{padding:6px 8px;font-size:13px}[data-ehrpan]{padding:14px 16px 18px}.ehr-tabs{padding:0 16px}.ehr-grid{grid-template-columns:1fr 1fr}}
+/* ===== Estilo profesional (inspirado en plataformas de expedientes) ===== */
+body{background:#F4F6F9!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.olas-fondo,.lado .ola,.lado .lema,.lado .pills,.encabezado .subraya,.castor-apoyo,.nn-ic,.emo{display:none!important}
+.encabezado{margin-bottom:14px!important;min-height:0!important}
+.encabezado h1{font-size:24px!important;font-weight:700!important;letter-spacing:-.01em;color:#111827!important}
+.encabezado .sub{font-size:14px!important;color:#6B7280!important;margin-top:4px}
+.card{background:#fff!important;border:1px solid #E3E7ED!important;border-radius:10px!important;box-shadow:0 1px 2px rgba(16,24,40,.04)!important}
+.card h2{font-size:16px!important;font-weight:650!important;color:#111827!important}
+.hint{color:#6B7280!important}
+/* barra lateral */
+.lado{background:#0B1F44!important}
+.lado .escudo img{width:52px!important;height:52px!important;border-radius:12px!important;box-shadow:none!important}
+.lado .marca .mi{font-size:24px!important}
+
+.lado nav button.act{background:rgba(255,255,255,.12)!important;color:#fff!important;font-weight:600!important}
+
+.lado nav button{position:relative}
+/* botones */
+.btn{border-radius:8px!important;min-height:38px!important;font-size:14px!important;font-weight:600!important;box-shadow:none!important;padding:0 16px!important}
+.btn.sec{background:#fff!important;border:1px solid #D0D5DD!important;color:#344054!important}
+.btn.del{background:#fff!important;border:1px solid #FDA29B!important;color:#B42318!important}
+.chip{border-radius:8px!important;min-height:34px!important;font-size:13px!important;font-weight:600!important;border:1px solid #D0D5DD!important;background:#fff!important;color:#344054!important;box-shadow:none!important}
+.chip.act,.chip.sel{background:#EEF4FF!important;border-color:#84ADFF!important;color:#1849A9!important}
+.chip-az{background:#fff!important}
+input,select,textarea{border-radius:8px!important}
+/* inicio: accesos rápidos sobrios */
+.atajos{gap:10px!important}
+.atajo{min-height:0!important;flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;padding:12px 14px!important;border-radius:10px!important;background:#fff!important;color:#111827!important;border:1px solid #E3E7ED!important;box-shadow:none!important;text-align:left!important;font-size:14px!important;transform:none!important}
+.atajo svg{width:20px!important;height:20px!important;color:#1D4ED8!important;fill:currentColor;flex:none}
+.atajo b,.atajo span,.atajo strong{font-size:14px!important;font-weight:600!important;color:#111827!important}
+.atajo small{display:none!important}
+.atajo:hover{border-color:#B2CCFF!important;background:#F8FAFF!important}
+.mini .cab{background:#fff!important;color:#111827!important;border-bottom:1px solid #E3E7ED;font-size:15px!important;font-weight:650!important;padding:12px 16px!important}
+.mini .cab svg{color:#6B7280}
+/* listas */
+.avatar{width:36px!important;height:36px!important;background:#F2F4F7!important}
+.nota-fila,.grupo-fila{border-radius:8px!important}
+.tag,.etq,[class*="tag-"]{border-radius:6px!important}
+.cats .chip,.filtros .chip{min-height:30px!important;font-size:12.5px!important;padding:0 10px!important}
+/* nueva nota */
+.nn-cab{padding-bottom:10px!important}
+.chips-fila{display:none!important}
+.mas-acc{position:relative;display:inline-block}
+.mas-acc>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;border:1px solid #D0D5DD;border-radius:8px;min-height:38px;padding:0 14px;font-size:14px;font-weight:600;color:#344054;background:#fff}
+.mas-acc>summary::-webkit-details-marker{display:none}
+.mas-acc[open]>summary{background:#F9FAFB}
+.mas-acc-lista{position:absolute;bottom:calc(100% + 6px);left:0;z-index:30;background:#fff;border:1px solid #E3E7ED;border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.16);min-width:250px;padding:6px}
+.mas-acc-lista button,.mas-acc-lista label{display:flex!important;align-items:center;gap:10px;width:100%;background:none;border:0;border-radius:6px;padding:9px 10px!important;font:inherit;font-size:14px!important;font-weight:500!important;color:#1F2937!important;cursor:pointer;text-align:left;margin:0!important}
+.mas-acc-lista button:hover,.mas-acc-lista label:hover{background:#F2F4F7}
+.mas-acc-lista hr{border:0;border-top:1px solid #EAECF0;margin:6px 0}
+.mas-acc-lista input{width:16px!important;height:16px!important;min-height:0!important;margin:0}
+.mas-acc-lista .ok{margin-left:auto;color:#067647;font-size:12px;font-weight:600}
+.atajo>span{display:none!important}
+.encabezado .sub{margin-left:0!important;padding-left:0!important}
+.cats button{min-height:30px!important;padding:0 12px!important;border-radius:6px!important;border:1px solid #D0D5DD!important;font-size:13px!important;color:#344054!important}
+.cats button.act{background:#EEF4FF!important;border-color:#84ADFF!important;color:#1849A9!important;font-weight:600!important}
+.vista-sel{border-radius:8px!important;border:1px solid #D0D5DD!important;padding:3px!important;background:#fff!important}
+.vista-sel button{min-height:30px!important;border-radius:6px!important;font-size:13px!important;padding:0 12px!important;color:#344054!important}
+.vista-sel button.act{background:#F2F4F7!important;color:#111827!important}
+@media(min-width:821px){.lado nav button{border-radius:8px!important;font-size:14.5px!important;font-weight:500!important;min-height:40px!important;box-shadow:none!important}
+.lado nav button.act::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:#60A5FA}}
+@media(max-width:820px){.lado nav button{font-size:11px!important;box-shadow:none!important;border-radius:10px!important}.lado nav button.act{background:rgba(255,255,255,.14)!important}}
+.campos-ic .campo-ic{display:none!important}
+.campos-ic .campo-in label{font-weight:600!important;font-size:13px!important;color:#344054!important}
+.blq,.blq-cab{border-radius:10px!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1162,7 +1227,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 <details class="cfg-sec" id="secDictado"><summary><span class="cfg-ic" aria-hidden="true">🎤</span><span class="cfg-tit">Dictado por voz<small id="secDictadoSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
 <div id="dictadoCfg"></div>
 </div></details>
-<details class="cfg-sec" id="secFirma"><summary><span class="cfg-ic" aria-hidden="true">🖊️</span><span class="cfg-tit">Datos para la firma<small id="secFirmaSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
+<details class="cfg-sec" id="secFirma"><summary><span class="cfg-ic" aria-hidden="true">🖊️</span><span class="cfg-tit">Datos para la firma<small id="secFirmaSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo"><label class="chk" style="margin:4px 0 10px"><input type="checkbox" id="cfgFirmaEstDef"> Incluir la línea de firma del estudiante en las notas nuevas</label>
 <label>Tu nombre</label><input id="cfgNombre" placeholder="Ej. Luigui …">
     <label>Puesto</label><input id="cfgPuesto" placeholder="Ej. Consejero Académico">
     <label>Oficina (opcional)</label><input id="cfgOficina" placeholder="Déjalo en blanco si no quieres que aparezca">
@@ -1509,7 +1574,7 @@ function datos(){
     cierreTipo: tipo.cierre, modalidad:$("modalidad").value,
     nota:$("nota").value.trim(), seguimiento:$("seguimiento").value.trim(),
     enlazar:$("chkEnlazar")?$("chkEnlazar").checked:true,
-    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:""), firmaCons:(typeof FIRMA_CONS!=="undefined"?FIRMA_CONS:"")
+    receptivo:$("cReceptivo").checked, dudas:$("cDudas").checked, confidencial:$("cConfidencial").checked, incluirFirmaEst:(typeof INCL_FE!=="undefined"&&INCL_FE)||!!(typeof FIRMA_EST!=="undefined"&&FIRMA_EST), firmaEst:(typeof FIRMA_EST!=="undefined"?FIRMA_EST:""), firmaCons:(typeof FIRMA_CONS!=="undefined"?FIRMA_CONS:"")
   };
 }
 function nombrePropio(n){
@@ -2198,7 +2263,7 @@ function htmlDocumento(d,cuerpo){
 <div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||"[Nombre del estudiante]")}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
 <table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>
-<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],quien.slice(1).join(" · ")||"Consejero")}${d.firmaEst||true?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):""}</tr></table>
+<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],quien.slice(1).join(" · ")||"Consejero")}${d.firmaEst||d.incluirFirmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>
 <div style="margin-top:40px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
 </div>`;
 }
@@ -2226,7 +2291,7 @@ function word(d,cuerpo){
   const nom=`Nota_${d.fecha||"sin-fecha"}_${(d.estudiante||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`;
   descargar(nom,"﻿"+html,"application/msword");
 }
-function limpiar(){
+function limpiar(){try{INCL_FE=!!cfg.firmaEstDef}catch(e){}
   if(!notaActualId&&($("nota").value||$("resultado").value)&&!confirm("¿Borrar lo escrito en el formulario? (Las notas guardadas en el historial no se afectan.)"))return;
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
@@ -2288,7 +2353,7 @@ function accionHist(e){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");
     $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
-    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";renderFirmaEst();
+    $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";INCL_FE=!!(n.incluirFirmaEst||n.firmaEst);renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;MEJ=(htmlATexto($("resultado").innerHTML).replace(/\s+/g," ").trim()!==String(n.nota||"").replace(/\s+/g," ").trim());try{actMejorar()}catch(e){}notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
   }
   if(b.dataset.a==="imp")imprimir(n,n.cuerpo);
@@ -2390,7 +2455,7 @@ function htmlExpediente(g){
 ${g.notas.map(n=>`<h3>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")} (${esc(MODALIDAD_TXT[n.modalidad]||"")})</h3><div class="cuerpo">${n.cuerpo.split(/\n\s*\n/).map(p=>`<p>${esc(p).replace(/^([A-Z] – [^\n]+)\n/,"<b>$1</b><br>").replace(/\n/g,"<br>")}</p>`).join("")}</div>`).join("")}
 <div class="firma">${firmaImg()}_____________________________<br>${firmaTxt().map(esc).join("<br>")}</div>`;
 }
-function limpiarSinPreguntar(){
+function limpiarSinPreguntar(){try{INCL_FE=!!cfg.firmaEstDef}catch(e){}
   ["estudiante","numero","programa","nota","seguimiento","resultado","otroTipo","curso"].forEach(i=>$(i).value="");$("notaPrivada").checked=false;$("categoriaSel").value="";ADJ.tmp=[];if(typeof renderAdjEditor==="function")renderAdjEditor();
   $("cReceptivo").checked=false;$("cConfidencial").checked=false;$("cDudas").checked=false;
   $("tipo").value="auto";$("genero").value="auto";$("otroWrap").style.display="none";ponerFechaHora();$("metodo").textContent="";notaActualId=null;$("visitaPanel").style.display="none";if(typeof FIRMA_EST!=="undefined"){FIRMA_EST="";FIRMA_CONS="";renderFirmaEst()}
@@ -3664,6 +3729,35 @@ document.addEventListener("click",e=>{const r=e.target;if(!r.matches||!r.matches
 })();
 
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ehrtab]");if(!t)return;const r=t.closest(".ehr");r.querySelectorAll("[data-ehrtab]").forEach(x=>x.classList.toggle("act",x===t));r.querySelectorAll("[data-ehrpan]").forEach(p=>p.hidden=p.dataset.ehrpan!==t.dataset.ehrtab)});
+// ===== Estilo profesional: menos botones y firma del estudiante opcional =====
+(function(){
+  // avatar sobrio
+  try{avatarSVG=function(){return '<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#EEF2F6"/><circle cx="18" cy="14.5" r="5.5" fill="none" stroke="#667085" stroke-width="1.8"/><path d="M8.5 29c1.6-5 5.2-7.5 9.5-7.5s7.9 2.5 9.5 7.5" fill="none" stroke="#667085" stroke-width="1.8" stroke-linecap="round"/></svg>'}}catch(e){}
+  // menú "Más acciones" en Nueva nota
+  const fila=document.querySelector(".chips-fila");if(!fila)return;
+  const d=document.createElement("details");d.className="mas-acc";d.id="masAcc";
+  d.innerHTML=`<summary>Más acciones <span aria-hidden="true">▾</span></summary><div class="mas-acc-lista">
+   <button type="button" data-prox="btnFirmaCons">Firmar como consejero<span class="ok" id="okCons"></span></button>
+   <label><input type="checkbox" id="chkFirmaEst"> Incluir firma del estudiante</label>
+   <button type="button" data-prox="btnFirmaEst" id="mFirmaEst" hidden>Firma del estudiante<span class="ok" id="okEst"></span></button>
+   <hr><button type="button" data-prox="btnReferir">Referir por correo</button>
+   <button type="button" data-prox="btnCopiar">Copiar texto</button><button type="button" data-prox="btnImprimir">Imprimir o PDF</button><button type="button" data-prox="btnWord">Descargar en Word</button></div>`;
+  const pie=document.querySelector("#btnLimpiar")||document.querySelector("#btnGuardar");
+  if(pie&&pie.parentNode){pie.parentNode.insertBefore(d,pie.nextSibling)}else fila.after(d);
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-prox]");if(!b)return;const o=$(b.dataset.prox);d.open=false;if(o)o.click()});
+  document.addEventListener("click",e=>{if(d.open&&!d.contains(e.target))d.open=false});
+  window.INCL_FE=!!cfg.firmaEstDef;
+  const sinc=()=>{const on=INCL_FE||!!(typeof FIRMA_EST!=="undefined"&&FIRMA_EST);$("chkFirmaEst").checked=on;$("mFirmaEst").hidden=!on;
+    $("okEst").textContent=(typeof FIRMA_EST!=="undefined"&&FIRMA_EST)?"Firmada":"";$("okCons").textContent=(typeof FIRMA_CONS!=="undefined"&&FIRMA_CONS)?"Firmada":(firmaData()?"Guardada":"")};
+  window.sincFirmaEst=sinc;
+  $("chkFirmaEst").addEventListener("change",e=>{INCL_FE=e.target.checked;if(!INCL_FE&&typeof FIRMA_EST!=="undefined"&&FIRMA_EST){FIRMA_EST="";try{renderFirmaEst()}catch(x){}}sinc();try{renderHojaNota()}catch(x){}});
+  const r0=renderFirmaEst;renderFirmaEst=function(){r0.apply(this,arguments);sinc()};
+  sinc();
+})();
+
+(function(){const c=$("cfgFirmaEstDef");if(!c)return;c.checked=!!cfg.firmaEstDef;c.onchange=()=>{cfg.firmaEstDef=c.checked;LS.set("np_cfg",cfg);if(!notaActualId){INCL_FE=c.checked;try{sincFirmaEst();renderHojaNota()}catch(e){}}toast("Guardado")}})();
+
+try{const _it=irTab;irTab=function(t){const r=_it.apply(this,arguments);if(t==="nueva")setTimeout(()=>{try{renderHojaNota()}catch(e){}},60);return r}}catch(e){}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
