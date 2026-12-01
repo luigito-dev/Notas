@@ -901,6 +901,12 @@ input,select,textarea{border-radius:8px!important}
 .avatar{overflow:hidden}
 .ehr-mas{padding:6px 9px!important}
 .tipos-est .avatar{width:36px!important;height:36px!important}
+
+.ds-tabla{cursor:pointer;border-radius:6px}
+.ds-tabla:hover{background:#F5F8FF}
+.ds-editar{background:none;border:1px solid #D0D5DD;border-radius:6px;padding:2px 8px;font:500 11.5px Inter,system-ui,sans-serif;color:#344054;cursor:pointer}
+.ds-grid{display:grid;gap:12px;margin:12px 0}
+.ds-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -3393,14 +3399,14 @@ $("btnFirmaEst").addEventListener("click",()=>{
     $("feOtra").onclick=()=>pedirFirmaEst();$("feQuitar").onclick=()=>{FIRMA_EST="";renderFirmaEst();cerrarModal();if(notaActualId)guardar("silencio");toast("Firma del estudiante quitada")};return}
   pedirFirmaEst()});
 function pedirFirmaEst(){if(!cuerpoActual()){toast("Primero redacta la nota");return}const nom=$("estudiante").value.trim();
-  modalFirmaPad({titulo:"Firma del estudiante",ayuda:(nom?"<b>"+esc(nom)+"</b>. ":"")+"Antes de firmar, muéstrale la nota al estudiante para que la lea.",alGuardar:d=>{FIRMA_EST=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma del estudiante añadida")}})}
+  modalFirmaPad({titulo:"Firma del estudiante",ayuda:(nom?"<b>"+esc(nom)+"</b>. ":"")+"Antes de firmar, muéstrale la nota al estudiante para que la lea.",alGuardar:d=>{FIRMA_EST=d;INCL_FE=true;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma del estudiante añadida a esta nota")}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Firmar";if($("padFoto"))$("padFoto").style.display="none"},0)}
 
 // ===== Firma del consejero en el momento =====
 let FIRMA_CONS="";
 const _rfe=renderFirmaEst;renderFirmaEst=function(){_rfe();const b=$("btnFirmaCons");if(!b)return;b.innerHTML=FIRMA_CONS?"Firmada por mí ✓":firmaData()?"Mi firma (guardada)":"Mi firma";b.classList.toggle("act",!!(FIRMA_CONS||firmaData()))};
 $("btnFirmaCons").addEventListener("click",()=>{
   const actual=FIRMA_CONS||firmaData();
-  const firmarAhora=()=>{if(!cuerpoActual()){toast("Primero redacta la nota");return}modalFirmaPad({titulo:"Tu firma para esta nota",ayuda:"Firma con el dedo o un lápiz. Solo se usa en esta nota.",alGuardar:d=>{FIRMA_CONS=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma añadida a la nota")}})};
+  const firmarAhora=()=>{if(!cuerpoActual()){toast("Primero redacta la nota");return}modalFirmaPad({titulo:"Tu firma para esta nota",ayuda:"Firma con el dedo o un lápiz. Solo se usa en esta nota.",alGuardar:d=>{FIRMA_CONS=d;renderFirmaEst();if(notaActualId)guardar("silencio");toast("Firma añadida a la nota")}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Firmar"},0)};
   if(!actual){firmarAhora();return}
   $("modalCont").innerHTML=`<h3>Tu firma en esta nota</h3><div class="hint">${FIRMA_CONS?"Firmaste esta nota en el momento.":"Se usa tu firma guardada en Configuración."}</div><div class="firma-prev" style="margin:12px 0"><img src="${actual}" alt="Tu firma"></div><div class="btns"><button class="btn sec" id="fcOtra">Firmar ahora</button>${FIRMA_CONS?'<button class="btn gris" id="fcQuitar">Quitar esta firma</button>':""}<button class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;$("modal").hidden=false;
   $("fcOtra").onclick=firmarAhora;if($("fcQuitar"))$("fcQuitar").onclick=()=>{FIRMA_CONS="";renderFirmaEst();cerrarModal();if(notaActualId)guardar("silencio");toast(firmaData()?"Se usará tu firma guardada":"Firma quitada")}});
@@ -3776,6 +3782,28 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 try{const _it=irTab;irTab=function(t){const r=_it.apply(this,arguments);if(t==="nueva")setTimeout(()=>{try{renderHojaNota()}catch(e){}},60);return r}}catch(e){}
 
 document.addEventListener("click",e=>{document.querySelectorAll(".ehr-menu[open]").forEach(m=>{if(!m.contains(e.target)||e.target.closest(".ehr-menu-lista .ehr-b"))m.open=false})});
+
+// ===== Editar fecha, horario, gestión y modalidad tocando el encabezado de la hoja =====
+function modalDetallesServicio(){
+  const tipos=TIPOS.filter(t=>!t.oculto);const tv=$("tipo").value;const mods=[...$("modalidad").options].map(o=>[o.value,o.textContent]);
+  $("modalCont").innerHTML=`<h3>Detalles del servicio</h3>
+   <div class="ds-grid"><div><label for="dsFecha">Fecha</label><input type="date" id="dsFecha" value="${esc($("fecha").value)}"></div>
+   <div class="ds-2"><div><label for="dsHora">Hora de inicio</label><input type="time" id="dsHora" value="${esc($("hora").value)}"></div><div><label for="dsFin">Hora de fin</label><input type="time" id="dsFin" value="${esc($("horaFin").value)}"></div></div>
+   <div><label for="dsTipo">Gestión</label><select id="dsTipo"><option value="auto">Detectar según lo que escribo</option>${tipos.map(t=>`<option value="${t.id}"${t.id===tv?" selected":""}>${esc(t.label)}</option>`).join("")}</select></div>
+   <div id="dsOtroW"${tv==="otro"?"":" hidden"}><label for="dsOtro">Describe la gestión</label><input id="dsOtro" value="${esc($("otroTipo").value)}"></div>
+   <div><label for="dsMod">Modalidad</label><select id="dsMod">${mods.map(([v,t])=>`<option value="${v}"${v===$("modalidad").value?" selected":""}>${esc(t)}</option>`).join("")}</select></div></div>
+   <div class="btns"><button type="button" class="btn" id="dsOk">Aplicar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;$("dsTipo").onchange=()=>{$("dsOtroW").hidden=$("dsTipo").value!=="otro"};
+  $("dsOk").onclick=()=>{const put=(id,v)=>{const x=$(id);x.value=v;x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}))};
+    put("fecha",$("dsFecha").value);put("hora",$("dsHora").value);put("horaFin",$("dsFin").value);put("tipo",$("dsTipo").value);put("modalidad",$("dsMod").value);
+    $("otroWrap").style.display=$("dsTipo").value==="otro"?"block":"none";if($("dsTipo").value==="otro")put("otroTipo",$("dsOtro").value.trim());
+    cerrarModal();try{renderHojaNota()}catch(e){}if(notaActualId)guardar("silencio");toast("Detalles actualizados")}}
+(function(){const pap=$("hojaNota");if(!pap)return;
+  pap.addEventListener("click",e=>{const t=e.target.closest(".doc-e>table:first-of-type,.ds-editar");if(t){e.preventDefault();modalDetallesServicio()}});
+  const marcar=()=>{const tb=pap.querySelector(".doc-e>table:first-of-type");if(tb&&!tb.classList.contains("ds-tabla")){tb.classList.add("ds-tabla");tb.title="Toca para cambiar fecha, horario, gestión o modalidad";const tr=tb.querySelector("tr");if(tr&&!tr.querySelector(".ds-editar")){const td=document.createElement("td");td.innerHTML='<button type="button" class="ds-editar">Editar</button>';tr.appendChild(td)}}};
+  new MutationObserver(marcar).observe(pap,{childList:true,subtree:true});marcar()})();
+// ===== Al guardar una nota: se cierra y se abre en Mis Notas =====
+(function(){const b=$("btnGuardar");if(!b)return;b.onclick=()=>{guardar();setTimeout(()=>{const id=notaActualId;if(!id)return;limpiarSinPreguntar();try{renderHojaNota()}catch(e){}irTab("historial");setTimeout(()=>verNota(id),150)},120)}})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
