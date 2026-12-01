@@ -926,6 +926,12 @@ input,select,textarea{border-radius:8px!important}
 .fn-firma span{font-size:13px;color:#667085}
 #btnGuardar.sec{background:#fff!important;color:#344054!important;border:1px solid #D0D5DD!important;margin-left:auto}
 .acciones,.nn-pie{gap:8px}
+
+.ver-volver{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:#344054;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:4px 6px 10px 0}
+.ver-volver:hover{color:#0B4DA2}
+.ver-pag{padding:0!important;overflow:hidden}
+.ver-pag .ehr-top{padding-right:24px}
+.ver-pag [data-ehrpan="doc"]{background:#F3F4F6}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1195,6 +1201,7 @@ input,select,textarea{border-radius:8px!important}
 </section>
 
 <!-- ============ HISTORIAL ============ -->
+<section class="tab" id="tab-ver"><button type="button" class="ver-volver" id="verVolver"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Mis Notas</button><div class="card ver-pag" id="verNotaCont"></div></section>
 <section class="tab" id="tab-historial">
   <div class="vista-sel" role="group" aria-label="Cómo ver las notas"><button class="act" data-vista="lista">Lista</button><button data-vista="grupos">Por estudiante</button></div>
   <div class="card" id="misNotasCard">
@@ -3941,6 +3948,18 @@ function conFirma(seguir){if(firmaData()||sessionStorage.getItem("np_sinFirmaOk"
 (function(){const sel=$("modalidad");if(!sel)return;if(!sel.querySelector('option[value="otra"]')){const o=document.createElement("option");o.value="otra";o.textContent="Otra…";sel.appendChild(o)}
   const inp=document.createElement("input");inp.id="modalidadOtra";inp.placeholder="Escribe la modalidad (solo para esta nota)";inp.style.marginTop="8px";inp.hidden=true;sel.after(inp);
   const sync=()=>{inp.hidden=sel.value!=="otra";if(!inp.hidden&&!inp.value)inp.focus()};sel.addEventListener("change",sync);inp.addEventListener("input",()=>{try{renderHojaNota()}catch(e){}})})();
+
+// ===== La nota se abre como página (documento), no como ventana =====
+(function(){const orig=verNota;
+  verNota=function(id){orig(id);const c=$("verNotaCont"),m=$("modalCont");if(!m.querySelector(".ehr"))return;
+    c.innerHTML="";while(m.firstChild)c.appendChild(m.firstChild);cerrarModal();
+    if(!$("tab-ver").classList.contains("act"))irTab("ver");else window.scrollTo(0,0);
+    document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("act",b.dataset.tab==="historial"));
+    const h=document.querySelector(".encabezado h1");if(h)h.textContent="Nota de progreso"};
+  $("verVolver").onclick=()=>irTab("historial");
+  $("verNotaCont").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+    accionHist(e);if(a==="borrar"&&!LS.get("np_notas",[]).some(x=>x.id===id))irTab("historial")});
+})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
