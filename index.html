@@ -957,6 +957,15 @@ body.vs-abierto{overflow:hidden}
 .vs-docx section.docx{box-shadow:0 2px 10px rgba(0,0,0,.35);margin:0 auto 12px!important}
 @media(max-width:820px){.vs-docx section.docx{transform-origin:top left}}
 .carp-tools{background:none!important;border:0!important;padding:4px 0 8px!important}
+#barraFormato .bf-frases{flex:none}
+#barraFormato .bf-frases{width:auto!important;padding:0 10px!important;font-size:13px;font-weight:600;color:var(--acento,#062253);border:1px solid #CBD3DF!important;border-radius:6px;background:#fff}
+.frases-pop{position:absolute;left:6px;right:6px;margin-top:-2px;z-index:60;background:#fff;border:1px solid #D5DBE5;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.16);max-height:300px;overflow:auto;padding:4px 0}
+.frases-pop[hidden]{display:none}
+.frases-pop .fp-tit{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6B7280;padding:8px 14px 4px}
+.frases-pop button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px;font-size:14px;color:#111827;cursor:pointer;line-height:1.3}
+.frases-pop button small{display:block;color:#6B7280;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frases-pop button:hover,.frases-pop button:focus{background:#F1F4F9}
+.frases-pop .fp-ed{border-top:1px solid #E5E7EB;color:var(--acento,#062253);font-weight:600}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1098,6 +1107,8 @@ body.vs-abierto{overflow:hidden}
           <details class="menu-exp" id="menuExp"><summary>Exportar ▾</summary><div class="menu-exp-lista"><button id="btnCopiar">Copiar</button><button id="btnImprimir">Imprimir / PDF</button><button id="btnWord">Word</button></div></details>
         </div>
         <div class="barra-formato" id="barraFormato" role="toolbar" aria-label="Formato del texto">
+      <button data-cmd="frases" class="bf-frases" title="Mis frases frecuentes" aria-label="Mis frases frecuentes" aria-haspopup="true">Frases</button>
+      <span class="sep"></span>
       <button data-cmd="bold" title="Negrita" aria-label="Negrita"><b>B</b></button>
       <button data-cmd="italic" title="Cursiva" aria-label="Cursiva"><i style="font-family:Georgia,serif">I</i></button>
       <button data-cmd="underline" title="Subrayado" aria-label="Subrayado"><u>U</u></button>
@@ -2583,6 +2594,7 @@ $("barraFormato").addEventListener("mousedown",e=>{if(e.target.closest("button")
 $("barraFormato").addEventListener("click",e=>{
   const b=e.target.closest("button[data-cmd]");if(!b)return;const c=b.dataset.cmd;
   if(c==="adjuntar"){$("adjInput").click();return}
+  if(c==="frases"){abrirFrasesPop();return}
   $("resultado").focus();
   if(c==="createLink"){let u="";try{u=prompt("Dirección del enlace (https://…)")||""}catch(err){}if(/^https?:\/\//i.test(u))document.execCommand("createLink",false,u);guardarEdicion();return}
   document.execCommand(c,false,null);guardarEdicion();
@@ -4089,6 +4101,40 @@ async function abrirVisor(r){const m=await adjMeta(r);if(!m)return;const bytes=a
 async function verAdjunto(id){const r=(await adjTodos()).find(x=>x.id===id);if(r)abrirVisor(r)}
 // tocar un documento lo abre para verlo
 document.addEventListener("click",e=>{if(!e.target.closest)return;const a=e.target.closest("[data-adjbajar],[data-vsver]");if(!a)return;e.preventDefault();e.stopPropagation();verAdjunto(a.dataset.adjbajar||a.dataset.vsver)},true);
+
+// ---- Frases frecuentes dentro de la hoja ----
+function abrirFrasesPop(){
+  const bar=$("barraFormato");let pop=$("frasesPop");
+  if(!pop){pop=document.createElement("div");pop.id="frasesPop";pop.className="frases-pop";pop.hidden=true;pop.setAttribute("role","menu");const w=bar.parentNode;if(getComputedStyle(w).position==="static")w.style.position="relative";bar.after(pop);
+    pop.addEventListener("mousedown",e=>e.preventDefault());
+    pop.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pop.hidden=true;
+      if(b.dataset.ed){irTab("plantillas");return}
+      fraseEnHoja(+b.dataset.fi)});
+    document.addEventListener("click",e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest(".bf-frases"))pop.hidden=true});}
+  const ahora=Date.now();if(ahora-(window._fpT||0)<400)return;window._fpT=ahora;
+  if(!pop.hidden){pop.hidden=true;return}
+  const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF);
+  const g=generoDe($("genero").value,$("estudiante").value,$("resultado").value);const o=g==="f"?"a":g==="n"?"o(a)":"o";
+  pop.innerHTML='<div class="fp-tit">Mis frases frecuentes</div>'+l.map((f,i)=>{const p=partesFrase(f);return `<button type="button" data-fi="${i}" role="menuitem">${esc(p.et.replace(/@/g,o))}${p.tx!==p.et?`<small>${esc(p.tx.replace(/@/g,o))}</small>`:""}</button>`}).join("")+'<button type="button" class="fp-ed" data-ed="1" role="menuitem">Editar mis frases…</button>';
+  pop.hidden=false;
+}
+function fraseEnHoja(i){
+  const l=(cfg.frases&&cfg.frases.length?cfg.frases:FRASES_DEF),f=l[i];if(f==null)return;
+  const ed=$("resultado");const g=generoDe($("genero").value,$("estudiante").value,ed.value);
+  let tx=partesFrase(f).tx.replace(/@/g,g==="f"?"a":g==="n"?"o(a)":"o");tx=tx.charAt(0).toUpperCase()+tx.slice(1);
+  ed.focus();const sel=getSelection();
+  const dentro=RANGO_ED&&ed.contains(RANGO_ED.startContainer)&&ed.textContent.trim();
+  if(dentro){sel.removeAllRanges();sel.addRange(RANGO_ED);
+    const b=bloqueActual();const vacio=b&&!b.textContent.trim();
+    if(!vacio){const r=document.createRange();r.selectNodeContents(b||ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);document.execCommand("insertParagraph")}
+    document.execCommand("insertText",false,tx);
+  }else{
+    const p=document.createElement("p");p.textContent=tx;
+    if(!ed.textContent.trim())ed.innerHTML="";ed.appendChild(p);
+    const r=document.createRange();r.selectNodeContents(p);r.collapse(false);sel.removeAllRanges();sel.addRange(r);
+  }
+  ed.dispatchEvent(new Event("input",{bubbles:true}));try{actualizarPanel()}catch(e){}
+}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
