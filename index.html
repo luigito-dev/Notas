@@ -3999,7 +3999,7 @@ async function plantillaNotasWord(est,num,notas){
   const ini=inicialesDe(cfg.nombre);
   const nuevas=orden.map(n=>{const txt=String(n.cuerpo||"").split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
     const ad=(n.adendas||[]).map(a=>"Adenda ("+fechaDMA(String(a.fecha).slice(0,10))+"): "+a.texto);
-    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celda(anchos[0]||1615,par(fechaDMA(n.fecha)))}${celda(anchos[1]||2070,par(ini))}${celda(anchos[2]||5665,(n.tipoLabel?par(n.tipoLabel+(modTxt(n)?" · "+modTxt(n):""),true):"")+(txt.concat(ad).map(t=>par(t)).join("")||par("")))}</w:tr>`}).join("");
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celda(anchos[0]||1615,par(fechaDMA(n.fecha)))}${celda(anchos[1]||2070,par(ini))}${celda(anchos[2]||5665,(txt.concat(ad).map(t=>par(t)).join("")||par("")))}</w:tr>`}).join("");
   const relleno=Array.from({length:Math.max(3,12-orden.length)},()=>vacia).join("");
   tbl=tbl.replace(/<w:tr[ >][\s\S]*<\/w:tr>/,cab+nuevas+relleno);
   x=x.slice(0,ti)+tbl+x.slice(tf);zip.file("word/document.xml",x);
@@ -4015,7 +4015,7 @@ function htmlHistorialPlantilla(nombre,num,notas){
   const orden=notas.slice().sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));const ini=inicialesDe(cfg.nombre);
   const F="font-family:Aptos,Calibri,Arial,Helvetica,sans-serif";
   const filas=orden.map(n=>{const txt=String(n.cuerpo||"").split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean).concat((n.adendas||[]).map(a=>"Adenda ("+fechaDMA(String(a.fecha).slice(0,10))+"): "+a.texto));
-    return `<tr><td style="border:1px solid #000;padding:4px 6px;vertical-align:top;white-space:nowrap">${fechaDMA(n.fecha)}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${esc(ini)}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${n.tipoLabel?`<b>${esc(n.tipoLabel)}${modTxt(n)?" · "+esc(modTxt(n)):""}</b><br>`:""}${txt.map(esc).join("<br>")}</td></tr>`}).join("");
+    return `<tr><td style="border:1px solid #000;padding:4px 6px;vertical-align:top;white-space:nowrap">${fechaDMA(n.fecha)}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${esc(ini)}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${txt.map(esc).join("<br>")}</td></tr>`}).join("");
   const vacias=Array.from({length:Math.max(2,8-orden.length)},()=>`<tr><td style="border:1px solid #000;height:20px"></td><td style="border:1px solid #000"></td><td style="border:1px solid #000"></td></tr>`).join("");
   return `<div class="plantilla-hoja" style="${F};font-size:10.5pt;color:#000;background:#fff">
    <img src="${MEMBRETE_CAB}" alt="" style="display:block;width:100%">
