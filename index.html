@@ -1024,6 +1024,21 @@ body.vs-abierto{overflow:hidden}
 .dia-aten-n{background:#E8EEF7;color:#1D3B6E;border-radius:999px;padding:1px 8px;font-size:12px}.dia-aten-fl{margin-left:auto;color:#94A3B8;transition:transform .15s}.dia-aten[open] .dia-aten-fl{transform:rotate(180deg)}
 .dia-aten .dia-item{border-top:1px solid #EEF1F5;margin:0;padding:8px 12px;background:#fff}.dia-aten .dia-item:last-child{border-radius:0 0 10px 10px}
 .fm-estx{font-size:12px;margin-left:6px;color:#B91C1C!important}
+.ds-inf{border:1px solid #E3E8EF;border-radius:10px;padding:0 12px;background:#FAFBFD}.ds-inf summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:14px;color:#334155}.ds-inf[open]{padding-bottom:10px}.ds-inf>div{margin-top:8px}
+.inf-cab{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px}@media(max-width:560px){.inf-cab{grid-template-columns:1fr}}
+.inf-aviso{border:1px solid #F5D08A;background:#FFF8E8;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13.5px}.inf-suave{border-color:#E3E8EF;background:#FAFBFD}.inf-suave summary{cursor:pointer}
+.inf-asig{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}.inf-asig select{max-width:260px;min-height:36px}
+.inf-t{font-weight:700;font-size:14px;margin:14px 0 6px;color:#0F172A}
+.inf-scroll{overflow-x:auto;border:1px solid #E3E8EF;border-radius:8px}
+.inf-tab{border-collapse:collapse;font-size:12px;min-width:980px;width:100%}.inf-tab th{background:#EAF0F8;font-weight:600;padding:6px 4px;border:1px solid #DDE3EC;text-align:center;font-size:11px;line-height:1.2}
+.inf-tab th:first-child,.inf-tab td:first-child{text-align:left;position:sticky;left:0;background:#fff;min-width:170px;padding:4px 8px;z-index:1}.inf-tab th:first-child{background:#EAF0F8}
+.inf-tab td{border:1px solid #E3E8EF;padding:0}.inf-tab input{width:100%;min-width:40px;border:0;text-align:center;padding:6px 2px;font:inherit;background:transparent;min-height:0}.inf-tab input:focus{outline:2px solid #2B5DA8;background:#F3F7FD}
+.inf-esc td{background:#F3F6FA!important;font-weight:700;padding:5px 8px!important}
+.inf-serv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.inf-serv{grid-template-columns:1fr}}
+.inf-sg{font-weight:700;font-size:13px;margin:0 0 4px;color:#334155}.inf-sl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:3px 0;border-bottom:1px solid #F0F2F6;margin:0}.inf-sl input{width:56px;text-align:center;min-height:30px;padding:2px}
+.atajo.t6{background:#0F766E;color:#fff}
+@media(min-width:1001px){.atajos{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(max-width:1000px){.atajos .t6{grid-column:1/-1}}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1072,6 +1087,7 @@ body.vs-abierto{overflow:hidden}
   <div class="card busq-res" id="busqRes" hidden></div>
   <div class="aviso-resp" id="avisoResp" hidden></div>
   <div class="atajos">
+    <button class="atajo t6" id="tRapida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/></svg><b>Atención rápida</b></button>
     <button class="atajo t2" id="tPlantilla"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6.3A6.5 6.5 0 0 1 20 11.1V9z" opacity=".95"/><path d="M13 2v7h7" fill="#fff" opacity=".35"/><circle cx="17.5" cy="17.5" r="5" /><path d="M17.5 15v5M15 17.5h5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg><b>Nueva Nota</b><span>desde plantilla</span></button>
     <button class="atajo t3" id="tCalendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01" stroke-width="3"/></svg><b>Agregar al Calendario</b></button>
     <button class="atajo t4" id="tAdjuntar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20.5 11.5-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg><b>Adjuntar Archivos</b></button>
@@ -1188,7 +1204,7 @@ body.vs-abierto{overflow:hidden}
       </div>
     </section>
     <div hidden>
-      <select id="tipo"></select><div id="otroWrap"><input id="otroTipo"></div><input type="hidden" id="tituloNota">
+      <select id="tipo"></select><div id="otroWrap"><input id="otroTipo"></div><input type="hidden" id="tituloNota"><input type="hidden" id="infProg"><input type="hidden" id="infAnio"><input type="hidden" id="infServ"><input type="hidden" id="infCat">
       <input id="programa">
       <select id="genero"><option value="auto"></option><option value="m"></option><option value="f"></option><option value="n"></option></select>
       <textarea id="seguimiento"></textarea>
@@ -1225,6 +1241,7 @@ body.vs-abierto{overflow:hidden}
       <div><label>&nbsp;</label><div class="btns" style="margin-top:0"><button class="btn" id="btnCopiarMes">Copiar para Excel</button><button class="btn sec" id="btnCSVMes">Exportar CSV</button></div></div>
     </div>
     <div class="informe-caja"><div><b>Informe para tu supervisor</b><div class="hint" style="margin:2px 0 0">Solo números y totales del mes. No incluye nombres ni el texto de las notas.</div></div><div class="btns" style="margin:0"><button class="btn" id="btnInfWord">Word</button><button class="btn sec" id="btnInfPDF">PDF / Imprimir</button></div></div>
+    <div class="informe-caja"><div><b>Informe Mensual de Servicios</b><div class="hint" style="margin:2px 0 0">El formulario oficial del Centro, llenado con tus notas del mes. Lo revisas y lo descargas en Word.</div></div><div class="btns" style="margin:0"><button class="btn" id="btnInfOficial">Preparar informe</button></div></div>
     <div id="resumenMes"></div>
   </div>
 </section>
@@ -1525,7 +1542,7 @@ const $ = id => document.getElementById(id);
 const sinAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 // Notas cifradas con contraseña (AES-GCM). Si hay contraseña, las notas solo existen descifradas en memoria.
 const CIFRA={activa:false,clave:null,cache:null,cola:Promise.resolve()};
-const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma","np_carpetas"]; // lo que queda protegido con la contraseña
+const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma","np_carpetas","np_breves"]; // lo que queda protegido con la contraseña
 try{CIFRA.activa=!!localStorage.getItem("np_lock")}catch(e){}
 const LS = {
   get(k,d){
@@ -2504,7 +2521,7 @@ function accionHist(e){
   const notas=LS.get("np_notas",[]);const n=notas.find(x=>x.id===b.dataset.id);if(!n)return;
   if(b.dataset.a==="abrir"){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");if($("modalidadOtra")){$("modalidadOtra").value=n.modalidadOtra||"";$("modalidadOtra").hidden=n.modalidad!=="otra"}
-    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];$("tituloNota").value=n.titulo||"";
+    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];$("tituloNota").value=n.titulo||"";$("infProg").value=n.progInf||"";$("infAnio").value=n.anioEst||"";$("infServ").value=n.servInf||"";$("infCat").value=n.catAcom||"";
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
     $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";INCL_FE=false;FIRMADA=false;renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;MEJ=(htmlATexto($("resultado").innerHTML).replace(/\s+/g," ").trim()!==String(n.nota||"").replace(/\s+/g," ").trim());try{actMejorar()}catch(e){}notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
@@ -4435,6 +4452,141 @@ async function borrarCarpetaArch(k){const c=(await carpetasArchivos()).find(x=>x
   $("modalCont").innerHTML=`<h3>¿Borrar la carpeta «${esc(c.nombre)}»?</h3><p class="hint" style="font-size:14px">${n?`También se borrarán ${n===1?"el archivo que tiene":"los "+n+" archivos que tiene"}. Esto no se puede deshacer.`:"La carpeta está vacía."}</p>
    <div class="btns"><button type="button" class="btn" id="cbOk" style="background:#B91C1C;border-color:#B91C1C">Borrar carpeta</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
   $("modal").hidden=false;$("cbOk").onclick=async()=>{for(const f of c.files)await adjBorrar(f.r.id);LS.set("np_carpetas",carpetasReg().filter(x=>x.k!==k));cerrarModal();if(CARP_ACT===k)CARP_ACT=null;renderArchivos();toast("Carpeta borrada")}}
+
+// ===================== INFORME MENSUAL (formato oficial) =====================
+const PROG_INF=[["Escuela de Arquitectura",[[3,"Diseño de Productos"],[4,"Arquitectura"],[5,"Diseño de Interiores"]]],
+ ["Escuela de Administración de Empresas",[[7,"Gerencia"],[8,"Contabilidad"],[9,"Empresarismo"],[10,"Gerencia de Construcción"],[11,"Mercadeo"]]],
+ ["Escuela de Ingeniería y Ciencias Aplicadas",[[13,"Agrimensura"],[14,"Cadena de Suministros y Logísticas"],[15,"Desarrollo de Aplicaciones Computadorizadas"],[16,"Mecánica"],[17,"Ciencias de Computadoras"],[18,"Ambiental"],[19,"Biomédica"],[20,"Civil"],[21,"Ingeniería de Computadoras"],[22,"Eléctrica"],[23,"Industrial"],[24,"Química"]]],
+ ["Escuela Graduada",[[26,"Maestría"],[27,"Doctorado"]]]];
+const PROG_RE=[[/product/,"Diseño de Productos"],[/interior/,"Diseño de Interiores"],[/arquitect|architect/,"Arquitectura"],[/gerencia de constr|construction man/,"Gerencia de Construcción"],[/contab|account/,"Contabilidad"],[/empresar|entrepren/,"Empresarismo"],[/mercad|marketing/,"Mercadeo"],[/agrimens|survey/,"Agrimensura"],[/suministr|logistic|supply/,"Cadena de Suministros y Logísticas"],[/aplicaciones|\bapps?\b/,"Desarrollo de Aplicaciones Computadorizadas"],[/mecanic|mechanical/,"Mecánica"],[/ingenieria (de )?comput|computer eng/,"Ingeniería de Computadoras"],[/ciencias? de (la )?comput|computer sci/,"Ciencias de Computadoras"],[/ambiental|environment/,"Ambiental"],[/biomed/,"Biomédica"],[/civil/,"Civil"],[/electric/,"Eléctrica"],[/industri/,"Industrial"],[/quimic|chemical/,"Química"],[/maestria|master|\bmba\b|\bms\b|\bme\b/,"Maestría"],[/doctor|phd/,"Doctorado"],[/gerencia|management|administracion de empresas/,"Gerencia"]];
+const ANIOS_INF=[["1","1er año"],["2","2do año"],["3","3er año"],["4","4to año"],["5","5to año"],["6","6to o más"],["ext","Comunidad externa"]];
+const SERV_INF=[["Consejería Personal",[["prev","Prevención de Suicidio",/suicid/],["emoc","Asunto Emocional",/emocional|ansiedad|estres|triste|depres|llanto|duelo/],["inter","Relaciones Interpersonales",/interpersonal|companer|amistad|amig[oa]s|pareja|novi[oa]/],["fam","Relaciones familiares",/famili|padre|madre|herman|hogar/],["ajuste","Ajuste a la vida universitaria",/ajuste|adapta|nuevo ingreso|primer ano|vida universitaria/],["decis","Toma de Decisiones",/decision|decidir/],["tiempo","Manejo del Tiempo",/manejo del tiempo|organizacion del tiempo|organizar(se)? (su|el) tiempo/],["autoc","Autoconocimiento",/autoconoc|autoestima|fortalezas/],["refpsi","Referido a servicios psicológicos",/refer\w* .{0,40}psic|psicolog/],["refext","Referido a servicios externos",/refer\w* .{0,40}extern|agencia extern/]]],
+ ["Consejería Académica",[["prob","Probatoria Académica",/probatori|progreso academico|\bsap\b|suspension academica/],["plan","Plan Académico",/plan academico|plan de estudio|secuencia|degree audit|evaluacion de (progreso|creditos)/],["matr","Matrículas",/matricul|cambio de curso|subir (el|un) curso|seleccion de cursos|horario/],["readm","Readmisiones",/readmisi/],["transf","Transferencias",/transferencia|convalidaci/],["comite","Comités",/comite/],["facul","Facultad",/profesor|facultad|decan[oa]|director de departamento/]]],
+ ["Consejería Vocacional",[["explo","Exploración Vocacional",/vocacion|intereses|exploracion/],["vida","Planificación de Vida y Carrera",/carrera|empleo|internado|internship|vida y carrera|metas/],["concen","Cambios de Concentración",/cambio de (concentracion|programa|carrera|bachillerato)/]]]];
+const SERV_PLANO=SERV_INF.flatMap(([g,l])=>l.map(([k,n,re])=>({k,n,re,g})));
+function progDeTexto(t){t=sinAcento(String(t||"").toLowerCase());if(!t.trim())return "";for(const [re,n] of PROG_RE)if(re.test(t))return n;return ""}
+function txtNota(n){return sinAcento([n.titulo,n.tipoLabel,n.nota,n.cuerpo].filter(Boolean).join(" ").toLowerCase())}
+function servAuto(n){if(n._breve||esAcomodo(n))return "";const t=txtNota(n);const s=SERV_PLANO.find(x=>x.re.test(t));return s?s.k:""}
+function esAcomodo(n){if(n._breve)return n.servInf==="acomodo";return n.tipoId==="acomodo"||/acomodo/.test(txtNota(n))}
+function esBaja(n){if(n._breve)return n.servInf==="baja";return n.tipoId==="baja"||/\bbaja(s)? (parcial|total)|\bbaja de|procesar? (la )?baja|solicit\w* (una )?baja/.test(txtNota(n))}
+function esCancel(n){if(n._breve)return n.servInf==="cancel";return /cancelaci|cancelar (la )?matricula/.test(txtNota(n))}
+function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.notas.slice().reverse():[n];
+  const prog=n.progInf||(ns.find(x=>x.progInf)||{}).progInf||progDeTexto(n.programa)||progDeTexto((ns.find(x=>x.programa)||{}).programa)||(g&&progDeTexto(g.programa))||"";
+  let anio=n.anioEst||(ns.find(x=>x.anioEst)||{}).anioEst||"";let p2=prog;
+  if((!p2||!anio)&&(n.numero||n.estudiante)){const bs=LS.get("np_breves",[]).filter(b=>(n.numero&&normNum(b.numero)===normNum(n.numero))||(!n.numero&&n.estudiante&&normNom(b.estudiante)===normNom(n.estudiante))).reverse();if(!p2)p2=(bs.find(b=>b.progInf)||{}).progInf||"";if(!anio)anio=(bs.find(b=>b.anioEst)||{}).anioEst||""}
+  return {prog:p2,anio,g}}
+(function(){const d0=datos;datos=function(){const d=d0.apply(this,arguments);["infProg:progInf","infAnio:anioEst","infServ:servInf","infCat:catAcom"].forEach(x=>{const [id,k]=x.split(":");d[k]=($(id).value||"").trim()});return d}
+  const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);["infProg","infAnio","infServ","infCat"].forEach(id=>$(id).value="");return r}
+  const m0=modalDetallesServicio;modalDetallesServicio=function(){const r=m0.apply(this,arguments);const grid=document.querySelector("#modalCont .ds-grid");if(!grid)return r;
+    let d;try{d=datos()}catch(e){d={}}d.nota=$("nota").value;d.cuerpo=htmlATexto($("resultado").innerHTML);
+    const pre=infoEstNota({...d,progInf:"",anioEst:""});const sAuto=servAuto({...d,servInf:""});const sAutoN=(SERV_PLANO.find(x=>x.k===sAuto)||{}).n;
+    const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(t)}</option>`;
+    const w=document.createElement("details");w.className="ds-inf";if($("infProg").value||$("infAnio").value||$("infServ").value||$("infCat").value)w.open=true;
+    w.innerHTML=`<summary>Para el informe mensual <span class="hint" style="display:inline;margin:0">(opcional)</span></summary>
+     <div class="ds-2"><div><label for="dsProg">Programa</label><select id="dsProg">${opt("",pre.prog?"Automático: "+pre.prog:"Sin escoger",$("infProg").value)}${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>opt(n,n,$("infProg").value)).join("")}</optgroup>`).join("")}</select></div>
+     <div><label for="dsAnio">Año de estudio</label><select id="dsAnio">${opt("",pre.anio?"Como antes: "+(ANIOS_INF.find(a=>a[0]===pre.anio)||[,""])[1]:"Sin escoger",$("infAnio").value)}${ANIOS_INF.map(([v,t])=>opt(v,t,$("infAnio").value)).join("")}</select></div></div>
+     <div><label for="dsServ">Servicio ofrecido</label><select id="dsServ">${opt("",sAutoN?"Automático: "+sAutoN:"Automático (ninguno detectado)",$("infServ").value)}${SERV_INF.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([k,n])=>opt(k,n,$("infServ").value)).join("")}</optgroup>`).join("")}${opt("ninguno","No contar en servicios",$("infServ").value)}</select></div>
+     <div id="dsCatW"${esAcomodo(d)?"":" hidden"}><label for="dsCat">Categoría del acomodo razonable</label><select id="dsCat">${opt("","Sin escoger",$("infCat").value)}${opt("fisico","Físico",$("infCat").value)}${opt("emocional","Emocional",$("infCat").value)}${opt("pea","PEA",$("infCat").value)}</select></div>`;
+    grid.appendChild(w);
+    const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{$("infProg").value=$("dsProg").value;$("infAnio").value=$("dsAnio").value;$("infServ").value=$("dsServ").value;$("infCat").value=$("dsCat").value},true);
+    return r};
+})();
+
+const COLS_INF=["Cantidad","1er","2do","3er","4to","5to","6to o más","Comunidad externa","Acomodo: coordinación","Físico","Emocional","PEA","Bajas","Cancelaciones"];
+let INF=null;
+function calcInforme(mes){
+  const notas=LS.get("np_notas",[]).filter(n=>String(n.fecha||"").startsWith(mes)).concat(LS.get("np_breves",[]).filter(b=>String(b.fecha||"").startsWith(mes)).map(b=>({...b,_breve:true})));
+  const est=new Map();for(const n of notas){const g=grupoDe(n.estudiante,n.numero);const k=g?g.id:(normNum(n.numero)||normNom(n.estudiante)||n.id);if(!est.has(k))est.set(k,{k,g,notas:[]});est.get(k).notas.push(n)}
+  const filas={};PROG_INF.forEach(([,l])=>l.forEach(([r])=>filas[r]=Array(15).fill(0)));
+  const serv={};SERV_PLANO.forEach(x=>serv[x.k]=0);const sinProg=[],sinAnio=[];
+  for(const e of est.values()){const ns=e.notas.sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));const ult=ns[ns.length-1];const inf=infoEstNota(ult);
+    const nom=(e.g&&e.g.nombre)||ult.estudiante||"",num=(e.g&&e.g.numero)||ult.numero||"";
+    ns.forEach(n=>{const v=n.servInf==="ninguno"?"":(n.servInf||servAuto(n));if(v&&Object.prototype.hasOwnProperty.call(serv,v))serv[v]++});
+    const row=(PROG_INF.flatMap(([,l])=>l).find(([,n])=>n===inf.prog)||[])[0];
+    if(!row){sinProg.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});continue}
+    const f=filas[row];f[1]++;
+    if(inf.anio==="ext")f[8]++;else if(inf.anio)f[1+ +inf.anio]++;else sinAnio.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});
+    const ac=ns.filter(esAcomodo);if(ac.length){f[9]++;const cat=(ac.slice().reverse().find(n=>n.catAcom)||{}).catAcom;if(cat==="fisico")f[10]++;if(cat==="emocional")f[11]++;if(cat==="pea")f[12]++}
+    if(ns.some(esBaja))f[13]++;if(ns.some(esCancel))f[14]++}
+  return {mes,filas,serv,sinProg,sinAnio,total:est.size,nNotas:notas.length}}
+function mesTexto(mes){const [y,m]=mes.split("-");return MESES_N[+m-1]+" "+y}
+function abrirInformeOficial(){const mes=$("mesRes").value||isoDe(new Date()).slice(0,7);INF={mes,man:{},nombre:cfg.nombre||"",puesto:cfg.puesto||""};pintarInforme()}
+function valInf(c,key,auto){return Object.prototype.hasOwnProperty.call(INF.man,key)?INF.man[key]:auto}
+function pintarInforme(){const c=calcInforme(INF.mes);INF.calc=c;const z=v=>v?String(v):"";
+  const asignar=(lista,tipo)=>lista.map(e=>`<div class="inf-asig"><span>${esc(e.nom||("ID "+e.num)||"Estudiante")}${e.nom&&e.num?` <span class="hint" style="display:inline;margin:0">ID ${esc(e.num)}</span>`:""}</span>${tipo==="prog"?`<select data-infprog="${esc(e.ids.join(","))}"><option value="">Escoger programa…</option>${PROG_INF.map(([s,l])=>`<optgroup label="${esc(s)}">${l.map(([,n])=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("")}</select>`:`<select data-infanio="${esc(e.ids.join(","))}"><option value="">Escoger año…</option>${ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select>`}</div>`).join("");
+  $("modalCont").innerHTML=`<h3>Informe Mensual de Servicios</h3>
+   <div class="inf-cab"><div><label for="infMes">Mes</label><input type="month" id="infMes" value="${esc(INF.mes)}"></div><div><label for="infNom">Nombre</label><input id="infNom" value="${esc(INF.nombre)}"></div><div><label for="infPue">Puesto</label><input id="infPue" value="${esc(INF.puesto)}"></div></div>
+   <p class="hint" style="margin:8px 0">${c.total} ${c.total===1?"estudiante":"estudiantes"} distintos en ${c.nNotas} ${c.nNotas===1?"atención":"atenciones"} (notas y atenciones rápidas). Los números salen de tus notas; puedes cambiar cualquiera antes de descargar.</p>
+   ${c.sinProg.length?`<div class="inf-aviso"><b>${c.sinProg.length} ${c.sinProg.length===1?"estudiante sin programa":"estudiantes sin programa"}</b> — no se cuentan en la tabla hasta que escojas su programa.${asignar(c.sinProg,"prog")}</div>`:""}
+   ${c.sinAnio.length?`<details class="inf-aviso inf-suave"><summary><b>${c.sinAnio.length} sin año de estudio</b> — se cuentan en «Cantidad», pero no en las columnas de año.</summary>${asignar(c.sinAnio,"anio")}</details>`:""}
+   <div class="inf-t">Servicios por departamentos académicos</div>
+   <div class="inf-scroll"><table class="inf-tab"><thead><tr><th>Departamento</th>${COLS_INF.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
+   ${PROG_INF.map(([esc0,l])=>`<tr class="inf-esc"><td colspan="15">${esc(esc0)}</td></tr>`+l.map(([r,n])=>`<tr><td>${esc(n)}</td>${COLS_INF.map((h,i)=>{const key="d"+r+"_"+(i+1);return `<td><input inputmode="numeric" data-infk="${key}" value="${esc(z(valInf(c,key,c.filas[r][i+1])))}" aria-label="${esc(n+", "+h)}"></td>`}).join("")}</tr>`).join("")).join("")}
+   </tbody></table></div>
+   <div class="inf-t">Servicios ofrecidos <span class="hint" style="display:inline;margin:0;font-weight:400">(cada visita cuenta)</span></div>
+   <div class="inf-serv">${SERV_INF.map(([g,l])=>`<div><div class="inf-sg">${esc(g)}</div>${l.map(([k,n])=>{const key="s_"+k;return `<label class="inf-sl"><span>${esc(n)}</span><input inputmode="numeric" data-infk="${key}" value="${esc(z(valInf(c,key,c.serv[k])))}"></label>`}).join("")}</div>`).join("")}</div>
+   <p class="hint" style="margin:10px 0 0">La página 3 (reuniones, adiestramientos, talleres y actividades) y «Otros asuntos» quedan en blanco para llenarlas en Word.</p>
+   <div class="btns"><button type="button" class="btn" id="infWord">Descargar Word</button><button type="button" class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;
+  $("modal").querySelector(".caja").classList.add("caja-doc");$("modal").hidden=false;
+  $("infMes").onchange=e=>{INF.mes=e.target.value||INF.mes;INF.man={};pintarInforme()};
+  $("infNom").oninput=e=>INF.nombre=e.target.value;$("infPue").oninput=e=>INF.puesto=e.target.value;
+  $("modalCont").querySelectorAll("[data-infk]").forEach(i=>i.oninput=()=>{INF.man[i.dataset.infk]=+i.value.replace(/\D/g,"")||0});
+  const asig=(attr,campo)=>$("modalCont").querySelectorAll(`[data-${attr}]`).forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const ids=sel.dataset[attr].split(",");["np_notas","np_breves"].forEach(kk=>{const l=LS.get(kk,[]);let ch=false;l.forEach(n=>{if(ids.includes(n.id)){n[campo]=sel.value;ch=true}});if(ch)LS.set(kk,l)});toast("Guardado en sus notas");const y=$("modalCont").closest(".caja")?$("modalCont").closest(".caja").scrollTop:0;pintarInforme()});
+  asig("infprog","progInf");asig("infanio","anioEst");
+  $("infWord").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent="Creando…";try{await informeWord()}catch(e){console.error(e);toast("No se pudo crear el Word")}b.disabled=false;b.textContent="Descargar Word"}}
+async function informeWord(){await cargarJSZip();const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const buf=await (await fetch("informe-mensual.docx",{cache:"no-cache"})).arrayBuffer();const zip=await JSZip.loadAsync(buf);
+  const doc=new DOMParser().parseFromString(await zip.file("word/document.xml").async("string"),"application/xml");
+  const kids=(el,n)=>[...el.children].filter(e=>e.localName===n);
+  const run=(txt,sz)=>{const r=doc.createElementNS(W,"w:r");const pr=doc.createElementNS(W,"w:rPr");const f=doc.createElementNS(W,"w:rFonts");f.setAttributeNS(W,"w:ascii","Arial");f.setAttributeNS(W,"w:hAnsi","Arial");pr.appendChild(f);if(sz){const s1=doc.createElementNS(W,"w:sz");s1.setAttributeNS(W,"w:val",sz);pr.appendChild(s1)}r.appendChild(pr);const t=doc.createElementNS(W,"w:t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=txt;r.appendChild(t);return r};
+  const setCell=(tc,v)=>{if(!tc||!v)return;let p=kids(tc,"p")[0];if(!p){p=doc.createElementNS(W,"w:p");tc.appendChild(p)}kids(p,"r").forEach(r=>r.remove());let pPr=kids(p,"pPr")[0];if(!pPr){pPr=doc.createElementNS(W,"w:pPr");p.insertBefore(pPr,p.firstChild)}kids(pPr,"jc").forEach(x=>x.remove());const jc=doc.createElementNS(W,"w:jc");jc.setAttributeNS(W,"w:val","center");pPr.appendChild(jc);p.appendChild(run(String(v),"20"))};
+  const body=doc.getElementsByTagNameNS(W,"body")[0];const tbls=[...doc.getElementsByTagNameNS(W,"tbl")];
+  const filasT=t=>kids(t,"tr"),celdas=tr=>kids(tr,"tc");const c=INF.calc;
+  const dep=filasT(tbls[0]);PROG_INF.forEach(([,l])=>l.forEach(([r])=>{const cs=celdas(dep[r]);for(let i=1;i<=14;i++)setCell(cs[i],valInf(c,"d"+r+"_"+i,c.filas[r][i]))}));
+  const sv=filasT(tbls[1]);const izq=["prev","emoc","inter","fam","ajuste","decis","tiempo","autoc","refpsi","refext"],der=["prob","plan","matr","readm","transf","comite","facul","explo","vida","concen"];
+  izq.forEach((k,i)=>setCell(celdas(sv[i+1])[1],valInf(c,"s_"+k,c.serv[k])));der.forEach((k,i)=>setCell(celdas(sv[i+1])[3],valInf(c,"s_"+k,c.serv[k])));
+  const anc=(el,n)=>{for(let e=el.parentNode;e;e=e.parentNode)if(e.localName===n)return e;return null};
+  const sdts=[...body.getElementsByTagNameNS(W,"sdt")].filter(sd=>!sd.getElementsByTagNameNS(W,"sdt").length);const hechos=new Set();
+  for(const sd of sdts){const pp=anc(sd,"p")||sd.getElementsByTagNameNS(W,"p")[0];if(!pp)continue;const lab=pp.textContent;
+    const v=/^\s*Nombre/.test(lab)?INF.nombre:/^\s*Puesto/.test(lab)?INF.puesto:/^\s*Mes/.test(lab)?mesTexto(INF.mes):null;if(v===null)continue;const key=lab.slice(0,5);if(hechos.has(key))continue;hechos.add(key);
+    const pr=kids(sd,"sdtPr")[0];if(pr)kids(pr,"showingPlcHdr").forEach(x=>x.remove());const ct=kids(sd,"sdtContent")[0];if(!ct)continue;
+    const rs=[...ct.getElementsByTagNameNS(W,"r")];if(!rs.length)continue;rs.slice(1).forEach(r=>r.remove());const r0=rs[0];[...r0.getElementsByTagNameNS(W,"rStyle")].forEach(x=>x.remove());const t=r0.getElementsByTagNameNS(W,"t")[0];if(t)t.textContent=v||""}
+  zip.file("word/document.xml",new XMLSerializer().serializeToString(doc));
+  const out=await zip.generateAsync({type:"uint8array",compression:"DEFLATE"});
+  descargar(`Informe_Mensual_${mesTexto(INF.mes).replace(/\s+/g,"_")}.docx`,out,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");toast("Informe descargado")}
+$("btnInfOficial").onclick=abrirInformeOficial;
+
+// ===================== ATENCIÓN RÁPIDA (sin nota) =====================
+const EXTRA_INF=[["acomodo","Acomodo razonable (coordinación)"],["baja","Baja"],["cancel","Cancelación"]];
+function nomServ(k){const s=SERV_PLANO.find(x=>x.k===k);if(s)return s.n;const e=EXTRA_INF.find(x=>x[0]===k);return e?e[1]:""}
+function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+  const mods=[...$("modalidad").options].filter(o=>o.value!=="otra"&&o.value!=="gestion").map(o=>[o.value,o.textContent]);
+  $("modal").querySelector(".caja").classList.remove("caja-doc","caja-ehr");
+  $("modalCont").innerHTML=`<h3>Atención rápida</h3><p class="hint" style="margin:-4px 0 10px">Para interacciones cortas sin nota. Cuenta en el informe mensual y en el Resumen.</p>
+   <div class="ds-2"><div><label for="arFecha">Fecha</label><input type="date" id="arFecha" value="${isoDe(ahora)}"></div><div><label for="arHora">Hora</label><input type="time" id="arHora" value="${String(ahora.getHours()).padStart(2,"0")}:${String(ahora.getMinutes()).padStart(2,"0")}"></div></div>
+   <div class="ds-2"><div><label for="arNom">Estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNom" list="listaEst" autocomplete="off" placeholder="Nombre"></div><div><label for="arNum">ID <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNum" inputmode="numeric" autocomplete="off"></div></div>
+   <label for="arServ">Servicio</label><select id="arServ"><option value="">Escoger…</option>${SERV_INF.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(([k,n])=>opt(k,n)).join("")}</optgroup>`).join("")}<optgroup label="Otros del informe">${EXTRA_INF.map(([k,n])=>opt(k,n)).join("")}</optgroup></select>
+   <div id="arCatW" hidden><label for="arCat">Categoría del acomodo</label><select id="arCat">${opt("","Sin escoger")}${opt("fisico","Físico")}${opt("emocional","Emocional")}${opt("pea","PEA")}</select></div>
+   <div class="ds-2"><div><label for="arProg">Programa</label><select id="arProg"><option value="">Sin escoger</option>${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>opt(n,n)).join("")}</optgroup>`).join("")}</select></div><div><label for="arAnio">Año de estudio</label><select id="arAnio"><option value="">Sin escoger</option>${ANIOS_INF.map(([v,t])=>opt(v,t)).join("")}</select></div></div>
+   <label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select>
+   <div class="btns"><button type="button" class="btn" id="arOk">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;setTimeout(()=>$("arNom").focus(),50);
+  const llenar=()=>{const n={estudiante:$("arNom").value.trim(),numero:$("arNum").value.trim()};if(!n.estudiante&&!n.numero)return;const g=grupoDe(n.estudiante,n.numero);
+    if(g){if(!$("arNum").value&&g.numero)$("arNum").value=g.numero;if(!$("arNom").value&&g.nombre)$("arNom").value=g.nombre}
+    const inf=infoEstNota({...n,id:"_"});if(inf.prog&&!$("arProg").value)$("arProg").value=inf.prog;if(inf.anio&&!$("arAnio").value)$("arAnio").value=inf.anio};
+  $("arNom").addEventListener("change",llenar);$("arNum").addEventListener("change",llenar);
+  $("arServ").onchange=()=>{$("arCatW").hidden=$("arServ").value!=="acomodo"};
+  $("arOk").onclick=()=>{if(!$("arServ").value){toast("Escoge el servicio");$("arServ").focus();return}
+    const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:$("arServ").value,catAcom:$("arServ").value==="acomodo"?$("arCat").value:"",progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,creado:new Date().toISOString()};
+    const l=LS.get("np_breves",[]);l.push(b);if(!LS.set("np_breves",l)){toast("No se pudo guardar");return}cerrarModal();toast("Atención rápida guardada");try{renderResumenMes()}catch(e){}}}
+$("tRapida").addEventListener("click",modalRapida);
+// En Resumen: lista plegable de atenciones rápidas del mes
+(function(){const r0=renderResumenMes;renderResumenMes=function(){const r=r0.apply(this,arguments);try{pintarBreves()}catch(e){console.error(e)}return r}})();
+function pintarBreves(){let box=$("brevesMes");if(!box){box=document.createElement("details");box.id="brevesMes";box.className="dia-aten";$("resumenMes").after(box)}
+  const mes=$("mesRes").value;const l=LS.get("np_breves",[]).filter(b=>mes&&String(b.fecha).startsWith(mes)).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));
+  box.hidden=!l.length;const ab=box.open;
+  box.innerHTML=`<summary><span>Atenciones rápidas del mes</span><span class="dia-aten-n">${l.length}</span><span class="dia-aten-fl" aria-hidden="true">▾</span></summary>${l.map(b=>`<div class="dia-item"><span style="min-width:84px" class="hint">${esc(fechaCorta(b.fecha))}${b.hora?"<br>"+esc(horaTxt(b.hora)):""}</span><span style="flex:1"><b>${esc(b.estudiante||(b.numero?"ID "+b.numero:"Estudiante"))}</b> · ${esc(nomServ(b.servInf))}${b.progInf?` <span class="hint" style="display:inline;margin:0">· ${esc(b.progInf)}</span>`:""}</span><button type="button" class="ar-carp-x" data-brevex="${esc(b.id)}" aria-label="Borrar esta atención" title="Borrar" style="position:static;transform:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}`;box.open=ab;
+  box.onclick=e=>{const x=e.target.closest("[data-brevex]");if(!x)return;e.preventDefault();if(x.dataset.ok!=="1"){x.dataset.ok="1";x.innerHTML="¿Borrar?";x.style.width="auto";x.style.fontSize="12px";x.style.color="#B91C1C";return}LS.set("np_breves",LS.get("np_breves",[]).filter(b=>b.id!==x.dataset.brevex));toast("Atención borrada");pintarBreves()}}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
