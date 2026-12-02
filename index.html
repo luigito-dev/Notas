@@ -599,8 +599,13 @@ details[open]>summary .cfg-fl{transform:rotate(180deg)}
 .lista-ed>summary::-webkit-details-marker{display:none}
 .lista-ed>summary b{flex:1}
 .le-items{padding:0 12px}
-.le-it{display:flex;gap:6px;align-items:center;margin-bottom:6px}
-.le-it input{flex:1;min-height:42px}
+.le-it{display:flex;gap:2px 4px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.le-it input{flex:0 1 auto;width:auto;max-width:calc(100% - 44px);min-height:40px;field-sizing:content;min-width:8ch}
+.le-it .le-x{min-width:32px;min-height:36px}
+.le-of{display:inline-flex;align-items:center;gap:10px;margin-left:10px;font-size:13px;flex-wrap:wrap}
+.le-of .btn-link{font-size:13px;padding:0;min-height:0}
+.le-ofok{color:#166534;background:#ECFDF3;border:1px solid #BBE5C8;border-radius:999px;padding:2px 10px;font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-rojo{color:#B91C1C!important}
 .le-x{background:none;border:0;color:var(--muted);font-size:16px;min-width:40px;min-height:40px;cursor:pointer}
 .le-nuevo,.nueva-lista{display:flex;gap:8px;padding:4px 12px 0}
 .nueva-lista{padding:8px 0 0}
@@ -713,7 +718,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .fm-est{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
 .fm-sec{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 0 2px}
 .doc-tpl{font-size:11px;font-weight:700;background:#DCFCE7;color:#15803D;border-radius:6px;padding:2px 7px}
-.doc-tpl[hidden]{display:none}
+.doc-tpl,.doc-tpl[hidden]{display:none!important}
 .exp-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .exp-fila{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
 .exp-fila .ext{background:#FEE2E2;color:#B91C1C;font-weight:800;font-size:10.5px;border-radius:6px;padding:4px 6px}
@@ -966,6 +971,41 @@ body.vs-abierto{overflow:hidden}
 .frases-pop button small{display:block;color:#6B7280;font-size:12px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .frases-pop button:hover,.frases-pop button:focus{background:#F1F4F9}
 .frases-pop .fp-ed{border-top:1px solid #E5E7EB;color:var(--acento,#062253);font-weight:600}
+
+/* ===== Archivos en carpetas y expediente ===== */
+.ar-barra{display:flex;gap:8px;margin:0 0 12px}.ar-barra input{flex:1;min-height:40px}.ar-barra .btn{white-space:nowrap}
+.ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ar-carp{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #DDE3EC;border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
+.ar-carp:hover{border-color:#9CB3D6;background:#F8FAFD}
+.ar-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;background:#EAF1FB;color:#2B5DA8;flex:none}
+.ar-ct{min-width:0;display:flex;flex-direction:column}.ar-ct b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar-ct span{font-size:12px;color:#6B7280}
+.ar-cab{display:flex;align-items:center;gap:12px;margin:2px 0 4px}.ar-tit{display:block;font-size:18px;overflow-wrap:anywhere}
+.ar-lista{border:1px solid #E3E8EF;border-radius:10px;overflow:hidden;background:#fff}
+.ar-lista .vacío{padding:18px 14px}
+.ar-fila{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid #EEF1F5;flex-wrap:wrap}.ar-fila:first-child{border-top:0}
+.ar-ext{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#334155;background:#F1F4F8;border:1px solid #E2E8F0;border-radius:5px;padding:5px 0;width:44px;text-align:center;flex:none}
+.ar-nom{flex:1 1 200px;min-width:0;cursor:pointer}.ar-nom b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar-nom span{font-size:12px;color:#6B7280}
+.ar-acc{display:flex;gap:4px;margin-left:auto}
+.ar-b{background:none;border:1px solid transparent;border-radius:6px;padding:5px 9px;font:inherit;font-size:13px;font-weight:600;color:#1D4F91;cursor:pointer}.ar-b:hover{background:#EEF3FA}.ar-rojo{color:#B91C1C}
+.xp-cab{display:flex;gap:14px;align-items:center;margin:0 0 12px}
+.xp-av .av-ic,.xp-av>*{width:56px!important;height:56px!important;border-radius:50%}.xp-av svg{width:30px;height:30px}
+.xp-eti{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6B7280;font-weight:600}
+.xp-cab h2{margin:2px 0 4px!important;font-size:21px}
+.xp-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:#475569}
+.xp-datos{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #E3E8EF;border-radius:10px;background:#F9FBFD;margin:0 0 12px}
+.xp-datos>div{padding:10px 12px;border-left:1px solid #E3E8EF;display:flex;flex-direction:column}.xp-datos>div:first-child{border-left:0}
+.xp-datos b{font-size:16px;color:#0F172A}.xp-datos span{font-size:11.5px;color:#6B7280}
+@media(max-width:560px){.xp-datos{grid-template-columns:repeat(2,1fr)}.xp-datos>div:nth-child(3){border-left:0}.xp-datos>div:nth-child(n+3){border-top:1px solid #E3E8EF}}
+.xp-tabs{display:flex;gap:0;border-bottom:1px solid #E3E8EF;margin:8px 0 12px}
+.xp-tabs{overflow-x:auto}.xp-tabs button{white-space:nowrap;flex:none;background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;font:inherit;font-size:14px;font-weight:600;color:#64748B;cursor:pointer;margin-bottom:-1px}
+.xp-tabs button.act{color:#0B3B7A;border-bottom-color:#0B3B7A}
+.xp-nota{border:1px solid #E3E8EF;border-radius:10px;background:#fff;margin:0 0 8px}
+.xp-nota summary{display:flex;align-items:center;gap:14px;padding:10px 14px;cursor:pointer;list-style:none}.xp-nota summary::-webkit-details-marker{display:none}
+.xp-f{display:flex;flex-direction:column;min-width:86px;font-size:12px;color:#6B7280}.xp-f b{font-size:13.5px;color:#0F172A}
+.xp-t{flex:1;min-width:0;display:flex;flex-direction:column}.xp-t b{font-size:14px;color:#0F172A!important}.xp-t span{font-size:12px;color:#6B7280}
+.xp-fl{color:#94A3B8;transition:transform .15s}.xp-nota[open] .xp-fl{transform:rotate(180deg)}
+.xp-cuerpo{padding:0 14px 4px;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;white-space:pre-wrap;color:#1F2937;border-top:1px solid #EEF1F5;padding-top:10px}
+.xp-nota .btns{padding:0 14px 8px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -980,7 +1020,7 @@ body.vs-abierto{overflow:hidden}
     <button data-tab="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13h.01M12 13h.01M16.5 13h.01M7.5 17h.01M12 17h.01M16.5 17h.01" stroke-width="3"/></svg>Calendario</button>
     <button data-tab="documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="18" rx="2"/><path d="M9 3.5h6v3H9zM8.5 11l1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3M15 12h1.5M15 17.5h1.5"/></svg>Documentos</button>
     <button data-tab="resumen"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="11" width="4.5" height="10" rx="1"/><rect x="9.75" y="4" width="4.5" height="17" rx="1"/><rect x="16.5" y="8" width="4.5" height="13" rx="1"/></svg>Resumen</button>
-    <button data-tab="carpetas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/><circle cx="17.5" cy="9" r="3"/><path d="M17.5 13.5c3 0 5.5 2 5.5 5.5h-5c0-2-.7-4-2.3-5.2.6-.2 1.2-.3 1.8-.3z"/></svg>Estudiantes</button>
+    <button data-tab="carpetas"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M1.5 20c0-4 3.4-6.5 7.5-6.5s7.5 2.5 7.5 6.5z"/><circle cx="17.5" cy="9" r="3"/><path d="M17.5 13.5c3 0 5.5 2 5.5 5.5h-5c0-2-.7-4-2.3-5.2.6-.2 1.2-.3 1.8-.3z"/></svg>Expedientes</button>
     <button data-tab="plantillas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Plantillas</button>
     <button data-tab="archivos"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>Archivos</button>
     <button data-tab="config"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>Configuración</button>
@@ -1149,11 +1189,11 @@ body.vs-abierto{overflow:hidden}
 <section class="tab" id="tab-documentos">
 <div class="card">
   <h2>Lista de cotejo por gestión</h2>
-  <div class="hint" style="margin-top:-6px">Marca lo que falta, o toca <b>Llenar y firmar</b> en un documento para crearlo, firmarlo y guardarlo en el expediente digital del estudiante.</div>
+  <div class="hint" style="margin-top:-6px">Marca lo que el estudiante ya entregó. Lo que quede sin marcar es lo que falta. Toca <b>Llenar y firmar</b> para crear un documento y guardarlo en su expediente.</div>
   <div class="doc-est"><div><label for="docEst">Estudiante</label><input id="docEst" list="listaEst" autocomplete="off" placeholder="Nombre del estudiante"></div><div><label for="docId">ID</label><input id="docId" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div></div>
   <div class="doc-tabs" id="docTabs" role="tablist" aria-label="Gestión"></div>
   <div id="docLista"></div>
-  <div class="btns"><button class="btn" id="docANota">Añadir lo que falta a la nota</button><button class="btn sec" id="docLimpiar">Desmarcar todo</button></div>
+  <div class="btns"><button class="btn" id="docANota">Añadir a la nota</button><button class="btn sec" id="docLimpiar">Desmarcar todo</button></div>
 </div>
 <div class="card" id="docExp"></div>
 <div class="btns" style="margin:0 4px"><button class="btn-link" id="irEditarListas">Editar estas listas en Configuración</button></div>
@@ -1187,8 +1227,8 @@ body.vs-abierto{overflow:hidden}
 
 <!-- ============ ARCHIVOS ============ -->
 <section class="tab" id="tab-archivos">
-  <div class="card"><h2><svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>Archivos adjuntos</h2>
-    <div class="hint" style="margin-top:-6px">Guardados solo en este equipo. Si usas contraseña, también quedan protegidos.</div>
+  <div class="card"><h2><svg viewBox="0 0 24 24" fill="currentColor" width="26" height="26" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>Archivos</h2>
+    <div class="hint" style="margin-top:-6px">Organizados en carpetas. Guardados solo en este equipo; si usas contraseña, también quedan protegidos.</div>
     <div id="listaArchivos" style="margin-top:10px"></div>
   </div>
 </section>
@@ -1227,7 +1267,7 @@ body.vs-abierto{overflow:hidden}
 <!-- ============ CARPETAS ============ -->
 <section class="tab" id="tab-carpetas">
   <div class="card" id="carpLista">
-    <h2>Carpetas por estudiante</h2>
+    <h2>Expedientes de estudiantes</h2><div class="hint" style="margin-top:-6px">Cada estudiante tiene su expediente con sus notas, documentos y archivos.</div>
     <label>Buscar estudiante</label><input id="buscarEst" placeholder="Nombre o número">
     <label class="filtro-prior"><input type="checkbox" id="soloPriorEst"> Solo prioritarios ★</label>
     <div class="hint" id="conteoEst"></div>
@@ -1302,7 +1342,7 @@ body.vs-abierto{overflow:hidden}
   <div class="hint" style="margin-top:2px">Te sugiere tu nota corregida y en un párrafo más fluido, con el modelo que escojas en «Formato de la nota». Cuando está activa, la encuentras en <b>Más acciones → Revisar redacción</b>. Siempre puedes volver a tu texto.</div>
 </div></details>
 <details class="cfg-sec" id="secListas"><summary><span class="cfg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10l1.5 1.5L13 9M9 16h6"/></svg></span><span class="cfg-tit">Listas de documentos<small id="secListasSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
-<div class="hint" style="margin-top:0">Lo que el estudiante debe traer o completar en cada gestión. Se usan en la página Documentos.</div><div id="listasEd"></div><div class="nueva-lista"><input id="nuevaListaNom" placeholder="Nueva gestión, ej. Readmisión"><button type="button" class="btn sec" id="btnNuevaLista">+ Crear</button></div>
+<div class="hint" style="margin-top:0">Lo que el estudiante debe traer o completar en cada gestión. Se usan en la página Documentos. Si tienes el formulario oficial de un documento (PDF o foto), súbelo aquí y se usará al tocar <b>Llenar y firmar</b>.</div><div id="listasEd"></div><div class="nueva-lista"><input id="nuevaListaNom" placeholder="Nueva gestión, ej. Readmisión"><button type="button" class="btn sec" id="btnNuevaLista">+ Crear</button></div>
 </div></details>
 <details class="cfg-sec" id="secColor"><summary><span class="cfg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2a3 3 0 0 0 3-3"/></svg></span><span class="cfg-tit">Apariencia y color<small id="secColorSub"></small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo">
 <div class="cfg-sub">Modo</div><div class="apariencia colores" id="apariencia"></div><div class="cfg-sub">Color</div><div class="colores" id="colores"></div>
@@ -1467,7 +1507,7 @@ const $ = id => document.getElementById(id);
 const sinAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 // Notas cifradas con contraseña (AES-GCM). Si hay contraseña, las notas solo existen descifradas en memoria.
 const CIFRA={activa:false,clave:null,cache:null,cola:Promise.resolve()};
-const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma"]; // lo que queda protegido con la contraseña
+const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma","np_carpetas"]; // lo que queda protegido con la contraseña
 try{CIFRA.activa=!!localStorage.getItem("np_lock")}catch(e){}
 const LS = {
   get(k,d){
@@ -2057,8 +2097,14 @@ function notasDelMes(){
   const m=$("mesRes").value;if(!m)return[];
   return LS.get("np_notas",[]).filter(n=>(n.fecha||"").startsWith(m)).sort((a,b)=>ordenNota(a).localeCompare(ordenNota(b)));
 }
+const TEMAS_CORTOS=[[/baja (parcial|total)|\bbaja\b/,"Baja"],[/readmisi/,"Readmisión"],[/matr[ií]cula|matricul/,"Matrícula"],[/asistencia econ|beca|pell|fafsa|ayuda econ/,"Asistencia económica"],[/acomodo/,"Acomodo razonable"],[/plan de estudio|curr[ií]culo|secuencia/,"Plan de estudios"],[/probatori|progreso acad[eé]mico|sap\b/,"Progreso académico"],[/calificaci|nota final|\bnotas? del curso|incompleto/,"Calificaciones"],[/horario|selecci[oó]n de cursos|cursos? (para|del) (pr[oó]ximo|siguiente)/,"Selección de cursos"],[/graduaci|grad[uú]a/,"Graduación"],[/transferencia|convalidaci/,"Transferencia o convalidación"],[/manejo del tiempo|organizaci[oó]n del tiempo/,"Manejo del tiempo"],[/t[eé]cnicas de estudio|h[aá]bitos de estudio/,"Técnicas de estudio"],[/referi/,"Referido"],[/carrera|vocaci|empleo|internado|pr[aá]ctica/,"Orientación de carrera"],[/ansiedad|estr[eé]s|emocional|personal|familiar/,"Consejería personal"],[/documento|certificaci|carta|formulario/,"Documentos o certificaciones"],[/orientaci[oó]n acad|orient[eé]/,"Orientación académica"]];
+function temaCorto(n){if(n.privada)return "Nota privada";const t=sinAcento([n.tipoLabel||"",n.nota||"",n.cuerpo||""].join(" ").toLowerCase());
+  const out=[];for(const [re,nom] of TEMAS_CORTOS){if(re.test(t)&&!out.includes(nom))out.push(nom);if(out.length===2)break}
+  if(out.length)return out.join(" · ");
+  if(n.tipoLabel&&!/atenci[oó]n al estudiante/i.test(n.tipoLabel))return n.tipoLabel;
+  return "Atención al estudiante"}
 function primeraLinea(n){const l=lineasDe(n.nota||"")[0]||"";return l.charAt(0).toUpperCase()+l.slice(1)}
-function filasMes(){return notasDelMes().map(n=>[n.fecha?new Date(n.fecha+"T12:00").toLocaleDateString("es-PR"):"",n.hora?horaTxt(n.hora):"",n.horaFin?horaTxt(n.horaFin):"",duracionMin(n)??"",n.estudiante||"",n.numero||"",modTxt(n)||"",n.tipoLabel||"",n.privada?"(Nota privada)":primeraLinea(n)])}
+function filasMes(){return notasDelMes().map(n=>[n.fecha?new Date(n.fecha+"T12:00").toLocaleDateString("es-PR"):"",n.hora?horaTxt(n.hora):"",n.horaFin?horaTxt(n.horaFin):"",duracionMin(n)??"",n.estudiante||"",n.numero||"",modTxt(n)||"",n.tipoLabel||"",temaCorto(n)])}
 const COLS_MES=["Fecha","Inicio","Fin","Duración (min)","Estudiante","ID","Modalidad","Gestión","Lo trabajado"];
 function renderResumenMes(){
   const l=notasDelMes(),f=filasMes();
@@ -2536,8 +2582,9 @@ function abrirCarpeta(gid){
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
   $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
   $("plantCarp").onclick=()=>plantillaNotasWord(g.nombre,g.numero,g.notas);
-  $("wordCarp").onclick=()=>descargar(`Expediente_${(g.nombre||g.numero||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`,"\ufeff"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}h3{color:#0053a5;font-size:12pt;border-bottom:1px solid #0053a5}p{text-align:justify;line-height:1.5}</style></head><body>${htmlExpediente(g)}</body></html>`,"application/msword");
+  $("wordCarp").onclick=()=>expedienteWord(g);
 }
+function expedienteWord(g){descargar(`Expediente_${(g.nombre||g.numero||"estudiante").replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}.doc`,"\ufeff"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:'Times New Roman';font-size:12pt}.enc{text-align:center}.enc b{color:#0053a5}table{border-collapse:collapse;width:100%}td{border:1px solid #999;padding:4px 8px}td:first-child{width:30%;font-weight:bold;background:#f0f0f0}h3{color:#0053a5;font-size:12pt;border-bottom:1px solid #0053a5}p{text-align:justify;line-height:1.5}</style></head><body>${htmlExpediente(g)}</body></html>`,"application/msword")}
 function htmlExpediente(g){
   const filas=[["Estudiante",g.nombre||""],["Núm. de estudiante",g.numero||""],["Programa",g.programa||""],["Total de notas",String(g.notas.length)]];
   return `<div class="enc"><b>EXPEDIENTE DE NOTAS DE PROGRESO</b></div>
@@ -2768,7 +2815,7 @@ document.querySelector(".vista-sel").addEventListener("click",e=>{const b=e.targ
   document.querySelectorAll(".vista-sel button").forEach(x=>x.classList.toggle("act",x===b));
   const g=b.dataset.vista==="grupos";$("misNotasCard").hidden=g;$("grupoCard").hidden=!g;if(g)render();else renderInicio()});
 document.querySelector("[data-mas]").addEventListener("click",e=>{e.stopPropagation();
-  const it=[["resumen","Resumen"],["documentos","Documentos"],["carpetas","Estudiantes"],["plantillas","Plantillas"],["archivos","Archivos"],["config","Configuración"],["ayuda","Ayuda"]];
+  const it=[["resumen","Resumen"],["documentos","Documentos"],["carpetas","Expedientes"],["plantillas","Plantillas"],["archivos","Archivos"],["config","Configuración"],["ayuda","Ayuda"]];
   $("modalCont").innerHTML=`<h3>Más</h3><div class="mas-lista">${it.map(([k,n])=>`<button data-irtab="${k}">${document.querySelector(`nav button[data-tab="${k}"] svg`).outerHTML}${n}</button>`).join("")}</div>`;$("modal").hidden=false});
 $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){INI.cat=b.dataset.cat;renderInicio()}});
 $("chipDiaWrap").addEventListener("click",e=>{if(e.target.closest("[data-quitardia]")){INI.dia=null;CAL.sel=null;renderInicio();renderCalMini()}});
@@ -3015,7 +3062,7 @@ if(cfg.diseno!==3){cfg.tema="pupr";cfg.modo="claro";cfg.diseno=3;LS.set("np_cfg"
 
 
 // ================== INICIO ==================
-const TITULOS={nueva:"",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",documentos:"Documentos",carpetas:"Estudiantes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
+const TITULOS={nueva:"",historial:"Mis Notas",calendario:"Calendario",resumen:"Resumen",documentos:"Documentos",carpetas:"Expedientes",plantillas:"Plantillas",archivos:"Archivos",config:"Configuración",ayuda:"Ayuda"};
 function encabezadoDe(t){
   const h=document.querySelector(".encabezado h1"),sub=document.querySelector(".encabezado .sub"),ra=document.querySelector(".encabezado .subraya");
   if(t==="inicio"){h.innerHTML='¡Hola, <span id="saludoNombre" role="button" tabindex="0" title="Toca para escribir tu nombre"></span>!';renderPerfil();sub.hidden=false;ra.style.display=""}
@@ -3379,13 +3426,19 @@ let DOC_T=null;
 function renderDocs(){const L=listasDoc(),ks=Object.keys(L);if(!ks.length){$("docTabs").innerHTML="";$("docLista").innerHTML='<div class="vacío">No hay listas. Créalas abajo.</div>';return}
   if(!DOC_T||!L[DOC_T])DOC_T=ks[0];
   $("docTabs").innerHTML=ks.map(k=>`<button type="button" class="chip${k===DOC_T?" act":""}" role="tab" aria-selected="${k===DOC_T}" data-doct="${esc(k)}">${esc((TIPO_NOM[k]||k).charAt(0).toUpperCase()+(TIPO_NOM[k]||k).slice(1))}</button>`).join("");
-  $("docLista").innerHTML=L[DOC_T].map((x,i)=>`<div class="doc-fila"><label class="ld-it"><input type="checkbox" data-ld="${i}"><span>${esc(x)} <button type="button" class="doc-llenar" data-docform="${i}">Llenar y firmar</button> <span class="doc-tpl" data-tplde="${esc(x)}" hidden>Oficial</span></span></label></div>`).join("")+'<div class="hint" style="margin:8px 0 0">Marca lo que <b>falta</b> por entregar.</div>';marcarPlantillas();renderExpediente()}
+  $("docLista").innerHTML=L[DOC_T].map((x,i)=>`<div class="doc-fila"><label class="ld-it"><input type="checkbox" data-ld="${i}"><span>${esc(x)} <button type="button" class="doc-llenar" data-docform="${i}">Llenar y firmar</button> <span class="doc-tpl" data-tplde="${esc(x)}" hidden>Oficial</span></span></label></div>`).join("")+'<div class="hint" style="margin:8px 0 0"><span id="docCuenta"></span></div>';marcarPlantillas();renderExpediente()}
 document.addEventListener("click",e=>{if(!e.target.closest)return;
   const t=e.target.closest("[data-doct]");if(t){DOC_T=t.dataset.doct;renderDocs();return}
-  if(e.target.closest("#docLimpiar")){document.querySelectorAll("#docLista [data-ld]").forEach(x=>x.checked=false);return}
-  if(e.target.closest("#docANota")){const l=listasDoc()[DOC_T]||[];const sel=[...document.querySelectorAll("#docLista [data-ld]:checked")].map(x=>{const v=l[+x.dataset.ld];return v.charAt(0).toLowerCase()+v.slice(1)});
-    if(!sel.length){toast("Marca primero lo que falta entregar");return}
-    const txt="entregará "+(sel.length>1?sel.slice(0,-1).join(", ")+" y "+sel[sel.length-1]:sel[0]);const ta=$("nota");ta.value=ta.value.replace(/\s*$/,"")+(ta.value.trim()?"\n":"")+txt+"\n";ta.dispatchEvent(new Event("input",{bubbles:true}));irTab("nueva");toast("Añadido a lo trabajado de la nota")}});
+  if(e.target.closest("#docLimpiar")){document.querySelectorAll("#docLista [data-ld]").forEach(x=>x.checked=false);cuentaDocs();return}
+  if(e.target.closest("#docANota")){const l=listasDoc()[DOC_T]||[];const min=v=>v.charAt(0).toLowerCase()+v.slice(1);
+    const cajas=[...document.querySelectorAll("#docLista [data-ld]")];const ya=cajas.filter(x=>x.checked).map(x=>min(l[+x.dataset.ld])),falta=cajas.filter(x=>!x.checked).map(x=>min(l[+x.dataset.ld]));
+    const y=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a[a.length-1]:a[0];
+    const partes=[];if(ya.length)partes.push("entregó "+y(ya));if(falta.length)partes.push((ya.length?"falta por entregar ":"entregará ")+y(falta));
+    const txt=partes.join("; ");const ta=$("nota");ta.value=ta.value.replace(/\s*$/,"")+(ta.value.trim()?"\n":"")+txt+"\n";ta.dispatchEvent(new Event("input",{bubbles:true}));irTab("nueva");toast("Añadido a la nota")}});
+function cuentaDocs(){const c=[...document.querySelectorAll("#docLista [data-ld]")],n=c.filter(x=>x.checked).length,el=$("docCuenta");if(!el)return;
+  el.innerHTML=c.length?(n===c.length?"<b>Completo:</b> entregó todo.":`Entregados: <b>${n} de ${c.length}</b>. Faltan ${c.length-n}.`):""}
+document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("#docLista [data-ld]"))cuentaDocs()});
+const _rDocs=renderDocs;renderDocs=function(){const r=_rDocs.apply(this,arguments);try{cuentaDocs()}catch(e){}return r};
 // editar listas en Plantillas
 function listasATexto(o){return Object.entries(o).map(([k,v])=>`${TIPO_NOM[k]||k}: ${v.join("; ")}`).join("\n")}
 function textoAListas(t){const inv=Object.fromEntries(Object.entries(TIPO_NOM).map(([k,v])=>[sinAcento(v),k]));const o={};t.split("\n").forEach(l=>{const m=l.split(":");if(m.length<2)return;const k=inv[sinAcento(m[0].trim().toLowerCase())]||sinAcento(m[0].trim().toLowerCase());const it=m.slice(1).join(":").split(";").map(x=>x.trim()).filter(Boolean);if(it.length)o[k]=it});return o}
@@ -3398,11 +3451,22 @@ function nomLista(k){const n=TIPO_NOM[k]||k;return n.charAt(0).toUpperCase()+n.s
 function guardarListas(L,msg){LS.set("np_listasDoc",L);try{renderDocs()}catch(e){}if(msg)toast(msg)}
 function renderListasEd(){const el=$("listasEd");if(!el)return;const L=listasDoc(),abiertas=new Set([...el.querySelectorAll("details[open]")].map(d=>d.dataset.k));
   el.innerHTML=Object.entries(L).map(([k,v])=>`<details class="lista-ed" data-k="${esc(k)}"${abiertas.has(k)?" open":""}><summary><b>${esc(nomLista(k))}</b><span class="hint" style="margin:0">${v.length} ${v.length===1?"documento":"documentos"}</span><span class="cfg-fl" aria-hidden="true">▾</span></summary>
-   <div class="le-items">${v.map((x,i)=>`<div class="le-it"><input value="${esc(x)}" data-leed="${i}" aria-label="Documento ${i+1}"><button type="button" class="le-x" data-lequitar="${i}" aria-label="Quitar ${esc(x)}">✕</button></div>`).join("")}</div>
+   <div class="le-items">${v.map((x,i)=>`<div class="le-it"><input value="${esc(x)}" data-leed="${i}" aria-label="Documento ${i+1}" size="${Math.max(8,x.length+1)}"><button type="button" class="le-x" data-lequitar="${i}" aria-label="Quitar ${esc(x)}" title="Quitar">✕</button><span class="le-of" data-leof="${esc(x)}"></span></div>`).join("")}</div>
    <div class="le-nuevo"><input placeholder="Añadir documento" data-lenuevo aria-label="Nuevo documento para ${esc(nomLista(k))}"><button type="button" class="btn sec" data-leadd>+ Añadir</button></div>
    <button type="button" class="btn-link le-borrar" data-leborrar>Eliminar la lista "${esc(nomLista(k))}"</button></details>`).join("")||'<div class="vacío">No hay listas todavía.</div>';
-  const n=Object.keys(L).length;$("secListasSub").textContent=n+" "+(n===1?"lista":"listas")}
+  const n=Object.keys(L).length;$("secListasSub").textContent=n+" "+(n===1?"lista":"listas");pintarOficiales()}
+async function pintarOficiales(){const todos=await adjTodos();for(const sp of document.querySelectorAll("#listasEd [data-leof]")){const it=sp.dataset.leof;const r=todos.find(t=>t.notaId===clavePlantilla(it));const m=r?(await adjMeta(r))||{}:{};
+  sp.innerHTML=r?`<button type="button" class="btn-link" data-ofver="${r.id}" title="${esc(m.nombre||"")}">Ver oficial</button><button type="button" class="btn-link" data-ofsubir>Cambiar</button><button type="button" class="btn-link le-rojo" data-ofquitar="${r.id}">Quitar</button>`:`<button type="button" class="btn-link" data-ofsubir>Subir documento oficial</button>`}}
+(function(){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,image/*";inp.hidden=true;inp.id="leOfIn";document.body.appendChild(inp);let item="";
+  $("listasEd").addEventListener("click",async e=>{const sp=e.target.closest("[data-leof]");if(!sp)return;item=sp.dataset.leof;
+    if(e.target.closest("[data-ofsubir]")){inp.click();return}
+    const v=e.target.closest("[data-ofver]");if(v){try{verAdjunto(+v.dataset.ofver||v.dataset.ofver)}catch(x){}return}
+    const q=e.target.closest("[data-ofquitar]");if(q){if(q.dataset.ok!=="1"){q.dataset.ok="1";q.textContent="Toca otra vez";return}await adjBorrar(+q.dataset.ofquitar||q.dataset.ofquitar);toast("Documento oficial quitado");pintarOficiales();try{renderDocs()}catch(x){}}});
+  inp.addEventListener("change",async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f||!item)return;if(!/pdf$|^image\//i.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name)){toast("Escoge un PDF o una foto");return}
+    const vieja=await plantillaDe(item);if(vieja)await adjBorrar(vieja.id);await adjGuardar(f,clavePlantilla(item));toast("Documento oficial guardado para «"+item+"»");pintarOficiales();try{renderDocs()}catch(x){}});
+})();
 $("listasEd").addEventListener("change",e=>{const inp=e.target.closest("[data-leed]");if(!inp)return;const k=inp.closest(".lista-ed").dataset.k,L=listasDoc();const v=inp.value.trim();if(!v){toast("Escribe el documento o tócale ✕ para quitarlo");return}L[k][+inp.dataset.leed]=v;guardarListas(L,"Guardado")});
+$("listasEd").addEventListener("input",e=>{const i=e.target.closest("[data-leed]");if(i)i.size=Math.max(8,i.value.length+1)});
 $("listasEd").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("[data-lenuevo]")){e.preventDefault();e.target.closest(".lista-ed").querySelector("[data-leadd]").click()}});
 $("listasEd").addEventListener("click",e=>{const d=e.target.closest(".lista-ed");if(!d)return;const k=d.dataset.k,L=listasDoc();
   const q=e.target.closest("[data-lequitar]");if(q){L[k].splice(+q.dataset.lequitar,1);guardarListas(L,"Documento quitado");renderListasEd();return}
@@ -3597,7 +3661,7 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
   const pre=n=>{const t=sinAcento(n.toLowerCase());if(/numero|num\b|\bid\b|matricula|student id|no\. de/.test(t))return e.num;if(/nombre|name|estudiante/.test(t))return e.nombre;if(/fecha|date/.test(t))return fechaCorta(isoDe(new Date()));if(/consejer|counsel/.test(t))return cfg.nombre||"";return ""};
   const tplM=tpl?await adjMeta(tpl):null;
   $("modalCont").innerHTML=`<div class="hj-barra"><b>${esc(item)}</b></div>
-  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el documento oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label><div class="btns" style="margin:4px 0 0"><button type="button" class="btn-link" id="fmCambiar">Cambiar documento oficial</button><button type="button" class="btn-link" id="fmQuitarTpl" style="color:#B91C1C">Quitar documento oficial</button></div>`:`<div class="hj-links"><button type="button" class="btn-link" id="fmBlanco">En blanco (PDF)</button><button type="button" class="btn-link" id="fmBlancoW">En blanco (Word)</button><button type="button" class="btn-link" id="fmSubir">Subir el oficial (PDF o foto)</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf,image/*" hidden></div>
+  <div class="fm-fuente">${tpl?`<label class="chk"><input type="radio" name="fmFuente" value="oficial" checked> Usar el documento oficial <span class="hint" style="margin:0">(${esc(tplM?tplM.nombre:"")})</span></label><label class="chk"><input type="radio" name="fmFuente" value="app"> Usar el formulario de la app</label>`:`<div class="hj-links"><button type="button" class="btn-link" id="fmBlanco">En blanco (PDF)</button><button type="button" class="btn-link" id="fmBlancoW">En blanco (Word)</button></div>`}<input type="file" id="fmTplIn" accept="application/pdf,image/*" hidden></div>
   <div class="hoja">
    ${cfg.oficina?`<div class="hj-ofi">${esc(String(cfg.oficina).toUpperCase())}</div>`:""}<div class="hj-tit">${esc(FD.t.toUpperCase())}</div>
    <div class="hj-2"><label class="hj-l"><span>Nombre:</span><input id="fmNom" list="listaEst" autocomplete="off" value="${esc(e.nombre||"")}"></label><label class="hj-l"><span>Número de estudiante:</span><input id="fmNum" inputmode="numeric" autocomplete="off" value="${esc(e.num||"")}"></label></div>
@@ -4135,6 +4199,108 @@ function fraseEnHoja(i){
   }
   ed.dispatchEvent(new Event("input",{bubbles:true}));try{actualizarPanel()}catch(e){}
 }
+
+// ===================== EXPEDIENTES Y CARPETAS DE ARCHIVOS =====================
+function clavePropia(nombre,num){const g=grupoDe(nombre,num);if(g)return "exp:"+(normNum(g.numero)||normNom(g.nombre));return claveExp(nombre,num)}
+function grupoDeClave(k){const s=String(k||"").replace(/^exp:/,"");if(!s)return null;return grupos().find(g=>g.nums.has(s)||g.noms.has(s))||null}
+function carpetasReg(){return LS.get("np_carpetas",[])}
+async function carpetasArchivos(){
+  const notas=new Map(LS.get("np_notas",[]).map(n=>[n.id,n]));const gs=grupos();const M=new Map();
+  const canon=k=>{if(!k||!k.startsWith("exp:"))return k;const s=k.slice(4);const g=gs.find(g=>g.nums.has(s)||g.noms.has(s));return g?"exp:"+(normNum(g.numero)||normNom(g.nombre)):k};
+  const add=(k,nombre,num)=>{k=canon(k);if(!M.has(k)){const g=k.startsWith("exp:")?gs.find(g=>g.nums.has(k.slice(4))||g.noms.has(k.slice(4))):null;M.set(k,{k,nombre:(g&&g.nombre)||nombre||"",num:(g&&g.numero)||num||"",g,files:[]})}else{const c=M.get(k);if(!c.nombre&&nombre)c.nombre=nombre;if(!c.num&&num)c.num=num}return M.get(k)};
+  carpetasReg().forEach(c=>add(c.k,c.nombre,c.num));
+  for(const r of (await adjTodos()).slice().reverse()){const id=String(r.notaId||"");if(id.startsWith("plantilla:"))continue;const m=await adjMeta(r);if(!m)continue;
+    if(id.startsWith("exp:")){add(id).files.push({r,m,origen:"",propio:true});continue}
+    const n=notas.get(r.notaId);const k=n?claveExp(n.estudiante,n.numero):"";
+    if(k)add(k,n.estudiante,n.numero).files.push({r,m,origen:"Nota del "+fechaCorta(n.fecha),nota:n.id});
+    else add("__sin","Sin carpeta").files.push({r,m,origen:n?"Nota del "+fechaCorta(n.fecha):"",nota:n&&n.id});}
+  M.forEach(c=>{if(!c.nombre)c.nombre=c.k==="__sin"?"Sin carpeta":c.k.replace(/^exp:/,"")});
+  return [...M.values()].sort((a,b)=>a.k==="__sin"?1:b.k==="__sin"?-1:a.nombre.localeCompare(b.nombre,"es"));
+}
+const ICO_CARP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>';
+function extEt(m){return /^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)||/\.pdf$/i.test(m.nombre)?"PDF":/word|\.docx?$/i.test(m.tipo+m.nombre)?"WORD":(extDe(m.nombre)||"ARCH").toUpperCase().slice(0,4)}
+function filaArchivo(f,opc){const m=f.m;return `<div class="ar-fila"><span class="ar-ext">${esc(extEt(m))}</span><div class="ar-nom" data-vsver="${esc(f.r.id)}"><b title="${esc(m.nombre)}">${esc(m.nombre)}</b><span>${[m.fecha?fechaCorta(String(m.fecha).slice(0,10)):"",tamTxt(m.tam),f.origen].filter(Boolean).map(esc).join(" · ")}</span></div>
+  <div class="ar-acc"><button type="button" class="ar-b" data-vsver="${esc(f.r.id)}">Ver</button><button type="button" class="ar-b" data-expbajar="${esc(f.r.id)}">Descargar</button>${f.nota&&(!opc||!opc.sinNota)?`<button type="button" class="ar-b" data-arnota="${esc(f.nota)}">Nota</button>`:""}${f.propio?`<button type="button" class="ar-b ar-rojo" data-arborrar="${esc(f.r.id)}">Borrar</button>`:""}</div></div>`}
+let CARP_ACT=null;
+renderArchivos=async function(){
+  const el=$("listaArchivos");if(!el)return;const cs=await carpetasArchivos();
+  if(CARP_ACT){const c=cs.find(x=>x.k===CARP_ACT);if(c)return pintarCarpetaArch(c);CARP_ACT=null}
+  const q=sinAcento(($("arBuscar")&&$("arBuscar").value||"").toLowerCase().trim());
+  const vis=cs.filter(c=>!q||sinAcento((c.nombre+" "+c.num).toLowerCase()).includes(q));
+  el.innerHTML=`<div class="ar-barra"><input id="arBuscar" placeholder="Buscar carpeta" value="${esc(q)}" aria-label="Buscar carpeta"><button type="button" class="btn" id="arNueva">+ Nueva carpeta</button></div>
+   ${vis.length?`<div class="ar-grid">${vis.map(c=>`<button type="button" class="ar-carp" data-arcarp="${esc(c.k)}"><span class="ar-ic">${ICO_CARP}</span><span class="ar-ct"><b>${esc(c.nombre)}</b><span>${c.files.length} ${c.files.length===1?"archivo":"archivos"}${c.num?" · ID "+esc(c.num):""}</span></span></button>`).join("")}</div>`:`<div class="vacío">${q?"No hay carpetas con ese nombre.":"Todavía no hay carpetas. Toca <b>+ Nueva carpeta</b> para crear una."}</div>`}`;
+  const b=$("arBuscar");b.oninput=()=>{const p=b.selectionStart;renderArchivos().then(()=>{const n=$("arBuscar");if(n){n.focus();n.setSelectionRange(p,p)}})};
+};
+function pintarCarpetaArch(c){const el=$("listaArchivos");const g=c.g;
+  el.innerHTML=`<button type="button" class="ver-volver" id="arVolver" style="margin:0 0 8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Carpetas</button>
+   <div class="ar-cab"><span class="ar-ic">${ICO_CARP}</span><div style="flex:1;min-width:0"><b class="ar-tit">${esc(c.nombre)}</b><span class="hint" style="margin:0">${c.files.length} ${c.files.length===1?"archivo":"archivos"}${c.num?" · ID "+esc(c.num):""}</span></div></div>
+   <div class="ehr-tools carp-tools">${c.k!=="__sin"?'<button type="button" class="ehr-b prim" id="arSubir">+ Subir archivos</button>':""}${g?'<button type="button" class="ehr-b" id="arExp">Ver expediente</button>':""}</div>
+   <div class="ar-lista">${c.files.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Carpeta vacía. Toca <b>+ Subir archivos</b> para añadir documentos o fotos.</div>'}</div>`;
+  $("arVolver").onclick=()=>{CARP_ACT=null;renderArchivos()};
+  if($("arSubir"))$("arSubir").onclick=()=>subirACarpeta(c.k);
+  if($("arExp"))$("arExp").onclick=()=>{irTab("carpetas");abrirCarpeta(g.id)};
+}
+(function(){const inp=document.createElement("input");inp.type="file";inp.multiple=true;inp.accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx,.txt";inp.hidden=true;inp.id="arIn";document.body.appendChild(inp);
+  window.subirACarpeta=k=>{inp.dataset.k=k;inp.click()};
+  inp.addEventListener("change",async ev=>{const fs=[...ev.target.files];ev.target.value="";const k=inp.dataset.k;if(!fs.length||!k)return;
+    for(const f of fs)await adjGuardar(f,k);toast(fs.length===1?"Archivo guardado":fs.length+" archivos guardados");
+    if(window._trasSubir){const fn=window._trasSubir;window._trasSubir=null;fn(k);return}
+    CARP_ACT=k;renderArchivos();try{renderExpediente()}catch(e){}if(grupoAbierto&&$("carpDetalle").style.display!=="none")try{pintarDocsExp(grupoAbierto)}catch(e){}});
+})();
+function crearCarpeta(nombre,num){nombre=nombrePropio((nombre||"").trim());num=(num||"").trim();if(!nombre&&!num)return "";
+  const reg=carpetasReg();const ex=reg.find(c=>sinAcento(c.nombre.toLowerCase())===sinAcento(nombre.toLowerCase())&&(!num||!c.num||c.num===num));if(ex)return ex.k;
+  const k=clavePropia(nombre,num);if(!reg.some(c=>c.k===k)){reg.push({k,nombre,num,creada:isoDe(new Date())});LS.set("np_carpetas",reg)}return k}
+function modalCarpeta(subirLuego){
+  const nombres=[...new Set([...carpetasReg().map(c=>c.nombre),...grupos().map(g=>g.nombre).filter(Boolean)])];
+  $("modalCont").innerHTML=`<h3>${subirLuego?"Adjuntar archivos":"Nueva carpeta"}</h3><div class="hint" style="margin-top:-4px">${subirLuego?"Escoge la carpeta donde se guardarán, o escribe un nombre nuevo para crearla.":"Ponle el nombre del estudiante o del tema. Luego podrás entrar y subir más documentos o fotos."}</div>
+   <label for="cpNom">Carpeta</label><input id="cpNom" list="cpLista" autocomplete="off" placeholder="Ej. María Rivera o Formularios generales"><datalist id="cpLista">${nombres.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   <label for="cpNum">ID del estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="cpNum" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345">
+   <div class="btns"><button type="button" class="btn" id="cpOk">${subirLuego?"Escoger archivos":"Crear carpeta"}</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;setTimeout(()=>$("cpNom").focus(),50);
+  $("cpNom").addEventListener("change",()=>{const g=grupoDe($("cpNom").value,"");if(g&&g.numero&&!$("cpNum").value)$("cpNum").value=g.numero});
+  const ok=()=>{const k=crearCarpeta($("cpNom").value,$("cpNum").value);if(!k){toast("Escribe el nombre de la carpeta");$("cpNom").focus();return}cerrarModal();CARP_ACT=k;irTab("archivos");renderArchivos();if(subirLuego)subirACarpeta(k)};
+  $("cpOk").onclick=ok;$("cpNum").addEventListener("keydown",e=>{if(e.key==="Enter")ok()});$("cpNom").addEventListener("keydown",e=>{if(e.key==="Enter")ok()});
+}
+$("listaArchivos").addEventListener("click",async e=>{
+  const c=e.target.closest("[data-arcarp]");if(c){CARP_ACT=c.dataset.arcarp;renderArchivos();window.scrollTo({top:0});return}
+  if(e.target.closest("#arNueva")){modalCarpeta(false);return}
+  const n=e.target.closest("[data-arnota]");if(n){verNota(n.dataset.arnota);return}
+  const d=e.target.closest("[data-arborrar]");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Borrar?";return}await adjBorrar(d.dataset.arborrar);toast("Archivo borrado");renderArchivos()}
+});
+// "Adjuntar Archivos" de Inicio: va a Archivos y pide la carpeta
+(function(){const t=$("tAdjuntar");if(!t)return;const nt=t.cloneNode(true);t.replaceWith(nt);nt.addEventListener("click",()=>{CARP_ACT=null;irTab("archivos");modalCarpeta(true)})})();
+
+// ---------- Expediente del estudiante ----------
+abrirCarpeta=function(gid){
+  const g=grupos().find(x=>x.id===gid);if(!g)return;grupoAbierto=g;
+  $("carpLista").style.display="none";const el=$("carpDetalle");el.style.display="block";
+  const u=g.notas[g.notas.length-1],pri=g.notas[0];const nombre=g.nombre||(g.numero?"Estudiante":"[Sin nombre]");
+  const notas=g.notas.slice().reverse();
+  el.innerHTML=`<button type="button" class="ver-volver" id="volverCarp" style="margin:0 0 10px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Expedientes</button>
+  <div class="xp-cab"><span class="xp-av">${avatarSVG(tipoEstDe(g),g.genero)}</span><div class="xp-id"><div class="xp-eti">Expediente del estudiante</div><h2>${estrellaHTML(g)}${esc(nombre)}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
+    <div class="xp-meta">${g.numero?`<span>ID <b>${esc(g.numero)}</b></span>`:""}${g.programa?`<span>${esc(g.programa)}</span>`:""}${etiquetaTipo(g)?`<span>${etiquetaTipo(g)}</span>`:""}</div></div></div>
+  <div class="xp-datos"><div><b>${g.notas.length}</b><span>${g.notas.length===1?"nota":"notas"}</span></div><div><b>${esc(fechaCorta(u.fecha))}</b><span>última visita</span></div><div><b>${esc(fechaCorta(pri.fecha))}</b><span>primera visita</span></div><div><b id="xpNDocs">–</b><span>documentos</span></div></div>
+  <div class="ehr-tools carp-tools"><button type="button" class="ehr-b prim" id="nuevaCarp">+ Nueva nota</button><button type="button" class="ehr-b" id="xpSubir">Subir documento</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="docsCarp">Llenar y firmar un documento</button><button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button><button type="button" class="ehr-b" id="wordCarp">Expediente en Word</button></div></details></div>
+  <div class="ehr-tabs xp-tabs" role="tablist"><button type="button" class="act" data-xptab="notas" role="tab">Notas (${g.notas.length})</button><button type="button" data-xptab="docs" role="tab">Documentos</button><button type="button" data-xptab="tl" role="tab">Línea de tiempo</button></div>
+  <div class="xp-pan" data-xppan="notas">${notas.map(n=>`<details class="xp-nota"><summary><span class="xp-f"><b>${esc(fechaCorta(n.fecha))}</b>${horarioTxt(n)?`<span>${esc(horarioTxt(n))}</span>`:""}</span><span class="xp-t"><b>${esc(temaCorto(n))}</b><span>${esc([n.tipoLabel,modTxt(n)].filter(Boolean).join(" · "))}</span></span><span class="xp-fl" aria-hidden="true">▾</span></summary><div class="xp-cuerpo">${n.privada?'<i class="hint">Nota privada</i>':esc(n.cuerpo||"")}</div><div class="btns" style="margin:6px 0 2px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 12px;font-size:12.5px">Abrir / editar</button></div></details>`).join("")}</div>
+  <div class="xp-pan" data-xppan="docs" hidden><div id="xpDocs"><div class="hint">Cargando…</div></div></div>
+  <div class="xp-pan" data-xppan="tl" hidden>${lineaTiempo(g)}</div>`;
+  $("volverCarp").onclick=renderCarpetas;
+  el.querySelectorAll("[data-xptab]").forEach(b=>b.onclick=()=>{el.querySelectorAll("[data-xptab]").forEach(x=>x.classList.toggle("act",x===b));el.querySelectorAll("[data-xppan]").forEach(p=>p.hidden=p.dataset.xppan!==b.dataset.xptab);if(b.dataset.xptab==="tl")setTimeout(marcarAdjHitos,30)});
+  const kExp="exp:"+(normNum(g.numero)||normNom(g.nombre));
+  $("xpSubir").onclick=()=>{window._trasSubir=()=>{pintarDocsExp(g);const t=el.querySelector('[data-xptab="docs"]');if(t)t.click()};subirACarpeta(kExp)};
+  $("docsCarp").onclick=()=>{irTab("documentos");$("docEst").value=g.nombre||"";$("docId").value=g.numero||"";renderExpediente()};
+  $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
+  $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
+  $("plantCarp").onclick=()=>plantillaNotasWord(g.nombre,g.numero,g.notas);
+  $("wordCarp").onclick=()=>expedienteWord(g);
+  pintarDocsExp(g);window.scrollTo({top:0});
+};
+async function pintarDocsExp(g){const cs=await carpetasArchivos();const k="exp:"+(normNum(g.numero)||normNom(g.nombre));const c=cs.find(x=>x.k===k);const fs=c?c.files:[];
+  const box=$("xpDocs");if(!box)return;$("xpNDocs")&&($("xpNDocs").textContent=fs.length);
+  box.innerHTML=`<div class="ar-lista">${fs.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Todavía no hay documentos en su expediente. Toca <b>Subir documento</b> o crea uno en <b>⋯ → Llenar y firmar</b>.</div>'}</div>`}
+$("carpDetalle").addEventListener("click",async e=>{const n=e.target.closest("[data-arnota]");if(n){verNota(n.dataset.arnota);return}
+  const d=e.target.closest("[data-arborrar]");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Borrar?";return}await adjBorrar(d.dataset.arborrar);toast("Documento borrado");if(grupoAbierto)pintarDocsExp(grupoAbierto)}});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
