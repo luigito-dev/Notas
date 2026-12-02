@@ -1007,6 +1007,10 @@ body.vs-abierto{overflow:hidden}
 .xp-cuerpo{padding:0 14px 4px;font-family:Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.55;white-space:pre-wrap;color:#1F2937;border-top:1px solid #EEF1F5;padding-top:10px}
 .xp-nota .btns{padding:0 14px 8px}
 .mas-acc-lista [hidden]{display:none!important}
+.nn-cab{position:relative}
+.nn-cancelar{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D5DBE5;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;color:#334155;cursor:pointer}
+.nn-cancelar:hover{background:#F3F5F9}
+@media(max-width:520px){.nn-cancelar span{display:none}.nn-cancelar{padding:8px}}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1083,7 +1087,7 @@ body.vs-abierto{overflow:hidden}
 <section class="tab" id="tab-nueva">
   <div class="card" id="editorCard">
     <div class="card-cab">
-      <div class="nn-cab"><span class="nn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></span><div><h2 id="nnTitulo">Nueva nota</h2><div class="nn-sub">Completa los detalles de tu nota de progreso.</div></div></div>
+      <div class="nn-cab"><span class="nn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg></span><div><h2 id="nnTitulo">Nueva nota</h2><div class="nn-sub">Completa los detalles de tu nota de progreso.</div></div><button type="button" class="nn-cancelar" id="nnCancelar" aria-label="Cerrar sin guardar" title="Cerrar sin guardar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Cerrar</span></button></div>
       <label class="plantilla-sel" style="margin:0;display:none" hidden>Plantilla: <select id="plantillaSel" aria-label="Plantilla de la nota"></select></label>
     </div>
     <div class="fila-campos campos-ic">
@@ -2573,7 +2577,7 @@ function abrirCarpeta(gid){
   el.innerHTML=`<div class="btns" style="margin:0 0 12px"><button class="btn sec" id="volverCarp">← Volver</button></div>
   <h2>${estrellaHTML(g)}${esc(g.nombre||(g.numero?"Estudiante":"[Sin nombre]"))}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
   <div class="hint">${g.numero?"ID "+esc(g.numero)+" · ":""}${g.programa?esc(g.programa)+" · ":""}${g.notas.length} nota(s)</div>
-  <div class="ehr-tools carp-tools"><button type="button" class="ehr-b prim" id="nuevaCarp">+ Nueva nota</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="docsCarp">Documentos firmados</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button><button type="button" class="ehr-b" id="wordCarp">Expediente en Word</button></div></details></div>
+  <div class="ehr-tools carp-tools"><button type="button" class="ehr-b prim" id="nuevaCarp">+ Nueva nota</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="docsCarp">Documentos firmados</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button></div></details></div>
   ${lineaTiempo(g)}
   <h3 style="margin:22px 0 4px">Notas completas</h3>
   <div style="margin-top:8px">${g.notas.slice().reverse().map(n=>`<div class="tl"><h4>${esc(fechaLarga(n.fecha))}${horarioTxt(n)?" · "+esc(horarioTxt(n)):""} — ${esc(n.tipoLabel||"")}</h4><div class="cuerpo">${esc(n.cuerpo)}</div><div class="btns" style="margin-top:6px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 10px;font-size:12.5px">Abrir / editar</button></div></div>`).join("")}</div>`;
@@ -3257,7 +3261,7 @@ function lineaTiempo(g){const hoy=isoDe(new Date());
   const notas=g.notas.slice().sort((a,b)=>ordenNota(b).localeCompare(ordenNota(a)));
   const it=notas.map((n,i)=>{const cat=categoriaDe(n);const tags=[CAT_TXT[cat]||"",n.tipoLabel||"",modTxt(n)&&n.modalidad!=="presencial"?modTxt(n):""].filter(Boolean).map(t=>"#"+t.replace(/\s*\/\s*/g,"").replace(/\s+(\S)/g,(m,c)=>c.toUpperCase()).replace(/^(\S)/,c=>c.toUpperCase()));
     const full=String(n.cuerpo||htmlATexto(n.cuerpoHtml||"")||"").replace(/\s+/g," ").trim();const ors=full.split(/(?<=\.)\s+/);const txt=(/^(En el día de hoy|Hoy|El \d)/.test(ors[0]||"")&&ors.length>1?ors.slice(1).join(" "):full);
-    return {tipo:"nota",f:n.fecha||"",h:n.hora||"",id:n.id,estado:i===0?(abiertos.has(n.id)?"curso":"reciente"):"completo",tit:(n.tipoLabel||"Nota de progreso")+(resumenCorto(n)&&!n.privada?" — "+resumenCorto(n):""),res:n.privada?"Nota privada":txt,tags:[...new Set(tags)]}});
+    return {tipo:"nota",f:n.fecha||"",h:n.hora||"",id:n.id,estado:i===0?(abiertos.has(n.id)?"curso":"reciente"):"completo",tit:temaCorto(n),res:[n.tipoLabel&&n.tipoLabel!==temaCorto(n)?n.tipoLabel:"",modTxt(n),horarioTxt(n)].filter(Boolean).join(" · "),tags:[...new Set(tags)]}});
   const noms=g.noms||new Set([normNom(g.nombre)]);
   for(const c of citas()){if(!noms.has(normNom(c.estudiante)))continue;const f=(c.repetir&&c.repetir!=="no")?(ocurrencias(c,hoy,sumarDias(hoy,90))[0]||c.fecha):c.fecha;
     it.push({tipo:"cita",f,h:c.todoDia?"":c.hora||"",cid:c.id,estado:f>=hoy?"proxima":"pasada",tit:"Cita"+(c.motivo?" — "+c.motivo:""),res:(c.todoDia?"Todo el día":horaTxt(c.hora||"09:00"))+(c.lugar?" · "+c.lugar:"")+(c.descripcion?" · "+c.descripcion:""),tags:["#Cita"]})}
@@ -3268,7 +3272,7 @@ function lineaTiempo(g){const hoy=isoDe(new Date());
   const EST={reciente:["Más reciente","az"],curso:["En curso","am"],completo:["Completado","ve"],proxima:["Próxima cita","vi"],pasada:["Cita pasada","gr"]};
   const fc=f=>f?new Date(f+"T12:00").toLocaleDateString("es-PR",{day:"numeric",month:"short",year:"numeric"}).replace(".",""):"";
   const nN=notas.length;
-  return `<div class="hitos"><div class="hitos-cab"><h3>Hitos y línea de tiempo</h3><span class="hitos-num">${nN} ${nN===1?"nota":"notas"}</span></div>
+  return `<div class="hitos"><div class="hitos-cab"><h3>Línea de tiempo</h3><span class="hitos-num">${nN} ${nN===1?"nota":"notas"}</span></div>
   <select class="hitos-sel" id="hitosSel" aria-label="Qué mostrar">${Object.entries(F).map(([k,t])=>`<option value="${k}"${k===HITOS_F?" selected":""}>${t}</option>`).join("")}</select>
   <div class="hitos-lista">${vis.map((x,i)=>{const [et,cl]=EST[x.estado];return `<div class="hito${i===0?" primero":""}"><span class="hito-pt ${cl}" aria-hidden="true"></span><button type="button" class="hito-card" ${x.tipo==="nota"?`data-hitover="${esc(x.id)}"`:`data-hitocita="${esc(x.cid)}" data-fechaoc="${esc(x.f)}"`}>
     <div class="hito-top"><span class="hito-f">${esc(fc(x.f))}</span><span class="hito-est ${cl}">${et}</span></div>
@@ -4281,7 +4285,7 @@ abrirCarpeta=function(gid){
   <div class="xp-cab"><span class="xp-av">${avatarSVG(tipoEstDe(g),g.genero)}</span><div class="xp-id"><div class="xp-eti">Expediente del estudiante</div><h2>${estrellaHTML(g)}${esc(nombre)}${esPrior(g)?'<span class="tag-prior">Prioritario</span>':""}</h2>
     <div class="xp-meta">${g.numero?`<span>ID <b>${esc(g.numero)}</b></span>`:""}${g.programa?`<span>${esc(g.programa)}</span>`:""}${etiquetaTipo(g)?`<span>${etiquetaTipo(g)}</span>`:""}</div></div></div>
   <div class="xp-datos"><div><b>${g.notas.length}</b><span>${g.notas.length===1?"nota":"notas"}</span></div><div><b>${esc(fechaCorta(u.fecha))}</b><span>última visita</span></div><div><b>${esc(fechaCorta(pri.fecha))}</b><span>primera visita</span></div><div><b id="xpNDocs">–</b><span>documentos</span></div></div>
-  <div class="ehr-tools carp-tools"><button type="button" class="ehr-b prim" id="nuevaCarp">+ Nueva nota</button><button type="button" class="ehr-b" id="xpSubir">Subir documento</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="docsCarp">Llenar y firmar un documento</button><button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button><button type="button" class="ehr-b" id="wordCarp">Expediente en Word</button></div></details></div>
+  <div class="ehr-tools carp-tools"><button type="button" class="ehr-b prim" id="nuevaCarp">+ Nueva nota</button><button type="button" class="ehr-b" id="xpSubir">Subir documento</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="docsCarp">Llenar y firmar un documento</button><button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button></div></details></div>
   <div class="ehr-tabs xp-tabs" role="tablist"><button type="button" class="act" data-xptab="notas" role="tab">Notas (${g.notas.length})</button><button type="button" data-xptab="docs" role="tab">Documentos</button><button type="button" data-xptab="tl" role="tab">Línea de tiempo</button></div>
   <div class="xp-pan" data-xppan="notas">${notas.map(n=>`<details class="xp-nota"><summary><span class="xp-f"><b>${esc(fechaCorta(n.fecha))}</b>${horarioTxt(n)?`<span>${esc(horarioTxt(n))}</span>`:""}</span><span class="xp-t"><b>${esc(temaCorto(n))}</b><span>${esc([n.tipoLabel,modTxt(n)].filter(Boolean).join(" · "))}</span></span><span class="xp-fl" aria-hidden="true">▾</span></summary><div class="xp-cuerpo">${n.privada?'<i class="hint">Nota privada</i>':esc(n.cuerpo||"")}</div><div class="btns" style="margin:6px 0 2px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 12px;font-size:12.5px">Abrir / editar</button></div></details>`).join("")}</div>
   <div class="xp-pan" data-xppan="docs" hidden><div id="xpDocs"><div class="hint">Cargando…</div></div></div>
@@ -4294,7 +4298,6 @@ abrirCarpeta=function(gid){
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
   $("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(g);window.print()};
   $("plantCarp").onclick=()=>plantillaNotasWord(g.nombre,g.numero,g.notas);
-  $("wordCarp").onclick=()=>expedienteWord(g);
   pintarDocsExp(g);window.scrollTo({top:0});
 };
 async function pintarDocsExp(g){const cs=await carpetasArchivos();const k="exp:"+(normNum(g.numero)||normNom(g.nombre));const c=cs.find(x=>x.k===k);const fs=c?c.files:[];
@@ -4347,6 +4350,18 @@ $("btnRedactar").onclick=corregirNota;
 (function(){const a0=actMejorar;actMejorar=function(){const r=a0.apply(this,arguments);const b=$("btnRedactar");if(b){b.textContent="Corregir ortografía";if(MEJ)b.hidden=true}
   const v=$("mVersion");if(v){v.textContent="Corregir ortografía";if(MEJ)v.hidden=true}return r};setTimeout(actMejorar,0);
   const m=$("masAcc");if(m)m.addEventListener("toggle",()=>setTimeout(actMejorar,0))})();
+
+// ---- Cerrar Nueva nota sin guardar ----
+let TAB_PREVIA="historial";
+(function(){const i0=irTab;irTab=function(t){const a=document.querySelector(".tab.act");const act=(a&&a.id||"").replace(/^tab-/,"");if(t==="nueva"&&act&&act!=="nueva")TAB_PREVIA=act;return i0.apply(this,arguments)}})();
+function hayTextoNueva(){return !!(htmlATexto($("resultado").innerHTML||"").trim()||$("estudiante").value.trim()||$("numero").value.trim())}
+function salirDeNueva(){const id=notaActualId;limpiarSinPreguntar();if(id){try{verNota(id);return}catch(e){}}irTab(TAB_PREVIA&&TAB_PREVIA!=="ver"?TAB_PREVIA:"historial");if(TAB_PREVIA==="carpetas"&&grupoAbierto)try{abrirCarpeta(grupoAbierto.id)}catch(e){}}
+$("nnCancelar").addEventListener("click",()=>{
+  if(!hayTextoNueva()){salirDeNueva();return}
+  const ed=!!notaActualId;
+  $("modalCont").innerHTML=`<h3>${ed?"¿Salir de la edición?":"¿Descartar esta nota?"}</h3><p class="hint" style="font-size:14px">${ed?"La nota guardada se queda como estaba antes de tocar Editar.":"Lo que escribiste no se guardará."}</p>
+   <div class="btns"><button type="button" class="btn" id="nnDescartar" style="background:#B91C1C;border-color:#B91C1C">${ed?"Salir sin guardar":"Descartar"}</button><button type="button" class="btn sec" onclick="cerrarModal()">Seguir escribiendo</button></div>`;
+  $("modal").hidden=false;$("nnDescartar").onclick=()=>{cerrarModal();salirDeNueva();toast(ed?"Saliste sin guardar los cambios":"Nota descartada")}});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
