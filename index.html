@@ -1011,6 +1011,9 @@ body.vs-abierto{overflow:hidden}
 .nn-cancelar{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #D5DBE5;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;color:#334155;cursor:pointer}
 .nn-cancelar:hover{background:#F3F5F9}
 @media(max-width:520px){.nn-cancelar span{display:none}.nn-cancelar{padding:8px}}
+.mn-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+.mn-cerrar{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #D0D5DD;border-radius:8px;padding:6px 12px 6px 8px;font:inherit;font-size:13.5px;font-weight:600;color:#1D3B6E;cursor:pointer}
+.mn-cerrar:hover{background:#F3F5F9}.mn-barra-d{display:flex;gap:6px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1175,7 +1178,7 @@ body.vs-abierto{overflow:hidden}
       </div>
     </section>
     <div hidden>
-      <select id="tipo"></select><div id="otroWrap"><input id="otroTipo"></div>
+      <select id="tipo"></select><div id="otroWrap"><input id="otroTipo"></div><input type="hidden" id="tituloNota">
       <input id="programa">
       <select id="genero"><option value="auto"></option><option value="m"></option><option value="f"></option><option value="n"></option></select>
       <textarea id="seguimiento"></textarea>
@@ -2102,8 +2105,8 @@ function notasDelMes(){
   const m=$("mesRes").value;if(!m)return[];
   return LS.get("np_notas",[]).filter(n=>(n.fecha||"").startsWith(m)).sort((a,b)=>ordenNota(a).localeCompare(ordenNota(b)));
 }
-const TEMAS_CORTOS=[[/baja (parcial|total)|\bbaja\b/,"Baja"],[/readmisi/,"Readmisión"],[/matr[ií]cula|matricul/,"Matrícula"],[/asistencia econ|beca|pell|fafsa|ayuda econ/,"Asistencia económica"],[/acomodo/,"Acomodo razonable"],[/plan de estudio|curr[ií]culo|secuencia/,"Plan de estudios"],[/probatori|progreso acad[eé]mico|sap\b/,"Progreso académico"],[/calificaci|nota final|\bnotas? del curso|incompleto/,"Calificaciones"],[/horario|selecci[oó]n de cursos|cursos? (para|del) (pr[oó]ximo|siguiente)/,"Selección de cursos"],[/graduaci|grad[uú]a/,"Graduación"],[/transferencia|convalidaci/,"Transferencia o convalidación"],[/manejo del tiempo|organizaci[oó]n del tiempo/,"Manejo del tiempo"],[/t[eé]cnicas de estudio|h[aá]bitos de estudio/,"Técnicas de estudio"],[/referi/,"Referido"],[/carrera|vocaci|empleo|internado|pr[aá]ctica/,"Orientación de carrera"],[/ansiedad|estr[eé]s|emocional|personal|familiar/,"Consejería personal"],[/documento|certificaci|carta|formulario/,"Documentos o certificaciones"],[/orientaci[oó]n acad|orient[eé]/,"Orientación académica"]];
-function temaCorto(n){if(n.privada)return "Nota privada";const t=sinAcento([n.tipoLabel||"",n.nota||"",n.cuerpo||""].join(" ").toLowerCase());
+const TEMAS_CORTOS=[[/cambio de (clase|curso|seccion)|cambiar (la|el|de) (clase|curso|seccion)|matriculo por error/,"Cambio de curso"],[/baja (parcial|total)|\bbaja\b/,"Baja"],[/readmisi/,"Readmisión"],[/matr[ií]cula|matricul/,"Matrícula"],[/asistencia econ|beca|pell|fafsa|ayuda econ/,"Asistencia económica"],[/acomodo/,"Acomodo razonable"],[/plan de estudio|curr[ií]culo|secuencia/,"Plan de estudios"],[/probatori|progreso acad[eé]mico|sap\b/,"Progreso académico"],[/calificaci|nota final|\bnotas? del curso|incompleto/,"Calificaciones"],[/horario|selecci[oó]n de cursos|cursos? (para|del) (pr[oó]ximo|siguiente)/,"Selección de cursos"],[/graduaci|grad[uú]a/,"Graduación"],[/transferencia (de|a) (otra )?(universidad|institucion|recinto)|transferencia de creditos|convalidaci/,"Transferencia o convalidación"],[/manejo del tiempo|organizaci[oó]n del tiempo/,"Manejo del tiempo"],[/t[eé]cnicas de estudio|h[aá]bitos de estudio/,"Técnicas de estudio"],[/referi/,"Referido"],[/carrera|vocaci|empleo|internado|pr[aá]ctica/,"Orientación de carrera"],[/ansiedad|estr[eé]s|emocional|personal|familiar/,"Consejería personal"],[/documento|certificaci|carta|formulario/,"Documentos o certificaciones"],[/orientaci[oó]n acad|orient[eé]/,"Orientación académica"]];
+function temaCorto(n){if(n.titulo&&String(n.titulo).trim())return String(n.titulo).trim();if(n.privada)return "Nota privada";const t=sinAcento([n.tipoLabel||"",n.nota||"",n.cuerpo||""].join(" ").toLowerCase());
   const out=[];for(const [re,nom] of TEMAS_CORTOS){if(re.test(t)&&!out.includes(nom))out.push(nom);if(out.length===2)break}
   if(out.length)return out.join(" · ");
   if(n.tipoLabel&&!/atenci[oó]n al estudiante/i.test(n.tipoLabel))return n.tipoLabel;
@@ -2491,7 +2494,7 @@ function accionHist(e){
   const notas=LS.get("np_notas",[]);const n=notas.find(x=>x.id===b.dataset.id);if(!n)return;
   if(b.dataset.a==="abrir"){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");if($("modalidadOtra")){$("modalidadOtra").value=n.modalidadOtra||"";$("modalidadOtra").hidden=n.modalidad!=="otra"}
-    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];
+    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];$("tituloNota").value=n.titulo||"";
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
     $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";INCL_FE=false;FIRMADA=false;renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;MEJ=(htmlATexto($("resultado").innerHTML).replace(/\s+/g," ").trim()!==String(n.nota||"").replace(/\s+/g," ").trim());try{actMejorar()}catch(e){}notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
@@ -2804,10 +2807,10 @@ function renderInicio(){
     if(g&&cnt[g.id]>1){if(hechoG.has(g.id))return "";hechoG.add(g.id);const ab=MN_ABIERTOS.has(g.id);
       return `<div class="nota-fila grupo-fila${ab?" abierto":""}" data-grp="${esc(g.id)}" role="button" tabindex="0" aria-expanded="${ab}">
     <button class="avatar" data-avatar="${esc(n.id)}" title="${esc(defTipo(tipoEstDe(g))[1])} · toca para cambiar" aria-label="${esc(defTipo(tipoEstDe(g))[1])}. Cambiar cómo se identifica">${avatarSVG(tipoEstDe(g),(g&&g.genero)||n.genero)}</button>
-    <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(g.nombre||n.estudiante||(g.numero?"Estudiante":"[Sin nombre]"))}${g.numero?` <span class="id-est">ID ${esc(g.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">Última: ${esc(resumenCorto(n))}</div></div>
+    <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(g.nombre||n.estudiante||(g.numero?"Estudiante":"[Sin nombre]"))}${g.numero?` <span class="id-est">ID ${esc(g.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">Última: ${esc(temaCorto(n))}</div></div>
     <span class="fch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4.5" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>${esc(fechaCorta(n.fecha))}</span>
     <span class="tag grupo-num">${cnt[g.id]} notas</span>
-    <span class="kebab grupo-fl" aria-hidden="true">▾</span></div>${ab?`<div class="mn-hitos"><div class="mn-nueva"><button type="button" class="ehr-b" data-nuevaest="${esc(n.id)}">+ Nueva nota</button></div>${lineaTiempo(g)}</div>`:""}`}
+    <span class="kebab grupo-fl" aria-hidden="true">▾</span></div>${ab?`<div class="mn-hitos"><div class="mn-barra"><button type="button" class="mn-cerrar" data-grpcerrar="${esc(g.id)}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Cerrar</button><span class="mn-barra-d"><button type="button" class="ehr-b" data-grpexp="${esc(g.id)}">Ver expediente</button><button type="button" class="ehr-b prim" data-nuevaest="${esc(n.id)}">+ Nueva nota</button></span></div>${lineaTiempo(g)}</div>`:""}`}
     return `<div class="nota-fila ${n.id===notaActualId?"sel":""}" data-ver="${esc(n.id)}" role="button" tabindex="0">
     <button class="avatar" data-avatar="${esc(n.id)}" title="${esc(defTipo(tipoEstDe(g))[1])} · toca para cambiar" aria-label="${esc(defTipo(tipoEstDe(g))[1])}. Cambiar cómo se identifica">${avatarSVG(tipoEstDe(g),(g&&g.genero)||n.genero)}</button>
     <div><div class="t1">${esPrior(g)?'<span style="color:#F59E0B">★</span> ':""}${esc(n.estudiante||(n.numero?"Estudiante":"[Sin nombre]"))}${n.curso?" – "+esc(n.curso):""}${n.numero?` <span class="id-est">ID ${esc(n.numero)}</span>`:""}${etiquetaTipo(g)}</div><div class="t2">${n.privada?'<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-1px"><path d="M17 9V7A5 5 0 0 0 7 7v2H5.5v12.5h13V9zM9 7a3 3 0 0 1 6 0v2H9z"/></svg> ':""}Nota de Progreso – ${esc(resumenCorto(n))}</div></div>
@@ -2825,6 +2828,8 @@ document.querySelector("[data-mas]").addEventListener("click",e=>{e.stopPropagat
 $("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(b){INI.cat=b.dataset.cat;renderInicio()}});
 $("chipDiaWrap").addEventListener("click",e=>{if(e.target.closest("[data-quitardia]")){INI.dia=null;CAL.sel=null;renderInicio();renderCalMini()}});
 $("listaInicio").addEventListener("click",e=>{const a=e.target.closest("[data-avatar]");if(a){e.stopPropagation();menuTipoEst(a.dataset.avatar);return}
+  const gc=e.target.closest("[data-grpcerrar]");if(gc){MN_ABIERTOS.delete(gc.dataset.grpcerrar);renderInicio();const f=document.querySelector(`#listaInicio [data-grp="${CSS.escape(gc.dataset.grpcerrar)}"]`);if(f)f.scrollIntoView({block:"nearest"});return}
+  const ge=e.target.closest("[data-grpexp]");if(ge){irTab("carpetas");abrirCarpeta(ge.dataset.grpexp);return}
   if(e.target.closest(".mn-hitos"))return;
   const gr=e.target.closest("[data-grp]");if(gr){const k=gr.dataset.grp;MN_ABIERTOS.has(k)?MN_ABIERTOS.delete(k):MN_ABIERTOS.add(k);renderInicio();setTimeout(marcarAdjHitos,30);return}const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)});
 $("listaInicio").addEventListener("keydown",e=>{if(e.key==="Enter"){const gr=e.target.matches&&e.target.matches("[data-grp]")?e.target:null;if(gr){gr.click();return}const f=e.target.closest("[data-ver]");if(f)verNota(f.dataset.ver)}});
@@ -4362,6 +4367,15 @@ $("nnCancelar").addEventListener("click",()=>{
   $("modalCont").innerHTML=`<h3>${ed?"¿Salir de la edición?":"¿Descartar esta nota?"}</h3><p class="hint" style="font-size:14px">${ed?"La nota guardada se queda como estaba antes de tocar Editar.":"Lo que escribiste no se guardará."}</p>
    <div class="btns"><button type="button" class="btn" id="nnDescartar" style="background:#B91C1C;border-color:#B91C1C">${ed?"Salir sin guardar":"Descartar"}</button><button type="button" class="btn sec" onclick="cerrarModal()">Seguir escribiendo</button></div>`;
   $("modal").hidden=false;$("nnDescartar").onclick=()=>{cerrarModal();salirDeNueva();toast(ed?"Saliste sin guardar los cambios":"Nota descartada")}});
+
+// ---- Título de lo trabajado (editable) ----
+(function(){const d0=datos;datos=function(){const d=d0.apply(this,arguments);d.titulo=($("tituloNota").value||"").trim();return d}
+  const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);$("tituloNota").value="";return r}
+  const m0=modalDetallesServicio;modalDetallesServicio=function(){const r=m0.apply(this,arguments);
+    const auto=(()=>{try{const d=datos();return temaCorto({...d,titulo:"",nota:$("nota").value,cuerpo:htmlATexto($("resultado").innerHTML)})}catch(e){return ""}})();
+    const grid=document.querySelector("#modalCont .ds-grid");if(grid){const w=document.createElement("div");w.innerHTML=`<label for="dsTit">Título de lo trabajado</label><input id="dsTit" maxlength="80" value="${esc($("tituloNota").value)}" placeholder="${esc(auto)}"><div class="hint" style="margin:4px 0 0">Sale en Resumen y en la Línea de tiempo. Si lo dejas vacío, la app pone uno según lo que escribiste: <b>${esc(auto)}</b>.</div>`;grid.prepend(w)}
+    const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{$("tituloNota").value=($("dsTit")&&$("dsTit").value||"").trim()},true);return r};
+})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
