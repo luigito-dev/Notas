@@ -1016,6 +1016,13 @@ body.vs-abierto{overflow:hidden}
 .mn-barra{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
 .mn-cerrar{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid #D0D5DD;border-radius:8px;padding:6px 12px 6px 8px;font:inherit;font-size:13.5px;font-weight:600;color:#1D3B6E;cursor:pointer}
 .mn-cerrar:hover{background:#F3F5F9}.mn-barra-d{display:flex;gap:6px}
+.fe-link{display:inline-block;background:none;border:0;padding:4px 0;margin:10px 0 0;font:inherit;font-size:12.5px;color:#64748B;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.fe-link:hover{color:#1D4F91}.fe-link[aria-pressed=true]{color:#166534;text-decoration:none}
+.hj-firmas>div:first-child{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}.hj-firmas .fm-estadd{align-self:flex-start;margin:0 0 30px}.fm-estadd[hidden]{display:none}
+.dia-aten{border:1px solid #E3E8EF;border-radius:10px;margin:10px 0 0;background:#FAFBFD}
+.dia-aten summary{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:600;font-size:14px;color:#334155}.dia-aten summary::-webkit-details-marker{display:none}
+.dia-aten-n{background:#E8EEF7;color:#1D3B6E;border-radius:999px;padding:1px 8px;font-size:12px}.dia-aten-fl{margin-left:auto;color:#94A3B8;transition:transform .15s}.dia-aten[open] .dia-aten-fl{transform:rotate(180deg)}
+.dia-aten .dia-item{border-top:1px solid #EEF1F5;margin:0;padding:8px 12px;background:#fff}.dia-aten .dia-item:last-child{border-radius:0 0 10px 10px}
+.fm-estx{font-size:12px;margin-left:6px;color:#B91C1C!important}
 </style>
 </head>
 <body class="tema-pupr">
@@ -2408,7 +2415,7 @@ function htmlDocumento(d,cuerpo){
 <div style="font-family:Georgia,'Times New Roman',serif;font-size:12pt;margin:3px 0 4px;color:#111">${esc(d.estudiante||(d.numero?"Estudiante":"[Nombre del estudiante]"))}${d.numero?` <span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#8a8f99;font-weight:normal;letter-spacing:.5px">&nbsp;ID ${esc(d.numero)}</span>`:""}</div>
 <table style="border-collapse:collapse;border:none;width:auto;margin:0 0 20px"><tr>${datos.map(x=>`<td ${td}><span style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#4a4f58">${esc(x[0])}</span><br><span style="font-family:Arial,Helvetica,sans-serif;font-size:5pt;color:#b4bac4;letter-spacing:1.2px;text-transform:uppercase">${x[1]}</span></td>`).join("")}</tr></table>
 <div class="cuerpo" style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;text-align:justify">${cuerpoHTML}</div>${(d.adendas||[]).map(a=>`<div style="margin-top:18px;padding-top:10px;border-top:1px solid #d6dbe3"><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;letter-spacing:1.5px;color:#0B2B63;font-weight:bold">ADENDA · ${esc(fechaHoraTxt(a.fecha))}</div><div style="font-family:Georgia,'Times New Roman',serif;font-size:11.5pt;line-height:1.6;margin-top:4px">${esc(a.texto).replace(/\n/g,"<br>")}</div><div style="font-family:Arial,Helvetica,sans-serif;font-size:7.5pt;color:#777;margin-top:4px">Firmado electrónicamente por ${esc(cfg.nombre||"")}</div></div>`).join("")}
-${verFirma?`<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+"")}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>`:""}
+${verFirma?`<table style="border-collapse:collapse;border:none;width:100%;margin-top:56px"><tr>${celFirma(firmaImg(d),quien[0],(quien.slice(1).join(" · ")||"Consejero")+"")}${d.firmaEst?celFirma(firmaEst,d.estudiante||"Estudiante","Firma del estudiante"):d._espEst?celFirma('<div style="height:52px"></div>',d.estudiante||"Estudiante","Firma del estudiante"):`<td style="border:none;background:none;width:50%"></td>`}</tr></table>`:""}
 <div style="margin-top:${verFirma?40:30}px;font-family:Arial,Helvetica,sans-serif;font-size:6.5pt;color:#aaa;letter-spacing:.5px">Confidencial · Uso exclusivo del expediente</div>
 </div>`;
 }
@@ -2878,13 +2885,15 @@ function renderCalMini(){
   const r=proximoRecordatorio();
   $("calMini").innerHTML=htmlCalendario()+`<div class="recordatorio"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 0-6.5 6.5c0 5.6-2.5 7.6-2.5 7.6h18s-2.5-2-2.5-7.6A6.5 6.5 0 0 0 12 2.5zM9.5 19.5a2.5 2.5 0 0 0 5 0z"/></svg><div>${r?`<b>Recordatorio:</b>${esc(r.esCita?r.motivoCorto:r.txt)}${r.g&&(r.g.nombre||r.g.numero)?" – "+esc(r.g.nombre||r.g.numero):""}<br>${esc(fechaCorta(r.fecha).slice(0,5))}${r.hora?" – "+esc(horaTxt(r.hora)):""}`:"<b>Sin recordatorios</b>No tienes citas próximas."}</div></div>`;
 }
+let DIA_ATEN_AB=false;
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("dia-aten"))DIA_ATEN_AB=e.target.open},true);
 function renderCalGrande(){
   $("calGrande").innerHTML=htmlCalendario();
   const dia=CAL.sel||isoDe(new Date());
   $("diaTitulo").textContent=dia===isoDe(new Date())?"Hoy":new Date(dia+"T12:00").toLocaleDateString("es-PR",{weekday:"long",day:"numeric",month:"long"});
   const ns=LS.get("np_notas",[]).filter(n=>n.fecha===dia),ps=pendientes().filter(p=>p.fecha===dia&&!p.esCita);
   const cs=citasEnRango(dia,dia).sort((a,b)=>(a.c.todoDia?"":a.c.hora||"").localeCompare(b.c.todoDia?"":b.c.hora||""));
-  $("diaDetalle").innerHTML=(cs.map(o=>{const c=o.c;return `<button class="dia-item cita-item" data-editcita="${esc(c.id)}" data-fechaoc="${esc(o.fecha)}" style="--cc:${esc(c.color||"#F59E0B")}"><span class="cita-barra"></span><span style="flex:1;text-align:left"><b>${esc(c.estudiante||"Cita")}</b>${c.motivo?" · "+esc(c.motivo):""}<br><span class="hint" style="margin:0">${c.todoDia?"Todo el día":esc(horaTxt(c.hora||"09:00"))+(c.horaFin?" – "+esc(horaTxt(c.horaFin)):"")}${c.repetir&&c.repetir!=="no"?" · Se repite: "+esc(textoRepetir(c)):""}${c.lugar?" · Lugar: "+esc(c.lugar):""}${(c.avisos||[]).length?" · Con aviso":""}</span></span><span class="hint" style="margin:0">Editar ›</span></button>`}).join("")+ps.map(p=>`<div class="dia-item"><span class="tag plan" style="min-width:0">Pendiente</span><span style="flex:1"><b>${esc(p.g.nombre||p.g.numero||"")}</b> · ${esc(p.txt)}</span></div>`).join("")+ns.map(n=>`<div class="dia-item"><span class="tag ${categoriaDe(n)}" style="min-width:0">${CAT_TXT[categoriaDe(n)]}</span><span style="flex:1"><b>${esc(n.estudiante||"[Sin nombre]")}</b> · ${esc(resumenCorto(n))}</span><button class="btn sec" data-ver="${esc(n.id)}" style="min-height:38px">Ver</button></div>`).join(""))||'<div class="vacío">Nada registrado este día. Toca <b>+ Agregar cita</b> o toca el día otra vez.</div>';
+  $("diaDetalle").innerHTML=(cs.map(o=>{const c=o.c;return `<button class="dia-item cita-item" data-editcita="${esc(c.id)}" data-fechaoc="${esc(o.fecha)}" style="--cc:${esc(c.color||"#F59E0B")}"><span class="cita-barra"></span><span style="flex:1;text-align:left"><b>${esc(c.estudiante||"Cita")}</b>${c.motivo?" · "+esc(c.motivo):""}<br><span class="hint" style="margin:0">${c.todoDia?"Todo el día":esc(horaTxt(c.hora||"09:00"))+(c.horaFin?" – "+esc(horaTxt(c.horaFin)):"")}${c.repetir&&c.repetir!=="no"?" · Se repite: "+esc(textoRepetir(c)):""}${c.lugar?" · Lugar: "+esc(c.lugar):""}${(c.avisos||[]).length?" · Con aviso":""}</span></span><span class="hint" style="margin:0">Editar ›</span></button>`}).join("")+ps.map(p=>`<div class="dia-item"><span class="tag plan" style="min-width:0">Pendiente</span><span style="flex:1"><b>${esc(p.g.nombre||p.g.numero||"")}</b> · ${esc(p.txt)}</span></div>`).join("")+(ns.length?`<details class="dia-aten"${DIA_ATEN_AB?" open":""}><summary><span>Atendidos este día</span><span class="dia-aten-n">${ns.length}</span><span class="dia-aten-fl" aria-hidden="true">▾</span></summary>${ns.map(n=>`<div class="dia-item"><span style="flex:1"><b>${esc(n.estudiante||(n.numero?"ID "+n.numero:"Estudiante"))}</b> · ${esc(temaCorto(n))}</span><button class="btn sec" data-ver="${esc(n.id)}" style="min-height:34px">Ver</button></div>`).join("")}</details>`:""))||'<div class="vacío">Nada registrado este día. Toca <b>+ Agregar cita</b> o toca el día otra vez.</div>';
   renderPendientes();
 }
 function onCalClick(e){
@@ -3682,14 +3691,15 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
    <div id="fmApp"${tpl?" hidden":""}>${htmlCamposDoc(FD)}</div>
    ${campos.length?`<div class="fm-campos" id="fmCampos"><div class="hj-t">Campos del documento oficial</div>${campos.map((c,i)=>/Check/.test(c.t)?`<label class="hj-op"><input type="checkbox" data-fmc="${i}"><span>${esc(c.n)}</span></label>`:`<label class="hj-l"><span>${esc(c.n)}:</span><input data-fmc="${i}" value="${esc(pre(c.n))}"></label>`).join("")}</div>`:""}
    <div class="hj-t">Observaciones</div><textarea id="fmObs" class="hj-area" rows="2"></textarea>
-   <div class="hj-firmas"><div><div id="fmPadEst"></div><div class="hj-fl">Firma del estudiante</div></div>
+   <div class="hj-firmas"><div><div id="fmEstW" hidden><div id="fmPadEst"></div><div class="hj-fl">Firma del estudiante <button type="button" class="btn-link fm-estx" id="fmEstQuitar">Quitar</button></div></div><button type="button" class="fe-link fm-estadd" id="fmEstAdd">+ Firma del estudiante</button></div>
     <div>${firmaData()?`<div id="fmMia" class="hj-mia"><img src="${firmaData()}" alt="Tu firma"></div>`:""}<div id="fmPadCons"${firmaData()?" hidden":""}></div><div class="hj-fl">Firma del consejero${cfg.nombre?" · "+esc(cfg.nombre):""}${firmaData()?` <label class="chk" style="display:inline-flex;margin:0 0 0 6px;font-size:12px"><input type="checkbox" id="fmUsarMia" checked> usar mi firma guardada</label>`:""}</div></div></div>
   </div>
   <div class="btns"><button type="button" class="btn" id="fmCrear">Crear PDF firmado</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>
   <div id="fmListo" hidden></div>`;
   $("modal").querySelector(".caja").classList.add("caja-doc");
   $("modal").hidden=false;
-  const padE=crearPad($("fmPadEst"));let padC=null;const mkC=()=>{if(!padC){$("fmPadCons").hidden=false;padC=crearPad($("fmPadCons"))}};
+  let conEst=false;$("fmEstW").hidden=false;const padE=crearPad($("fmPadEst"));$("fmEstW").hidden=true;
+  $("fmEstAdd").onclick=()=>{conEst=true;$("fmEstW").hidden=false;$("fmEstAdd").hidden=true};$("fmEstQuitar").onclick=()=>{conEst=false;try{$("fmPadEst").querySelector("button.btn-link").click()}catch(x){}$("fmEstW").hidden=true;$("fmEstAdd").hidden=false};let padC=null;const mkC=()=>{if(!padC){$("fmPadCons").hidden=false;padC=crearPad($("fmPadCons"))}};
   if(!firmaData())mkC();if($("fmUsarMia"))$("fmUsarMia").onchange=ev=>{if(ev.target.checked){$("fmPadCons").hidden=true;$("fmMia").hidden=false}else{$("fmMia").hidden=true;mkC()}};
   document.querySelectorAll("input[name=fmFuente]").forEach(r=>r.onchange=()=>{if(r.checked){$("fmApp").hidden=r.value==="oficial";if($("fmCampos"))$("fmCampos").hidden=r.value!=="oficial"}});
   if($("fmBlanco"))$("fmBlanco").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;try{await cargarPDFLib();const by=await pdfApp({e:{nombre:"",num:""},item,campos:FD.c.map(c=>({...c,v:"",sel:[],items:[],otro:""})),titulo:FD.t,blanco:true});descargar(FD.t.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")+"_en_blanco.pdf",by,"application/pdf")}catch(err){toast(String(err&&err.message)==="pdflib"?"Abre la app desde tu enlace de GitHub para crear PDF":"No se pudo crear el PDF")}b.disabled=false};
@@ -3699,14 +3709,14 @@ async function modalFormulario(item){const e=docEst();const FD=formDe(item);
   $("fmTplIn").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;if(!/pdf$|^image\//i.test(f.type)&&!/\.(pdf|jpe?g|png)$/i.test(f.name)){toast("Escoge un PDF o una foto");return}
     const vieja=await plantillaDe(item);if(vieja)await adjBorrar(vieja.id);await adjGuardar(f,clavePlantilla(item));toast("Documento oficial guardado para «"+item+"»");modalFormulario(item);renderDocs()};
   if($("fmQuitarTpl"))$("fmQuitarTpl").onclick=async ev=>{const b=ev.currentTarget;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Toca otra vez para quitarlo";return}await adjBorrar(tpl.id);toast("Documento oficial quitado");modalFormulario(item);renderDocs()};
-  $("fmCrear").onclick=async()=>{const fe=padE.dato();const fc=($("fmUsarMia")&&$("fmUsarMia").checked)?firmaData():(padC?padC.dato():"");
+  $("fmCrear").onclick=async()=>{const fe=conEst?padE.dato():"";const fc=($("fmUsarMia")&&$("fmUsarMia").checked)?firmaData():(padC?padC.dato():"");
     const e2={nombre:nombrePropio($("fmNom").value.trim()),num:$("fmNum").value.trim()};if(!e2.nombre&&!e2.num){toast("Escribe el nombre o el ID del estudiante");$("fmNom").focus();return}e.nombre=e2.nombre;e.num=e2.num;$("docEst").value=e.nombre;$("docId").value=e.num;
     if(!fe&&!fc){toast("Falta la firma");return}
     const b=$("fmCrear");b.disabled=true;b.textContent="Creando…";
     try{await cargarPDFLib();
       const oficial=tpl&&(document.querySelector('input[name=fmFuente]:checked')||{}).value==="oficial";
       const vals={};document.querySelectorAll("[data-fmc]").forEach(x=>vals[campos[+x.dataset.fmc].n]=x.type==="checkbox"?x.checked:x.value);
-      const tm=tpl?await adjMeta(tpl):null;const bytes=oficial?await pdfOficial(await bytesDe(tpl),vals,{e,item,obs:$("fmObs").value,fe,fc,img:tm&&/^image\//.test(tm.tipo)?tm.tipo:""}):await pdfApp({e,item,obs:$("fmObs").value,fe,fc,campos:valoresCampos(FD),titulo:FD.t});
+      const tm=tpl?await adjMeta(tpl):null;const bytes=oficial?await pdfOficial(await bytesDe(tpl),vals,{e,item,obs:$("fmObs").value,fe,fc,sinEst:!conEst,img:tm&&/^image\//.test(tm.tipo)?tm.tipo:""}):await pdfApp({e,item,obs:$("fmObs").value,fe,fc,sinEst:!conEst,campos:valoresCampos(FD),titulo:FD.t});
       const nombre=`${item.replace(/[^\wáéíóúñÁÉÍÓÚÑ ]+/g,"").trim().replace(/\s+/g,"_")}_${(e.nombre||e.num).replace(/[^\wáéíóúñÁÉÍÓÚÑ]+/g,"_")}_${isoDe(new Date())}.pdf`;
       await adjGuardar(new File([bytes],nombre,{type:"application/pdf"}),claveExp(e.nombre,e.num));
       window._fmPDF={nombre,bytes};renderExpediente();
@@ -3721,7 +3731,7 @@ async function hojaFirmas(doc,pag,o,y0){const {rgb,StandardFonts}=PDFLib;const H
   const y=y0;const col=(x,img,nom,rol)=>{if(img){const s=Math.min(160/img.width,48/img.height);pag.drawImage(img,{x,y:y+4,width:img.width*s,height:img.height*s})}
     pag.drawLine({start:{x,y},end:{x:x+220,y},thickness:.8,color:rgb(.043,.169,.388)});pag.drawText(PDF_TXT(nom),{x,y:y-13,size:9,font:HB,color:rgb(.13,.13,.13)});pag.drawText(PDF_TXT(rol),{x,y:y-24,size:7.5,font:H,color:rgb(.45,.45,.45)})};
   col(72,await imgFirma(doc,o.fc),cfg.nombre||"Consejero",[cfg.puesto,cfg.oficina].filter(Boolean).join(" · ")||"Consejero");
-  col(330,await imgFirma(doc,o.fe),o.e.nombre||"Estudiante","Firma del estudiante");
+  if(!o.sinEst)col(330,await imgFirma(doc,o.fe),o.e.nombre||"Estudiante","Firma del estudiante");
   pag.drawText(PDF_TXT("Firmado el "+fechaLarga(isoDe(new Date()))),{x:72,y:y-44,size:7.5,font:H,color:rgb(.55,.55,.55)})}
 async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.create();
   const H=await doc.embedFont(StandardFonts.Helvetica),HB=await doc.embedFont(StandardFonts.HelveticaBold),T=await doc.embedFont(StandardFonts.TimesRoman);
@@ -3761,10 +3771,10 @@ async function pdfApp(o){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=
   const imgE=blanco?null:await imgFirma(doc,o.fe),imgC=blanco?null:await imgFirma(doc,o.fc);
   const firma=(x,img,lab,nom)=>{if(img){const s=Math.min(170/img.width,44/img.height);p.drawImage(img,{x:x+4,y:y+1,width:img.width*s,height:img.height*s})}linea(x,x+half,y);
     p.drawText(PDF_TXT(lab),{x,y:y-15,size:9,font:H,color:gris});if(nom)p.drawText(PDF_TXT(nom),{x,y:y-27,size:9,font:HB,color:negro})};
-  firma(M,imgE,"Firma del estudiante",blanco?"":o.e.nombre);firma(M+half+24,imgC,"Firma del consejero",cfg.nombre||"");
+  const xC=o.sinEst?M:M+half+24;if(!o.sinEst)firma(M,imgE,"Firma del estudiante",blanco?"":o.e.nombre);firma(xC,imgC,"Firma del consejero",cfg.nombre||"");
   // campos de firma reales para firmar el PDF descargado (Adobe, Edge y otros)
   const sig=(nombre,x)=>{try{const {PDFName,PDFString}=PDFLib;const d=doc.context.obj({Type:"Annot",Subtype:"Widget",FT:"Sig",T:PDFString.of(nombre),Rect:[x,y,x+half,y+46],F:4,P:p.ref});const r=doc.context.register(d);p.node.addAnnot(r);form.acroForm.addField(r)}catch(e){}};
-  if(!imgE)sig("Firma del estudiante",M);if(!imgC)sig("Firma del consejero",M+half+24);
+  if(!imgE&&!o.sinEst)sig("Firma del estudiante",M);if(!imgC)sig("Firma del consejero",xC);
   if(!blanco)p.drawText(PDF_TXT("Firmado el "+fechaLarga(isoDe(new Date()))),{x:M,y:y-46,size:8,font:H,color:rgb(.5,.5,.5)});
   form.updateFieldAppearances(T);return doc.save()}
 
@@ -3863,7 +3873,7 @@ function wordForm(o){const U=n=>"_".repeat(n),v=(x,n)=>x?`<u><span class="v">&nb
     else{h+=tit(c.l)+`<p style="margin-left:10pt">${c.o.map(op=>`${bx(c.sel&&c.sel.includes(op))}&nbsp;${esc(op)}`).join(" &nbsp;&nbsp; ")}</p>`;if(c.o.some(z=>/^otr[oa]$/i.test(z)))h+=uno("Especifique",c.otro)}}
   const ob=o.blanco?[]:(o.obs||"").split(/\n/).filter(Boolean);h+=tit("Observaciones")+lineas(ob,Math.max(2,ob.length));
   const fi=d=>d&&!o.blanco?`<img src="${d}" height="48"><br>`:"<br><br>";
-  h+=`<br><table width="100%"><tr><td width="50%" valign="bottom">${fi(o.fe)}${U(34)}<br><span class="fm">Firma del estudiante</span><br><b>${esc(o.blanco?"":o.e.nombre||"")}</b></td><td width="50%" valign="bottom">${fi(o.fc)}${U(34)}<br><span class="fm">Firma del consejero</span><br><b>${esc(cfg.nombre||"")}</b></td></tr></table>`;
+  h+=`<br><table width="100%"><tr>${o.sinEst?"":`<td width="50%" valign="bottom">${fi(o.fe)}${U(34)}<br><span class="fm">Firma del estudiante</span><br><b>${esc(o.blanco?"":o.e.nombre||"")}</b></td>`}<td width="50%" valign="bottom">${fi(o.fc)}${U(34)}<br><span class="fm">Firma del consejero</span><br><b>${esc(cfg.nombre||"")}</b></td></tr></table>`;
   return "﻿"+`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page{size:8.5in 11in;margin:1in}body,p,td{font-family:Arial;font-size:10.5pt}h1{font-size:11pt;text-align:center;margin:0;font-family:Arial}h2{font-size:12pt;text-align:center;margin:2pt 0 14pt;font-family:Arial}.v{font-family:'Times New Roman';font-size:11.5pt;color:#0B1F5C}.fm{color:#555;font-size:9pt}.lb{margin:12pt 0 2pt}.ln{margin:6pt 0 0 8pt}p{margin:9pt 0}</style></head><body>${cfg.oficina?`<h1>${esc(String(cfg.oficina).toUpperCase())}</h1>`:""}<h2>${esc(String(o.titulo||o.item).toUpperCase())}</h2>${h}</body></html>`}
 function htmlCamposDoc(f){const otro=o=>/^otr[oa]$/i.test(o);let h="";const cs=f.c;
   const lin=(c,i)=>`<label class="hj-l"><span>${esc(c.l)}:</span><input data-fa="${i}" id="fmA${i}" ${c.t==="fecha"?'type="date"':""} placeholder="${esc(c.ph||"")}"></label>`;
@@ -4056,13 +4066,15 @@ notaFirmada=function(){return true};
   if(g){g.textContent="Guardar nota";g.classList.remove("sec");g.style.cssText="";g.onclick=()=>{guardar();setTimeout(()=>{const id=notaActualId;if(!id)return;limpiarSinPreguntar();try{renderHojaNota()}catch(e){}irTab("historial");setTimeout(()=>verNota(id),150)},120)}}
 })();
 // firma al imprimir o descargar si todavía no tienes una guardada
+let CF_EST=false;
 function conFirma(seguir){
   $("modal").querySelector(".caja").classList.remove("caja-ehr","caja-doc");const f=firmaData();
-  $("modalCont").innerHTML=`<h3>¿Firmar el documento?</h3>${f?`<div class="fn-firma" style="margin:12px 0"><img src="${f}" alt="Tu firma"><div><b>${esc(cfg.nombre||"")}</b><br><span>${esc(cfg.puesto||"")}</span></div></div>`:`<p class="hint" style="margin:6px 0 14px">Dibuja tu firma una vez y quedará guardada para cuando quieras firmar.</p>`}<div class="btns"><button type="button" class="btn" id="cfSi">Firmar</button><button type="button" class="btn sec" id="cfNo">Sin firma</button></div>`;$("modal").hidden=false;
+  $("modalCont").innerHTML=`<h3>¿Firmar el documento?</h3>${f?`<div class="fn-firma" style="margin:12px 0"><img src="${f}" alt="Tu firma"><div><b>${esc(cfg.nombre||"")}</b><br><span>${esc(cfg.puesto||"")}</span></div></div>`:`<p class="hint" style="margin:6px 0 14px">Dibuja tu firma una vez y quedará guardada para cuando quieras firmar.</p>`}<div class="btns"><button type="button" class="btn" id="cfSi">Firmar</button><button type="button" class="btn sec" id="cfNo">Sin firma</button></div><button type="button" class="fe-link" id="cfEst" aria-pressed="${CF_EST}">${CF_EST?"✓ Con línea para la firma del estudiante":"+ Línea para la firma del estudiante"}</button>`;$("modal").hidden=false;
+  $("cfEst").onclick=ev=>{CF_EST=!CF_EST;const b=ev.currentTarget;b.setAttribute("aria-pressed",CF_EST);b.textContent=CF_EST?"✓ Con línea para la firma del estudiante":"+ Línea para la firma del estudiante"};
   $("cfNo").onclick=()=>{cerrarModal();seguir(false)};
   $("cfSi").onclick=()=>{if(firmaData()){cerrarModal();seguir(true);return}
     modalFirmaPad({titulo:"Tu firma",ayuda:"Firma con el dedo o un lápiz.",alGuardar:d=>{if(!guardarMiFirma(d))return;cerrarModal();seguir(true)}});setTimeout(()=>{if($("padGuardar"))$("padGuardar").textContent="Guardar y firmar"},0)}}
-(function(){const i0=imprimir,w0=word;const con=(fn)=>function(d,c){conFirma(si=>fn.call(this,{...d,_conFirma:si,_imp:true},c))};imprimir=con(i0);word=con(w0)})();
+(function(){const i0=imprimir,w0=word;const con=(fn)=>function(d,c){conFirma(si=>fn.call(this,{...d,_conFirma:si,_imp:true,_espEst:CF_EST},c))};imprimir=con(i0);word=con(w0)})();
 // modalidad "Otra" (solo para esa nota)
 (function(){const sel=$("modalidad");if(!sel)return;if(!sel.querySelector('option[value="otra"]')){const o=document.createElement("option");o.value="otra";o.textContent="Otra…";sel.appendChild(o)}
   const inp=document.createElement("input");inp.id="modalidadOtra";inp.placeholder="Escribe la modalidad (solo para esta nota)";inp.style.marginTop="8px";inp.hidden=true;sel.after(inp);
