@@ -978,7 +978,7 @@ body.vs-abierto{overflow:hidden}
 .ar-barra{display:flex;gap:8px;margin:0 0 12px}.ar-barra input{flex:1;min-height:40px}.ar-barra .btn{white-space:nowrap}
 .ar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .ar-carp{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid #DDE3EC;border-radius:10px;padding:12px 14px;cursor:pointer;font:inherit;color:inherit}
-.ar-carp:hover{border-color:#9CB3D6;background:#F8FAFD}
+.ar-carp:hover{border-color:#9CB3D6;background:#F8FAFD}.ar-carp-w{position:relative}.ar-carp-w .ar-carp{width:100%;padding-right:42px}.ar-carp-x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:none;color:#64748B;cursor:pointer}.ar-carp-x:hover{background:#FEE2E2;color:#B91C1C}
 .ar-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:8px;background:#EAF1FB;color:#2B5DA8;flex:none}
 .ar-ct{min-width:0;display:flex;flex-direction:column}.ar-ct b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ar-ct span{font-size:12px;color:#6B7280}
 .ar-cab{display:flex;align-items:center;gap:12px;margin:2px 0 4px}.ar-tit{display:block;font-size:18px;overflow-wrap:anywhere}
@@ -4243,7 +4243,7 @@ renderArchivos=async function(){
   const q=sinAcento(($("arBuscar")&&$("arBuscar").value||"").toLowerCase().trim());
   const vis=cs.filter(c=>!q||sinAcento((c.nombre+" "+c.num).toLowerCase()).includes(q));
   el.innerHTML=`<div class="ar-barra"><input id="arBuscar" placeholder="Buscar carpeta" value="${esc(q)}" aria-label="Buscar carpeta"><button type="button" class="btn" id="arNueva">+ Nueva carpeta</button></div>
-   ${vis.length?`<div class="ar-grid">${vis.map(c=>`<button type="button" class="ar-carp" data-arcarp="${esc(c.k)}"><span class="ar-ic">${ICO_CARP}</span><span class="ar-ct"><b>${esc(c.nombre)}</b><span>${c.files.length} ${c.files.length===1?"archivo":"archivos"}${c.num?" · ID "+esc(c.num):""}</span></span></button>`).join("")}</div>`:`<div class="vacío">${q?"No hay carpetas con ese nombre.":"Todavía no hay carpetas. Toca <b>+ Nueva carpeta</b> para crear una."}</div>`}`;
+   ${vis.length?`<div class="ar-grid">${vis.map(c=>`<div class="ar-carp-w"><button type="button" class="ar-carp" data-arcarp="${esc(c.k)}"><span class="ar-ic">${ICO_CARP}</span><span class="ar-ct"><b>${esc(c.nombre)}</b><span>${c.files.length} ${c.files.length===1?"archivo":"archivos"}${c.num?" · ID "+esc(c.num):""}</span></span></button><button type="button" class="ar-carp-x" data-arcarpx="${esc(c.k)}" aria-label="Borrar la carpeta ${esc(c.nombre)}" title="Borrar carpeta"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}</div>`:`<div class="vacío">${q?"No hay carpetas con ese nombre.":"Todavía no hay carpetas. Toca <b>+ Nueva carpeta</b> para crear una."}</div>`}`;
   const b=$("arBuscar");b.oninput=()=>{const p=b.selectionStart;renderArchivos().then(()=>{const n=$("arBuscar");if(n){n.focus();n.setSelectionRange(p,p)}})};
 };
 function pintarCarpetaArch(c){const el=$("listaArchivos");const g=c.g;
@@ -4280,6 +4280,7 @@ function modalCarpeta(subirLuego){
 $("listaArchivos").addEventListener("click",async e=>{
   const c=e.target.closest("[data-arcarp]");if(c){CARP_ACT=c.dataset.arcarp;renderArchivos();window.scrollTo({top:0});return}
   if(e.target.closest("#arNueva")){modalCarpeta(false);return}
+  const cx=e.target.closest("[data-arcarpx]");if(cx){e.stopPropagation();borrarCarpetaArch(cx.dataset.arcarpx);return}
   const n=e.target.closest("[data-arnota]");if(n){verNota(n.dataset.arnota);return}
   const d=e.target.closest("[data-arborrar]");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Borrar?";return}await adjBorrar(d.dataset.arborrar);toast("Archivo borrado");renderArchivos()}
 });
@@ -4407,6 +4408,11 @@ function editarTituloEn(b){if(b.querySelector("input"))return;const id=b.dataset
   i.addEventListener("blur",()=>fin(true));["click","pointerdown","keyup"].forEach(ev=>i.addEventListener(ev,e=>{e.stopPropagation();if(ev==="click")e.preventDefault()}))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-xptitin]");if(!b||e.target.tagName==="INPUT")return;e.preventDefault();e.stopPropagation();editarTituloEn(b)},true);
 document.addEventListener("keydown",e=>{const b=e.target.closest&&e.target.closest("[data-xptitin]");if(b&&e.target===b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();editarTituloEn(b)}},true);
+
+async function borrarCarpetaArch(k){const c=(await carpetasArchivos()).find(x=>x.k===k);if(!c)return;const n=c.files.length;
+  $("modalCont").innerHTML=`<h3>¿Borrar la carpeta «${esc(c.nombre)}»?</h3><p class="hint" style="font-size:14px">${n?`También se borrarán ${n===1?"el archivo que tiene":"los "+n+" archivos que tiene"}. Esto no se puede deshacer.`:"La carpeta está vacía."}</p>
+   <div class="btns"><button type="button" class="btn" id="cbOk" style="background:#B91C1C;border-color:#B91C1C">Borrar carpeta</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;$("cbOk").onclick=async()=>{for(const f of c.files)await adjBorrar(f.r.id);LS.set("np_carpetas",carpetasReg().filter(x=>x.k!==k));cerrarModal();if(CARP_ACT===k)CARP_ACT=null;renderArchivos();toast("Carpeta borrada")}}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
