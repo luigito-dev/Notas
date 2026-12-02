@@ -4210,18 +4210,17 @@ function clavePropia(nombre,num){const g=grupoDe(nombre,num);if(g)return "exp:"+
 function grupoDeClave(k){const s=String(k||"").replace(/^exp:/,"");if(!s)return null;return grupos().find(g=>g.nums.has(s)||g.noms.has(s))||null}
 function carpetasReg(){return LS.get("np_carpetas",[])}
 async function carpetasArchivos(){
-  const notas=new Map(LS.get("np_notas",[]).map(n=>[n.id,n]));const gs=grupos();const M=new Map();
-  const canon=k=>{if(!k||!k.startsWith("exp:"))return k;const s=k.slice(4);const g=gs.find(g=>g.nums.has(s)||g.noms.has(s));return g?"exp:"+(normNum(g.numero)||normNom(g.nombre)):k};
-  const add=(k,nombre,num)=>{k=canon(k);if(!M.has(k)){const g=k.startsWith("exp:")?gs.find(g=>g.nums.has(k.slice(4))||g.noms.has(k.slice(4))):null;M.set(k,{k,nombre:(g&&g.nombre)||nombre||"",num:(g&&g.numero)||num||"",g,files:[]})}else{const c=M.get(k);if(!c.nombre&&nombre)c.nombre=nombre;if(!c.num&&num)c.num=num}return M.get(k)};
-  carpetasReg().forEach(c=>add(c.k,c.nombre,c.num));
-  for(const r of (await adjTodos()).slice().reverse()){const id=String(r.notaId||"");if(id.startsWith("plantilla:"))continue;const m=await adjMeta(r);if(!m)continue;
-    if(id.startsWith("exp:")){add(id).files.push({r,m,origen:"",propio:true});continue}
-    const n=notas.get(r.notaId);const k=n?claveExp(n.estudiante,n.numero):"";
-    if(k)add(k,n.estudiante,n.numero).files.push({r,m,origen:"Nota del "+fechaCorta(n.fecha),nota:n.id});
-    else add("__sin","Sin carpeta").files.push({r,m,origen:n?"Nota del "+fechaCorta(n.fecha):"",nota:n&&n.id});}
-  M.forEach(c=>{if(!c.nombre)c.nombre=c.k==="__sin"?"Sin carpeta":c.k.replace(/^exp:/,"")});
-  return [...M.values()].sort((a,b)=>a.k==="__sin"?1:b.k==="__sin"?-1:a.nombre.localeCompare(b.nombre,"es"));
+  // Archivos muestra SOLO lo que se subió en Archivos (carpetas "carp:"). Lo del expediente o de las notas se queda en su lugar.
+  const gs=grupos();const M=new Map();
+  const add=(k,nombre,num)=>{if(!M.has(k)){const g=(nombre||num)?gs.find(g=>(num&&g.nums.has(normNum(num)))||(nombre&&g.noms.has(normNom(nombre)))):null;M.set(k,{k,nombre:nombre||"",num:num||"",g,files:[]})}return M.get(k)};
+  carpetasReg().filter(c=>String(c.k).startsWith("carp:")).forEach(c=>add(c.k,c.nombre,c.num));
+  for(const r of (await adjTodos()).slice().reverse()){const id=String(r.notaId||"");if(!id.startsWith("carp:"))continue;const m=await adjMeta(r);if(!m)continue;
+    add(id,"",id.slice(5)).files.push({r,m,origen:"",propio:true})}
+  M.forEach(c=>{if(!c.nombre)c.nombre=c.k.slice(5)});
+  return [...M.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
 }
+async function docsExpediente(g){const cl=new Set();cl.add("xpd:"+(normNum(g.numero)||normNom(g.nombre)));(g.nums||new Set()).forEach(n=>cl.add("xpd:"+n));(g.noms||new Set()).forEach(n=>cl.add("xpd:"+n));
+  const out=[];for(const r of (await adjTodos()).slice().reverse()){if(!cl.has(r.notaId))continue;const m=await adjMeta(r);if(m)out.push({r,m,origen:"",propio:true})}return out}
 const ICO_CARP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>';
 function extEt(m){return /^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)||/\.pdf$/i.test(m.nombre)?"PDF":/word|\.docx?$/i.test(m.tipo+m.nombre)?"WORD":(extDe(m.nombre)||"ARCH").toUpperCase().slice(0,4)}
 function filaArchivo(f,opc){const m=f.m;return `<div class="ar-fila"><span class="ar-ext">${esc(extEt(m))}</span><div class="ar-nom" data-vsver="${esc(f.r.id)}"><b title="${esc(m.nombre)}">${esc(m.nombre)}</b><span>${[m.fecha?fechaCorta(String(m.fecha).slice(0,10)):"",tamTxt(m.tam),f.origen].filter(Boolean).map(esc).join(" · ")}</span></div>
@@ -4250,13 +4249,14 @@ function pintarCarpetaArch(c){const el=$("listaArchivos");const g=c.g;
   inp.addEventListener("change",async ev=>{const fs=[...ev.target.files];ev.target.value="";const k=inp.dataset.k;if(!fs.length||!k)return;
     for(const f of fs)await adjGuardar(f,k);toast(fs.length===1?"Archivo guardado":fs.length+" archivos guardados");
     if(window._trasSubir){const fn=window._trasSubir;window._trasSubir=null;fn(k);return}
-    CARP_ACT=k;renderArchivos();try{renderExpediente()}catch(e){}if(grupoAbierto&&$("carpDetalle").style.display!=="none")try{pintarDocsExp(grupoAbierto)}catch(e){}});
+    if(k.startsWith("carp:")){CARP_ACT=k;renderArchivos()}else if(grupoAbierto)try{pintarDocsExp(grupoAbierto)}catch(e){}});
 })();
 function crearCarpeta(nombre,num){nombre=nombrePropio((nombre||"").trim());num=(num||"").trim();if(!nombre&&!num)return "";
-  const reg=carpetasReg();const ex=reg.find(c=>sinAcento(c.nombre.toLowerCase())===sinAcento(nombre.toLowerCase())&&(!num||!c.num||c.num===num));if(ex)return ex.k;
-  const k=clavePropia(nombre,num);if(!reg.some(c=>c.k===k)){reg.push({k,nombre,num,creada:isoDe(new Date())});LS.set("np_carpetas",reg)}return k}
+  const reg=carpetasReg();const ex=reg.find(c=>String(c.k).startsWith("carp:")&&sinAcento(c.nombre.toLowerCase())===sinAcento(nombre.toLowerCase())&&(!num||!c.num||c.num===num));if(ex)return ex.k;
+  let k="carp:"+(normNom(nombre)||"")+(num?"#"+normNum(num):"");if(k==="carp:")k="carp:"+Date.now();
+  if(!reg.some(c=>c.k===k)){reg.push({k,nombre,num,creada:isoDe(new Date())});LS.set("np_carpetas",reg)}return k}
 function modalCarpeta(subirLuego){
-  const nombres=[...new Set([...carpetasReg().map(c=>c.nombre),...grupos().map(g=>g.nombre).filter(Boolean)])];
+  const nombres=[...new Set([...carpetasReg().filter(c=>String(c.k).startsWith("carp:")).map(c=>c.nombre),...grupos().map(g=>g.nombre).filter(Boolean)])];
   $("modalCont").innerHTML=`<h3>${subirLuego?"Adjuntar archivos":"Nueva carpeta"}</h3><div class="hint" style="margin-top:-4px">${subirLuego?"Escoge la carpeta donde se guardarán, o escribe un nombre nuevo para crearla.":"Ponle el nombre del estudiante o del tema. Luego podrás entrar y subir más documentos o fotos."}</div>
    <label for="cpNom">Carpeta</label><input id="cpNom" list="cpLista" autocomplete="off" placeholder="Ej. María Rivera o Formularios generales"><datalist id="cpLista">${nombres.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
    <label for="cpNum">ID del estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="cpNum" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345">
@@ -4292,7 +4292,7 @@ abrirCarpeta=function(gid){
   <div class="xp-pan" data-xppan="tl" hidden>${lineaTiempo(g)}</div>`;
   $("volverCarp").onclick=renderCarpetas;
   el.querySelectorAll("[data-xptab]").forEach(b=>b.onclick=()=>{el.querySelectorAll("[data-xptab]").forEach(x=>x.classList.toggle("act",x===b));el.querySelectorAll("[data-xppan]").forEach(p=>p.hidden=p.dataset.xppan!==b.dataset.xptab);if(b.dataset.xptab==="tl")setTimeout(marcarAdjHitos,30)});
-  const kExp="exp:"+(normNum(g.numero)||normNom(g.nombre));
+  const kExp="xpd:"+(normNum(g.numero)||normNom(g.nombre));
   $("xpSubir").onclick=()=>{window._trasSubir=()=>{pintarDocsExp(g);const t=el.querySelector('[data-xptab="docs"]');if(t)t.click()};subirACarpeta(kExp)};
   $("docsCarp").onclick=()=>{irTab("documentos");$("docEst").value=g.nombre||"";$("docId").value=g.numero||"";renderExpediente()};
   $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=g.nombre||"";$("numero").value=g.numero||"";$("programa").value=g.programa||"";if(g.genero)$("genero").value=g.genero;irTab("nueva");actualizarPanel();$("nota").focus()};
@@ -4300,9 +4300,9 @@ abrirCarpeta=function(gid){
   $("plantCarp").onclick=()=>plantillaNotasWord(g.nombre,g.numero,g.notas);
   pintarDocsExp(g);window.scrollTo({top:0});
 };
-async function pintarDocsExp(g){const cs=await carpetasArchivos();const k="exp:"+(normNum(g.numero)||normNom(g.nombre));const c=cs.find(x=>x.k===k);const fs=c?c.files:[];
+async function pintarDocsExp(g){const fs=await docsExpediente(g);
   const box=$("xpDocs");if(!box)return;$("xpNDocs")&&($("xpNDocs").textContent=fs.length);
-  box.innerHTML=`<div class="ar-lista">${fs.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Todavía no hay documentos en su expediente. Toca <b>Subir documento</b> o crea uno en <b>⋯ → Llenar y firmar</b>.</div>'}</div>`}
+  box.innerHTML=`<div class="ar-lista">${fs.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Todavía no hay documentos en su expediente. Toca <b>Subir documento</b> para añadir uno.</div>'}</div>`}
 $("carpDetalle").addEventListener("click",async e=>{const n=e.target.closest("[data-arnota]");if(n){verNota(n.dataset.arnota);return}
   const d=e.target.closest("[data-arborrar]");if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Borrar?";return}await adjBorrar(d.dataset.arborrar);toast("Documento borrado");if(grupoAbierto)pintarDocsExp(grupoAbierto)}});
 
