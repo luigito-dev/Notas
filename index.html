@@ -737,7 +737,7 @@ body.oscuro .tag.orientacion{background:#082F49;color:#7DD3FC}body.oscuro .tag.p
 .fr-nueva[hidden]{display:none!important}
 .fr-fila.editando .fr-acc [data-frok]{background:var(--azul,#0B4DA2)!important;border-radius:10px!important;min-width:76px!important;color:#fff!important;font-size:14px!important;font-weight:700}
 
-.fr-asa{color:var(--muted);opacity:.5;font-size:18px;cursor:grab;padding:0 2px;user-select:none}
+.fr-asa{color:#667085;font-size:20px;cursor:grab;padding:8px 8px 8px 2px;user-select:none;touch-action:none;line-height:1}.fr-asa:active{cursor:grabbing}
 .fr-fila{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .fr-fila.editando{-webkit-user-select:auto;user-select:auto}
 .fr-arr{position:fixed!important;z-index:60;background:var(--card,#fff)!important;border-radius:12px!important;box-shadow:0 12px 30px rgba(6,34,83,.22);padding:10px 12px!important;border:0!important;transform:scale(1.02);pointer-events:none}
@@ -1203,7 +1203,7 @@ body.vs-abierto{overflow:hidden}
 </div>
 <div class="card">
     <h2>Frases frecuentes</h2>
-    <div class="hint" style="margin-top:-6px">Toca una frase para cambiarla. Para moverla, déjala presionada y arrástrala. En negrita está el nombre que ves en "Mis frases"; debajo, lo que se escribe en la nota. Usa <b>@</b> donde va o/a (ej. "receptiv@").</div>
+    <div class="hint" style="margin-top:-6px">Toca una frase para cambiarla. Para moverla, arrástrala desde ⠿ (o déjala presionada y muévela). En negrita está el nombre que ves en "Mis frases"; debajo, lo que se escribe en la nota. Usa <b>@</b> donde va o/a (ej. "receptiv@").</div>
     <div class="fr-cab" aria-hidden="true"><span>Nombre en la lista</span><span>Texto que se escribe en la nota</span><span></span></div>
     <div id="frasesEd" class="fr-lista"></div>
     <button type="button" class="btn sec" id="frMostrar" style="margin-top:10px">＋ Añadir frase</button><div class="fr-nueva" id="frNueva" hidden><input id="frNom" placeholder="Nombre, ej. Readmisión" aria-label="Nombre de la frase nueva"><input id="frTx" placeholder="Texto, ej. se le orientó sobre la readmisión" aria-label="Texto de la frase nueva"><button type="button" class="btn" id="frAdd">+ Añadir</button></div>
@@ -3746,8 +3746,8 @@ document.addEventListener("change",async e=>{if(e.target.id!=="expIn")return;con
     if(y<70)window.scrollBy(0,-8);else if(y>innerHeight-110)window.scrollBy(0,8)}
   function soltar(){if(!st)return;clearTimeout(st.t);if(st.on){const f=st.f,de=+f.dataset.fi;const orden=[...L.children].filter(x=>x===st.ph||(x.classList.contains("fr-fila")&&x!==f));const a=orden.indexOf(st.ph);
       f.classList.remove("fr-arr");f.style.cssText="";st.ph.remove();const l=listaFrases();const [m]=l.splice(de,1);l.splice(a,0,m);st=null;FR_ED=-1;guardarFrases(l,a!==de?"Orden guardado":"");return}st=null}
-  const ini=(e,x,y)=>{const f=e.target.closest(".fr-fila");if(!f||f.classList.contains("editando")||e.target.closest(".fr-x"))return;st={x,y,on:false,t:setTimeout(()=>{if(st)iniciar(f,st.y)},380)}};
-  L.addEventListener("touchstart",e=>{const t=e.touches[0];ini(e,t.clientX,t.clientY)},{passive:true});
+  const ini=(e,x,y)=>{const f=e.target.closest(".fr-fila");if(!f||f.classList.contains("editando")||e.target.closest(".fr-x"))return;if(e.target.closest(".fr-asa")){if(e.cancelable)e.preventDefault();st={x,y,on:false};iniciar(f,y);return}st={x,y,on:false,t:setTimeout(()=>{if(st)iniciar(f,st.y)},380)}};
+  L.addEventListener("touchstart",e=>{const t=e.touches[0];ini(e,t.clientX,t.clientY)},{passive:false});
   L.addEventListener("touchmove",e=>{if(!st)return;const t=e.touches[0];if(st.on){e.preventDefault();mover(t.clientY)}else if(Math.abs(t.clientY-st.y)>8||Math.abs(t.clientX-st.x)>8){clearTimeout(st.t);st=null}},{passive:false});
   L.addEventListener("touchend",e=>{if(st&&st.on)e.preventDefault();soltar()});L.addEventListener("touchcancel",soltar);
   L.addEventListener("mousedown",e=>{if(e.button)return;ini(e,e.clientX,e.clientY)});
