@@ -4229,7 +4229,9 @@ async function carpetasArchivos(){
   return [...M.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
 }
 async function docsExpediente(g){const cl=new Set();cl.add("xpd:"+(normNum(g.numero)||normNom(g.nombre)));(g.nums||new Set()).forEach(n=>cl.add("xpd:"+n));(g.noms||new Set()).forEach(n=>cl.add("xpd:"+n));
-  const out=[];for(const r of (await adjTodos()).slice().reverse()){if(!cl.has(r.notaId))continue;const m=await adjMeta(r);if(m)out.push({r,m,origen:"",propio:true})}return out}
+  const notas=new Map((g.notas||[]).map(n=>[n.id,n]));
+  const out=[];for(const r of (await adjTodos()).slice().reverse()){const n=notas.get(r.notaId);if(!cl.has(r.notaId)&&!n)continue;const m=await adjMeta(r);if(!m)continue;
+    out.push(n?{r,m,origen:"De la nota del "+fechaCorta(n.fecha),nota:n.id}:{r,m,origen:"",propio:true})}return out}
 const ICO_CARP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>';
 function extEt(m){return /^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)||/\.pdf$/i.test(m.nombre)?"PDF":/word|\.docx?$/i.test(m.tipo+m.nombre)?"WORD":(extDe(m.nombre)||"ARCH").toUpperCase().slice(0,4)}
 function filaArchivo(f,opc){const m=f.m;return `<div class="ar-fila"><span class="ar-ext">${esc(extEt(m))}</span><div class="ar-nom" data-vsver="${esc(f.r.id)}"><b title="${esc(m.nombre)}">${esc(m.nombre)}</b><span>${[m.fecha?fechaCorta(String(m.fecha).slice(0,10)):"",tamTxt(m.tam),f.origen].filter(Boolean).map(esc).join(" · ")}</span></div>
