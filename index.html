@@ -1062,6 +1062,7 @@ body.vs-abierto{overflow:hidden}
 #arCatW{border-top:1px solid #EEF1F5;padding:10px 14px 12px;background:#FAFBFD}#arCatW[hidden]{display:none}
 .ac-cat-t{font-size:12.5px;font-weight:600;color:#334155;margin:0 0 8px}.ac-req{font-weight:500;color:#94A3B8;font-size:11.5px;margin-left:4px}
 #arCatW.falta .ac-cat-t,#arCatW.falta .ac-req{color:#B91C1C}
+.ac-sep{width:1px;align-self:stretch;background:#E2E8F0;margin:2px 4px}.ac-lab{align-self:center;font-size:12px;color:#64748B;font-weight:600}
 </style>
 </head>
 <body class="tema-pupr">
@@ -4535,7 +4536,7 @@ function calcInforme(mes){
     if(!row){sinProg.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});continue}
     const f=filas[row];f[1]++;
     if(inf.anio==="ext")f[8]++;else if(inf.anio)f[1+ +inf.anio]++;else sinAnio.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});
-    const ac=ns.filter(esAcomodo);if(ac.length){f[9]++;const cat=(ac.slice().reverse().find(n=>n.catAcom)||{}).catAcom;if(cat==="fisico")f[10]++;if(cat==="emocional")f[11]++;if(cat==="pea")f[12]++}
+    ns.forEach(n=>{if(esAcomodo(n))f[9]++;const cs=String(n.catAcom||"").split(",");if(cs.includes("fisico"))f[10]++;if(cs.includes("emocional"))f[11]++;if(cs.includes("pea"))f[12]++});
     if(ns.some(esBaja))f[13]++;if(ns.some(esCancel))f[14]++}
   return {mes,filas,serv,sinProg,sinAnio,total:est.size,nNotas:notas.length}}
 function mesTexto(mes){const [y,m]=mes.split("-");return MESES_N[+m-1]+" "+y}
@@ -4597,11 +4598,10 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
   $("modalCont").innerHTML=`<h3>Atención rápida</h3><p class="hint" style="margin:-4px 0 10px">Para interacciones cortas sin nota. Cuenta en el informe mensual y en el Resumen.</p>
    <div class="ds-2"><div><label for="arFecha">Fecha</label><input type="date" id="arFecha" value="${isoDe(ahora)}"></div><div><label for="arHora">Hora</label><input type="time" id="arHora" value="${String(ahora.getHours()).padStart(2,"0")}:${String(ahora.getMinutes()).padStart(2,"0")}"></div></div>
    <div class="ds-2"><div><label for="arNom">Estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNom" list="listaEst" autocomplete="off" placeholder="Nombre"></div><div><label for="arNum">ID <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNum" inputmode="numeric" autocomplete="off"></div></div>
-   <label>Servicios <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="sv-chips" id="arServ">${chipsServ([],"sinAcomodo")}</div>
-   <label>Acomodo razonable</label><div class="ac-box"><button type="button" class="ac-sw" id="arAcom" role="switch" aria-checked="false"><span class="ac-t"><b>Coordinación de acomodo razonable</b><span>Cuenta en la columna de acomodo del informe</span></span><span class="ac-k" aria-hidden="true"></span></button>
-    <div id="arCatW" hidden><div class="ac-cat-t">Categoría del acomodo <span class="ac-req">requerida</span></div><input type="hidden" id="arCat"><div class="sv-fila sv-uno" id="arCatC" data-for="arCat"><button type="button" class="sv-chip" data-val="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-val="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-val="pea" aria-pressed="false">PEA</button></div></div></div>
-   <label>Programa</label><input type="hidden" id="arProg"><div class="pg-acc sv-uno" id="arProgC" data-for="arProg">${PROG_INF.map(([e,l])=>`<details class="pg-esc"><summary><span class="pg-n">${esc(e.replace(/^Escuela (de )?/,""))}</span><span class="pg-sel"></span><svg class="pg-fl" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pg-ops">${l.map(([,n])=>`<button type="button" class="sv-chip" data-val="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("")}</div></details>`).join("")}</div>
    <label>Año de estudio</label><input type="hidden" id="arAnio"><div class="sv-fila sv-uno" id="arAnioC" data-for="arAnio">${ANIOS_INF.map(([v,t])=>`<button type="button" class="sv-chip" data-val="${v}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>
+   <label>Servicios <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="sv-chips" id="arServ">${chipsServ([],"sinAcomodo")}</div>
+   <label>Acomodo razonable <span class="hint" style="display:inline;margin:0">(marca lo que aplique)</span></label><div class="sv-fila" id="arAcomC"><button type="button" class="sv-chip" data-ac="acomodo" aria-pressed="false">Coordinación</button><span class="ac-sep" aria-hidden="true"></span><span class="ac-lab">Categoría:</span><button type="button" class="sv-chip" data-ac="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-ac="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-ac="pea" aria-pressed="false">PEA</button></div>
+   <label>Programa</label><input type="hidden" id="arProg"><div class="pg-acc sv-uno" id="arProgC" data-for="arProg">${PROG_INF.map(([e,l])=>`<details class="pg-esc"><summary><span class="pg-n">${esc(e.replace(/^Escuela (de )?/,""))}</span><span class="pg-sel"></span><svg class="pg-fl" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pg-ops">${l.map(([,n])=>`<button type="button" class="sv-chip" data-val="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("")}</div></details>`).join("")}</div>
    <label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select>
    <div class="btns"><button type="button" class="btn" id="arOk">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
   $("modal").hidden=false;setTimeout(()=>$("arNom").focus(),50);
@@ -4612,12 +4612,10 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
   ["arProgC","arAnioC"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;unicoPon(id,b.getAttribute("aria-pressed")==="true"?"":b.dataset.val)});
   $("arNom").addEventListener("change",llenar);$("arNum").addEventListener("change",llenar);
   $("arServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
-  $("arAcom").onclick=()=>{const on=$("arAcom").getAttribute("aria-checked")!=="true";$("arAcom").setAttribute("aria-checked",on);$("arCatW").hidden=!on;if(!on)unicoPon("arCatC","")};
-  $("arCatC").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;unicoPon("arCatC",b.getAttribute("aria-pressed")==="true"?"":b.dataset.val);$("arCatW").classList.remove("falta")};
-  $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));const acom=$("arAcom").getAttribute("aria-checked")==="true";if(acom)sl.push("acomodo");
-    if(!sl.length){toast("Escoge al menos un servicio o el acomodo");return}
-    if(acom&&!$("arCat").value){$("arCatW").classList.add("falta");toast("Escoge la categoría del acomodo");$("arCatW").scrollIntoView({block:"center",behavior:"smooth"});return}
-    const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:sl.join(","),catAcom:sl.includes("acomodo")?$("arCat").value:"",progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,creado:new Date().toISOString()};
+  $("arAcomC").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
+  $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));const acs=[...$("arAcomC").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac);if(acs.includes("acomodo"))sl.push("acomodo");const cats=acs.filter(x=>x!=="acomodo");
+    if(!sl.length&&!cats.length){toast("Marca al menos un servicio o algo de acomodo");return}
+    const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:sl.join(","),catAcom:cats.join(","),progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,creado:new Date().toISOString()};
     const l=LS.get("np_breves",[]);l.push(b);if(!LS.set("np_breves",l)){toast("No se pudo guardar");return}cerrarModal();toast("Atención rápida guardada");try{renderResumenMes()}catch(e){}}}
 $("tRapida").addEventListener("click",modalRapida);
 // En Resumen: lista plegable de atenciones rápidas del mes
