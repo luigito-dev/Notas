@@ -4529,26 +4529,28 @@ function calcInforme(mes){
   const est=new Map();for(const n of notas){const g=grupoDe(n.estudiante,n.numero);const k=g?g.id:(normNum(n.numero)||normNom(n.estudiante)||n.id);if(!est.has(k))est.set(k,{k,g,notas:[]});est.get(k).notas.push(n)}
   const filas={};PROG_INF.forEach(([,l])=>l.forEach(([r])=>filas[r]=Array(15).fill(0)));
   const serv={};SERV_PLANO.forEach(x=>serv[x.k]=0);const sinProg=[],sinAnio=[];
-  for(const e of est.values()){const ns=e.notas.sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));const ult=ns[ns.length-1];const inf=infoEstNota(ult);
-    const nom=(e.g&&e.g.nombre)||ult.estudiante||"",num=(e.g&&e.g.numero)||ult.numero||"";
-    ns.forEach(n=>servLista(n).forEach(v=>{if(Object.prototype.hasOwnProperty.call(serv,v))serv[v]++}));
-    const row=(PROG_INF.flatMap(([,l])=>l).find(([,n])=>n===inf.prog)||[])[0];
-    if(!row){sinProg.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});continue}
-    const f=filas[row];f[1]++;
-    if(inf.anio==="ext")f[8]++;else if(inf.anio)f[1+ +inf.anio]++;else sinAnio.push({k:e.k,nom,num,ids:ns.map(n=>n.id)});
-    ns.forEach(n=>{if(esAcomodo(n))f[9]++;const cs=String(n.catAcom||"").split(",");if(cs.includes("fisico"))f[10]++;if(cs.includes("emocional"))f[11]++;if(cs.includes("pea"))f[12]++});
-    if(ns.some(esBaja))f[13]++;if(ns.some(esCancel))f[14]++}
+  // Cada visita (nota o atención rápida) cuenta por separado.
+  for(const e of est.values()){const ns=e.notas.sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));const ult=ns[ns.length-1];
+    const nom=(e.g&&e.g.nombre)||ult.estudiante||"",num=(e.g&&e.g.numero)||ult.numero||"";const fp=[],fa=[];
+    for(const n of ns){servLista(n).forEach(v=>{if(Object.prototype.hasOwnProperty.call(serv,v))serv[v]++});
+      const inf=infoEstNota(n);const row=(PROG_INF.flatMap(([,l])=>l).find(([,x])=>x===inf.prog)||[])[0];
+      if(!row){fp.push(n.id);continue}
+      const f=filas[row];f[1]++;
+      if(inf.anio==="ext")f[8]++;else if(inf.anio)f[1+ +inf.anio]++;else fa.push(n.id);
+      if(esAcomodo(n))f[9]++;const cs=String(n.catAcom||"").split(",");if(cs.includes("fisico"))f[10]++;if(cs.includes("emocional"))f[11]++;if(cs.includes("pea"))f[12]++;
+      if(esBaja(n))f[13]++;if(esCancel(n))f[14]++}
+    if(fp.length)sinProg.push({k:e.k,nom,num,ids:fp,n:fp.length});if(fa.length)sinAnio.push({k:e.k,nom,num,ids:fa,n:fa.length})}
   return {mes,filas,serv,sinProg,sinAnio,total:est.size,nNotas:notas.length}}
 function mesTexto(mes){const [y,m]=mes.split("-");return MESES_N[+m-1]+" "+y}
 function abrirInformeOficial(){const mes=$("mesRes").value||isoDe(new Date()).slice(0,7);INF={mes,man:{},nombre:cfg.nombre||"",puesto:cfg.puesto||""};pintarInforme()}
 function valInf(c,key,auto){return Object.prototype.hasOwnProperty.call(INF.man,key)?INF.man[key]:auto}
 function pintarInforme(){const c=calcInforme(INF.mes);INF.calc=c;const z=v=>v?String(v):"";
-  const asignar=(lista,tipo)=>lista.map(e=>`<div class="inf-asig"><span>${esc(e.nom||("ID "+e.num)||"Estudiante")}${e.nom&&e.num?` <span class="hint" style="display:inline;margin:0">ID ${esc(e.num)}</span>`:""}</span>${tipo==="prog"?`<select data-infprog="${esc(e.ids.join(","))}"><option value="">Escoger programa…</option>${PROG_INF.map(([s,l])=>`<optgroup label="${esc(s)}">${l.map(([,n])=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("")}</select>`:`<select data-infanio="${esc(e.ids.join(","))}"><option value="">Escoger año…</option>${ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select>`}</div>`).join("");
+  const asignar=(lista,tipo)=>lista.map(e=>`<div class="inf-asig"><span>${esc(e.nom||("ID "+e.num)||"Estudiante")}${e.nom&&e.num?` <span class="hint" style="display:inline;margin:0">ID ${esc(e.num)}</span>`:""}${e.n>1?` <span class="hint" style="display:inline;margin:0">· ${e.n} visitas</span>`:""}</span>${tipo==="prog"?`<select data-infprog="${esc(e.ids.join(","))}"><option value="">Escoger programa…</option>${PROG_INF.map(([s,l])=>`<optgroup label="${esc(s)}">${l.map(([,n])=>`<option>${esc(n)}</option>`).join("")}</optgroup>`).join("")}</select>`:`<select data-infanio="${esc(e.ids.join(","))}"><option value="">Escoger año…</option>${ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select>`}</div>`).join("");
   $("modalCont").innerHTML=`<h3>Informe Mensual de Servicios</h3>
    <div class="inf-cab"><div><label for="infMes">Mes</label><input type="month" id="infMes" value="${esc(INF.mes)}"></div><div><label for="infNom">Nombre</label><input id="infNom" value="${esc(INF.nombre)}"></div><div><label for="infPue">Puesto</label><input id="infPue" value="${esc(INF.puesto)}"></div></div>
-   <p class="hint" style="margin:8px 0">${c.total} ${c.total===1?"estudiante":"estudiantes"} distintos en ${c.nNotas} ${c.nNotas===1?"atención":"atenciones"} (notas y atenciones rápidas). Los números salen de tus notas; puedes cambiar cualquiera antes de descargar.</p>
-   ${c.sinProg.length?`<div class="inf-aviso"><b>${c.sinProg.length} ${c.sinProg.length===1?"estudiante sin programa":"estudiantes sin programa"}</b> — no se cuentan en la tabla hasta que escojas su programa.${asignar(c.sinProg,"prog")}</div>`:""}
-   ${c.sinAnio.length?`<details class="inf-aviso inf-suave"><summary><b>${c.sinAnio.length} sin año de estudio</b> — se cuentan en «Cantidad», pero no en las columnas de año.</summary>${asignar(c.sinAnio,"anio")}</details>`:""}
+   <p class="hint" style="margin:8px 0">${c.nNotas} ${c.nNotas===1?"visita":"visitas"} este mes (notas y atenciones rápidas) de ${c.total} ${c.total===1?"estudiante":"estudiantes"}. Cada visita cuenta por separado. Los números salen de tus notas; puedes cambiar cualquiera antes de descargar.</p>
+   ${c.sinProg.length?`<div class="inf-aviso"><b>${c.sinProg.reduce((a,e)=>a+e.n,0)} ${c.sinProg.reduce((a,e)=>a+e.n,0)===1?"visita sin programa":"visitas sin programa"}</b> — no se cuentan en la tabla de departamentos hasta que escojas el programa del estudiante.${asignar(c.sinProg,"prog")}</div>`:""}
+   ${c.sinAnio.length?`<details class="inf-aviso inf-suave"><summary><b>${c.sinAnio.reduce((a,e)=>a+e.n,0)} ${c.sinAnio.reduce((a,e)=>a+e.n,0)===1?"visita":"visitas"} sin año de estudio</b> — se cuentan en «Cantidad», pero no en las columnas de año.</summary>${asignar(c.sinAnio,"anio")}</details>`:""}
    <div class="inf-t">Servicios por departamentos académicos</div>
    <div class="inf-scroll"><table class="inf-tab"><thead><tr><th>Departamento</th>${COLS_INF.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>
    ${PROG_INF.map(([esc0,l])=>`<tr class="inf-esc"><td colspan="15">${esc(esc0)}</td></tr>`+l.map(([r,n])=>`<tr><td>${esc(n)}</td>${COLS_INF.map((h,i)=>{const key="d"+r+"_"+(i+1);return `<td><input inputmode="numeric" data-infk="${key}" value="${esc(z(valInf(c,key,c.filas[r][i+1])))}" aria-label="${esc(n+", "+h)}"></td>`}).join("")}</tr>`).join("")).join("")}
