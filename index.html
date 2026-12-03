@@ -363,8 +363,8 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 }
 @media print{
   body{background:#fff}
-  .lado,main,#toast,.modal,.bloqueo{display:none!important}
-  .app{display:block}
+  .lado,main,#toast,.modal,.bloqueo,#visor,.app{display:none!important}
+  body,html{min-height:0!important;height:auto!important}
   #printArea{display:block;font-family:Georgia,"Times New Roman",serif;font-size:12pt;color:#000;padding:0 10px}
   #printArea .enc{text-align:center;border-bottom:2px solid #062253;padding-bottom:8px;margin-bottom:14px}
   #printArea .enc img{height:56px;margin-bottom:6px}
