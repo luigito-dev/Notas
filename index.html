@@ -1043,6 +1043,25 @@ body.vs-abierto{overflow:hidden}
 .sv-gt{font-size:11.5px;font-weight:700;letter-spacing:.03em;color:#64748B;margin:0 0 4px}.sv-g{display:flex;flex-wrap:wrap;gap:6px}.sv-g .sv-gt{flex-basis:100%}
 .sv-chip{border:1px solid #CBD3DF;background:#fff;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;color:#334155;cursor:pointer;min-height:0}
 .sv-chip[aria-pressed=true]{background:#0B3B7A;border-color:#0B3B7A;color:#fff}.sv-chip[aria-pressed=true]::before{content:"✓ "}
+.sv-fila{display:flex;flex-wrap:wrap;gap:6px}
+.sv-uno.sv-chips{max-height:190px}
+.pg-acc{border:1px solid #DDE3EC;border-radius:10px;background:#fff;overflow:hidden}
+.pg-acc .pg-esc{padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.pg-acc .pg-esc+.pg-esc{border-top:1px solid #E8ECF2!important}
+.pg-esc summary{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:#1E293B;min-height:44px}
+.pg-esc summary::-webkit-details-marker{display:none}.pg-esc summary:hover{background:#F7F9FC}
+.pg-n{flex:1;min-width:0}.pg-sel{font-size:12.5px;font-weight:600;color:#fff;background:#0B3B7A;border-radius:999px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}.pg-sel:empty{display:none}
+.pg-fl{color:#94A3B8;flex:none;transition:transform .18s}.pg-esc[open] .pg-fl{transform:rotate(180deg)}
+.pg-esc[open] summary{background:#F7F9FC;border-bottom:1px solid #EEF1F5}
+.pg-ops{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px 12px}
+.ac-box{border:1px solid #DDE3EC;border-radius:10px;background:#fff;overflow:hidden}
+.ac-sw{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:11px 14px;font:inherit;text-align:left;cursor:pointer;min-height:52px}
+.ac-sw:hover{background:#F7F9FC}.ac-t{flex:1;display:flex;flex-direction:column}.ac-t b{font-size:14px;color:#1E293B}.ac-t span{font-size:12px;color:#64748B}
+.ac-k{width:40px;height:24px;border-radius:999px;background:#CBD5E1;position:relative;flex:none;transition:background .15s}.ac-k::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+.ac-sw[aria-checked=true] .ac-k{background:#0B3B7A}.ac-sw[aria-checked=true] .ac-k::after{transform:translateX(16px)}
+#arCatW{border-top:1px solid #EEF1F5;padding:10px 14px 12px;background:#FAFBFD}#arCatW[hidden]{display:none}
+.ac-cat-t{font-size:12.5px;font-weight:600;color:#334155;margin:0 0 8px}.ac-req{font-weight:500;color:#94A3B8;font-size:11.5px;margin-left:4px}
+#arCatW.falta .ac-cat-t,#arCatW.falta .ac-req{color:#B91C1C}
 </style>
 </head>
 <body class="tema-pupr">
@@ -4474,7 +4493,7 @@ function servAutoLista(n){if(n._breve||esAcomodo(n))return [];const t=txtNota(n)
 function servAuto(n){return servAutoLista(n).join(",")}
 function servLista(n){if(n.servInf==="ninguno")return [];if(n.servInf)return String(n.servInf).split(",").filter(Boolean);return servAutoLista(n)}
 function chipsServ(sel,conExtra){sel=new Set(sel);const ch=(k,n)=>`<button type="button" class="sv-chip" data-sv="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(n)}</button>`;
-  return SERV_INF.map(([g,l])=>`<div class="sv-g"><div class="sv-gt">${esc(g)}</div>${l.map(([k,n])=>ch(k,n)).join("")}</div>`).join("")+(conExtra?`<div class="sv-g"><div class="sv-gt">Otros del informe</div>${EXTRA_INF.map(([k,n])=>ch(k,n)).join("")}</div>`:"")}
+  return SERV_INF.map(([g,l])=>`<div class="sv-g"><div class="sv-gt">${esc(g)}</div>${l.map(([k,n])=>ch(k,n)).join("")}</div>`).join("")+(conExtra?`<div class="sv-g"><div class="sv-gt">Otros del informe</div>${EXTRA_INF.filter(([k])=>conExtra!=="sinAcomodo"||k!=="acomodo").map(([k,n])=>ch(k,n)).join("")}</div>`:"")}
 function chipsSel(cont){return [...cont.querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv)}
 function esAcomodo(n){if(n._breve)return String(n.servInf).split(",").includes("acomodo");return n.tipoId==="acomodo"||/acomodo/.test(txtNota(n))}
 function esBaja(n){if(n._breve)return String(n.servInf).split(",").includes("baja");return n.tipoId==="baja"||/\bbaja(s)? (parcial|total)|\bbaja de|procesar? (la )?baja|solicit\w* (una )?baja/.test(txtNota(n))}
@@ -4578,18 +4597,26 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
   $("modalCont").innerHTML=`<h3>Atención rápida</h3><p class="hint" style="margin:-4px 0 10px">Para interacciones cortas sin nota. Cuenta en el informe mensual y en el Resumen.</p>
    <div class="ds-2"><div><label for="arFecha">Fecha</label><input type="date" id="arFecha" value="${isoDe(ahora)}"></div><div><label for="arHora">Hora</label><input type="time" id="arHora" value="${String(ahora.getHours()).padStart(2,"0")}:${String(ahora.getMinutes()).padStart(2,"0")}"></div></div>
    <div class="ds-2"><div><label for="arNom">Estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNom" list="listaEst" autocomplete="off" placeholder="Nombre"></div><div><label for="arNum">ID <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNum" inputmode="numeric" autocomplete="off"></div></div>
-   <label>Servicios <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="sv-chips" id="arServ">${chipsServ([],true)}</div>
-   <div id="arCatW" hidden><label for="arCat">Categoría del acomodo</label><select id="arCat">${opt("","Sin escoger")}${opt("fisico","Físico")}${opt("emocional","Emocional")}${opt("pea","PEA")}</select></div>
-   <div class="ds-2"><div><label for="arProg">Programa</label><select id="arProg"><option value="">Sin escoger</option>${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>opt(n,n)).join("")}</optgroup>`).join("")}</select></div><div><label for="arAnio">Año de estudio</label><select id="arAnio"><option value="">Sin escoger</option>${ANIOS_INF.map(([v,t])=>opt(v,t)).join("")}</select></div></div>
+   <label>Servicios <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="sv-chips" id="arServ">${chipsServ([],"sinAcomodo")}</div>
+   <label>Acomodo razonable</label><div class="ac-box"><button type="button" class="ac-sw" id="arAcom" role="switch" aria-checked="false"><span class="ac-t"><b>Coordinación de acomodo razonable</b><span>Cuenta en la columna de acomodo del informe</span></span><span class="ac-k" aria-hidden="true"></span></button>
+    <div id="arCatW" hidden><div class="ac-cat-t">Categoría del acomodo <span class="ac-req">requerida</span></div><input type="hidden" id="arCat"><div class="sv-fila sv-uno" id="arCatC" data-for="arCat"><button type="button" class="sv-chip" data-val="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-val="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-val="pea" aria-pressed="false">PEA</button></div></div></div>
+   <label>Programa</label><input type="hidden" id="arProg"><div class="pg-acc sv-uno" id="arProgC" data-for="arProg">${PROG_INF.map(([e,l])=>`<details class="pg-esc"><summary><span class="pg-n">${esc(e.replace(/^Escuela (de )?/,""))}</span><span class="pg-sel"></span><svg class="pg-fl" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pg-ops">${l.map(([,n])=>`<button type="button" class="sv-chip" data-val="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join("")}</div></details>`).join("")}</div>
+   <label>Año de estudio</label><input type="hidden" id="arAnio"><div class="sv-fila sv-uno" id="arAnioC" data-for="arAnio">${ANIOS_INF.map(([v,t])=>`<button type="button" class="sv-chip" data-val="${v}" aria-pressed="false">${esc(t)}</button>`).join("")}</div>
    <label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select>
    <div class="btns"><button type="button" class="btn" id="arOk">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
   $("modal").hidden=false;setTimeout(()=>$("arNom").focus(),50);
   const llenar=()=>{const n={estudiante:$("arNom").value.trim(),numero:$("arNum").value.trim()};if(!n.estudiante&&!n.numero)return;const g=grupoDe(n.estudiante,n.numero);
     if(g){if(!$("arNum").value&&g.numero)$("arNum").value=g.numero;if(!$("arNom").value&&g.nombre)$("arNom").value=g.nombre}
-    const inf=infoEstNota({...n,id:"_"});if(inf.prog&&!$("arProg").value)$("arProg").value=inf.prog;if(inf.anio&&!$("arAnio").value)$("arAnio").value=inf.anio};
+    const inf=infoEstNota({...n,id:"_"});if(inf.prog&&!$("arProg").value)unicoPon("arProgC",inf.prog);if(inf.anio&&!$("arAnio").value)unicoPon("arAnioC",inf.anio)};
+  $("arProgC").querySelectorAll(".pg-esc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$("arProgC").querySelectorAll(".pg-esc").forEach(o=>{if(o!==d)o.open=false})}));
+  ["arProgC","arAnioC"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;unicoPon(id,b.getAttribute("aria-pressed")==="true"?"":b.dataset.val)});
   $("arNom").addEventListener("change",llenar);$("arNum").addEventListener("change",llenar);
-  $("arServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");$("arCatW").hidden=!chipsSel($("arServ")).includes("acomodo")};
-  $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));if(!sl.length){toast("Escoge al menos un servicio");return}
+  $("arServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
+  $("arAcom").onclick=()=>{const on=$("arAcom").getAttribute("aria-checked")!=="true";$("arAcom").setAttribute("aria-checked",on);$("arCatW").hidden=!on;if(!on)unicoPon("arCatC","")};
+  $("arCatC").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;unicoPon("arCatC",b.getAttribute("aria-pressed")==="true"?"":b.dataset.val);$("arCatW").classList.remove("falta")};
+  $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));const acom=$("arAcom").getAttribute("aria-checked")==="true";if(acom)sl.push("acomodo");
+    if(!sl.length){toast("Escoge al menos un servicio o el acomodo");return}
+    if(acom&&!$("arCat").value){$("arCatW").classList.add("falta");toast("Escoge la categoría del acomodo");$("arCatW").scrollIntoView({block:"center",behavior:"smooth"});return}
     const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:sl.join(","),catAcom:sl.includes("acomodo")?$("arCat").value:"",progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,creado:new Date().toISOString()};
     const l=LS.get("np_breves",[]);l.push(b);if(!LS.set("np_breves",l)){toast("No se pudo guardar");return}cerrarModal();toast("Atención rápida guardada");try{renderResumenMes()}catch(e){}}}
 $("tRapida").addEventListener("click",modalRapida);
@@ -4604,6 +4631,10 @@ function pintarBreves(){let box=$("brevesMes");if(!box){box=document.createEleme
 $("btnInfVer").addEventListener("click",async()=>{const d=informeListo();if(!d)return;
   const html="<!DOCTYPE html><html><head><meta charset='utf-8'></head><body style=\"font-family:'Times New Roman';font-size:12pt;padding:24px\">"+htmlInforme(d)+"</body></html>";
   await abrirVisor({cifrado:false,meta:{nombre:`Informe_mensual_${d.m}.doc`,tipo:"application/msword"},datos:new TextEncoder().encode(html)})});
+
+function unicoPon(contId,val){const c=$(contId);if(!c)return;c.querySelectorAll(".sv-chip").forEach(b=>b.setAttribute("aria-pressed",String(!!val&&b.dataset.val===val)));$(c.dataset.for).value=val||"";
+  c.querySelectorAll(".pg-esc").forEach(d=>{const on=d.querySelector('.sv-chip[aria-pressed="true"]');d.classList.toggle("tiene",!!on);d.querySelector(".pg-sel").textContent=on?on.dataset.val:"";if(on&&val)d.open=false});
+  const sel=c.querySelector('.sv-chip[aria-pressed="true"]');if(sel&&c.classList.contains("sv-chips")){const t=sel.offsetTop-c.offsetTop-8;if(t<c.scrollTop||t>c.scrollTop+c.clientHeight-30)c.scrollTop=t}}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
