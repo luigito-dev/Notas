@@ -4542,7 +4542,7 @@ function progDeTexto(t){t=sinAcento(String(t||"").toLowerCase());if(!t.trim())re
 function txtNota(n){return sinAcento([n.titulo,n.tipoLabel,n.nota,n.cuerpo].filter(Boolean).join(" ").toLowerCase())}
 function servAutoLista(n){if(n._breve||esAcomodo(n))return [];const t=txtNota(n);return SERV_PLANO.filter(x=>x.re.test(t)).map(x=>x.k)}
 function servAuto(n){return servAutoLista(n).join(",")}
-function servLista(n){if(n.servInf==="ninguno")return [];if(n.servInf)return String(n.servInf).split(",").filter(Boolean);return servAutoLista(n)}
+function servLista(n){if(!n.servInf||n.servInf==="ninguno")return [];return String(n.servInf).split(",").filter(Boolean)}
 function chipsServ(sel,conExtra){sel=new Set(sel);const ch=(k,n)=>`<button type="button" class="sv-chip" data-sv="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(n)}</button>`;
   return SERV_INF.map(([g,l])=>`<div class="sv-g"><div class="sv-gt">${esc(g)}</div>${l.map(([k,n])=>ch(k,n)).join("")}</div>`).join("")+(conExtra?`<div class="sv-g"><div class="sv-gt">Otros del informe</div>${EXTRA_INF.filter(([k])=>conExtra!=="sinAcomodo"||k!=="acomodo").map(([k,n])=>ch(k,n)).join("")}</div>`:"")}
 function chipsSel(cont){return [...cont.querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv)}
@@ -4559,7 +4559,7 @@ function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.nota
   const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);["infProg","infAnio","infServ","infCat"].forEach(id=>$(id).value="");return r}
   const m0=modalDetallesServicio;modalDetallesServicio=function(){const r=m0.apply(this,arguments);const grid=document.querySelector("#modalCont .ds-grid");if(!grid)return r;
     let d;try{d=datos()}catch(e){d={}}d.nota=$("nota").value;d.cuerpo=htmlATexto($("resultado").innerHTML);
-    const pre=infoEstNota({...d,progInf:"",anioEst:""});const sAutoL=servAutoLista({...d,servInf:""});const selIni=$("infServ").value==="ninguno"?[]:$("infServ").value?$("infServ").value.split(","):sAutoL;let svTocado=!!$("infServ").value;
+    const pre=infoEstNota({...d,progInf:"",anioEst:""});const sAutoL=servAutoLista({...d,servInf:""});const selIni=$("infServ").value==="ninguno"?[]:$("infServ").value?$("infServ").value.split(","):[];let svTocado=!!$("infServ").value;
     const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(t)}</option>`;
     const w=document.createElement("details");w.className="ds-inf";if($("infServ").value||$("infCat").value)w.open=true;
     w.innerHTML=`<summary>Para el informe mensual <span class="hint" style="display:inline;margin:0">(opcional)</span></summary>
