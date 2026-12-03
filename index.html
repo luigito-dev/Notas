@@ -1067,10 +1067,46 @@ body.vs-abierto{overflow:hidden}
 .ar-fecha{margin-left:auto;background:#F1F4F9;border:1px solid #DDE3EC;border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;font-weight:600;color:#334155;cursor:pointer}.ar-fecha:hover{background:#E8EEF7}.ar-fecha[hidden]{display:none}
 .ar-cab input[type=date]{margin-left:auto;width:auto;min-height:34px}
 @media screen and (max-width:640px){body .doc-e table.dx-tab,body .doc-e table.dx-tab>tbody,body .doc-e table.dx-tab tr{display:block!important;width:100%!important}body .doc-e table.dx-tab td{display:inline-block!important;vertical-align:top!important;padding:0!important;width:auto!important;margin:0 22px 10px 0!important;white-space:nowrap}}
-.nn-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;margin:6px 0 16px}
-.nn-c{min-width:0;display:flex;flex-direction:column}.nn-c label{margin:0 0 6px!important;font-size:13.5px;font-weight:600;color:#1E293B}
-.nn-c input,.nn-c select{width:100%;min-width:0}
-@media(max-width:380px){.nn-grid{grid-template-columns:1fr}}
+.nn-grid{display:flex;flex-wrap:wrap;gap:10px 12px;margin:4px 0 14px}
+.nn-c{min-width:0;display:flex;flex-direction:column}.nn-c label{margin:0 0 4px!important;font-size:12.5px;font-weight:600;color:#334155}
+.nn-c input,.nn-c select{width:100%;min-width:0;min-height:38px!important;height:38px;padding:6px 10px!important;font-size:14px!important;border-radius:8px}
+.nn-es{flex:2 1 220px}.nn-id{flex:0 0 120px}.nn-pr{flex:2 1 200px}.nn-an{flex:0 0 130px}.nn-fe{flex:0 0 150px}.nn-cu{flex:0 1 130px}.nn-co{flex:2 1 210px}.nn-te{flex:0 0 140px}
+@media(max-width:520px){.nn-es{flex-basis:100%}.nn-id{flex:1 1 40%}.nn-pr{flex-basis:100%}.nn-an{flex:1 1 40%}.nn-fe{flex:1 1 45%}.nn-cu{flex:1 1 40%}.nn-co{flex-basis:100%}.nn-te{flex:1 1 45%}
+ .nn-grid .nn-id{order:0}.nn-grid .nn-an{order:0}}
+/* ===== Expedientes digitales ===== */
+.xl-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 14px}
+.xl-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.xl-bar input{flex:1 1 200px;min-height:38px;height:38px}.xl-bar select{flex:0 1 auto;min-height:38px!important;height:38px;width:auto;max-width:180px;font-size:13.5px!important;padding:4px 28px 4px 10px!important}
+.xl-tab{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #E3E8EF;border-radius:12px;overflow:hidden;background:#fff}
+.xl-tab th{text-align:left;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#64748B;font-weight:600;padding:10px 14px;border-bottom:1px solid #E3E8EF;background:#F8FAFC;white-space:nowrap}
+.xl-tab td{padding:11px 14px;border-bottom:1px solid #EEF1F5;vertical-align:middle;font-size:13.5px;color:#1E293B}
+.xl-tab tbody tr:last-child td{border-bottom:0}.xl-row{cursor:pointer}.xl-row:hover td{background:#F7FAFE}.xl-row:focus{outline:2px solid #2B5DA8;outline-offset:-2px}
+.xl-est{display:flex;align-items:center;gap:10px;min-width:180px}.xl-av,.xd-av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#E8EEF7;color:#1D3B6E;font-weight:700;flex:none}.xl-av{width:34px;height:34px;font-size:12px}
+.xl-nom{display:flex;flex-direction:column;min-width:0}.xl-nom b{font-weight:600}.xl-m{display:none;font-size:12px;color:#64748B}.xl-vt{display:none}.xl-star{color:#D97706;margin-right:4px}
+.xt{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;margin:1px 4px 1px 0;white-space:nowrap}.xt-ac{background:#EEF2FF;color:#3730A3}.xt-pr{background:#FEF3C7;color:#92400E}.xt-ok{background:#DCFCE7;color:#166534}.xt-gr{background:#F1F5F9;color:#475569}.xt-rj{background:#FEE2E2;color:#991B1B}
+@media(max-width:760px){.xl-tab,.xl-tab tbody{display:block;border:0;background:none}.xl-tab thead{display:none}
+ .xl-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:12px;margin:0 0 8px}
+ .xl-row td{display:block;padding:0;border:0!important;background:none!important}.xl-row td.xl-est{display:flex!important;min-width:0}.xl-d,.xl-es{display:none!important}
+ .xl-est{grid-column:1;grid-row:1/3}.xl-m{display:block}.xl-u{grid-column:2;grid-row:1;text-align:right;font-size:12px;color:#64748B}.xl-v{grid-column:2;grid-row:2;text-align:right;font-size:12px;color:#64748B}.xl-vt{display:inline}
+ .xl-al{grid-column:1/-1;padding-left:44px!important}.xl-al:empty{display:none}.xl-bar select{flex:1 1 45%;max-width:none}}
+.xd-grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.xd-grid{grid-template-columns:1fr}.xd-kv{grid-template-columns:1fr 1fr;gap:10px 14px}}
+.xd-ficha{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:18px}
+.xd-top{display:flex;gap:14px;align-items:center}.xd-av{width:60px;height:60px;font-size:19px}.xd-id{min-width:0}.xd-id h2{margin:0!important;font-size:18px;line-height:1.25}.xd-sub{font-size:13px;color:#64748B;margin:2px 0 6px}
+.xd-acc{display:flex;gap:8px;margin:14px 0 4px}.xd-acc .btn{flex:1}
+.xd-kv{margin:14px 0 0;display:grid;gap:11px}.xd-kv dt{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8;font-weight:600}.xd-kv dd{margin:2px 0 0;font-size:14px;color:#1E293B;overflow-wrap:anywhere}.xd-kv a{color:#1D4F91}
+.xd-add{background:none;border:0;padding:0;font:inherit;font-size:13px;color:#1D4F91;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.xd-alerta{border:1px solid #E0E7FF;background:#F5F7FF;border-radius:10px;padding:10px 12px;margin-top:14px;font-size:13px;color:#334155}.xd-alerta b{display:block;font-size:12.5px;color:#3730A3;margin-bottom:2px}.xd-al-pr{border-color:#FDE68A;background:#FFFBEB}.xd-al-pr b{color:#92400E}
+.xd-main{background:#fff;border:1px solid #E3E8EF;border-radius:12px;padding:0 16px 16px;min-width:0}.xd-tabs{margin:0 -16px 14px!important;padding:0 8px}
+.xd-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}.xd-stats>div{border:1px solid #E3E8EF;border-radius:10px;padding:10px 12px;background:#FAFBFD;display:flex;flex-direction:column}.xd-stats b{font-size:19px;color:#0F172A}.xd-stats span{font-size:11.5px;color:#64748B}
+@media(max-width:560px){.xd-stats{grid-template-columns:repeat(2,1fr)}}
+.xd-2c{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:700px){.xd-2c{grid-template-columns:1fr}}
+.xd-h{font-size:13px;margin:0 0 8px;color:#334155}
+.xd-act{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #F0F2F6}.xd-act[data-ver]{cursor:pointer}.xd-act:last-child{border:0}.xd-act b{display:block;font-size:13.5px;color:#0F172A}.xd-act span{font-size:12px;color:#64748B}
+.xd-dot{width:8px;height:8px;border-radius:50%;background:#0B3B7A;margin-top:6px;flex:none}.xd-dot.r{background:#0F766E}
+.xd-chips{display:flex;flex-wrap:wrap}
+#xdReqL{width:100%;min-height:38px;margin:0 0 6px}.xd-req{display:flex!important;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0F2F6;font-size:13.5px;margin:0!important;font-weight:400!important}.xd-req span:first-of-type{flex:1}.xd-req:last-child{border:0}
+.xd-serv{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}.xd-serv th{text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#64748B;padding:8px 10px;background:#F8FAFC;border-bottom:1px solid #E3E8EF}.xd-serv td{padding:9px 10px;border-bottom:1px solid #EEF1F5}.xd-clic{cursor:pointer}.xd-clic:hover td{background:#F7FAFE}
+.xd-docbar{display:flex;gap:8px;margin:0 0 12px}
 </style>
 </head>
 <body class="tema-pupr">
@@ -1152,9 +1188,10 @@ body.vs-abierto{overflow:hidden}
       <label class="plantilla-sel" style="margin:0;display:none" hidden>Plantilla: <select id="plantillaSel" aria-label="Plantilla de la nota"></select></label>
     </div>
     <div class="nn-grid">
-      <div class="nn-c"><label for="estudiante">Estudiante</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Escribe o selecciona un estudiante…"><datalist id="listaEst"></datalist></div><div class="nn-c"><label for="numero">ID del estudiante</label><input id="numero" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div>
-      <div class="nn-c"><label for="nnProg">Programa</label><select id="nnProg"></select></div><div class="nn-c"><label for="nnAnio">Año de estudio</label><select id="nnAnio"></select></div>
-      <div class="nn-c"><label for="fecha">Fecha</label><input type="date" id="fecha"></div><div class="nn-c"><label for="curso">Curso</label><input id="curso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"><datalist id="listaCursos"></datalist></div>
+      <div class="nn-c nn-es"><label for="estudiante">Estudiante</label><input id="estudiante" list="listaEst" autocomplete="off" placeholder="Escribe o selecciona un estudiante…"><datalist id="listaEst"></datalist></div><div class="nn-c nn-id"><label for="numero">ID del estudiante</label><input id="numero" inputmode="numeric" autocomplete="off" placeholder="Ej. 12345"></div>
+      <div class="nn-c nn-pr"><label for="nnProg">Programa</label><select id="nnProg"></select></div><div class="nn-c nn-an"><label for="nnAnio">Año de estudio</label><select id="nnAnio"></select></div>
+      <div class="nn-c nn-fe"><label for="fecha">Fecha</label><input type="date" id="fecha"></div><div class="nn-c nn-cu"><label for="curso">Curso</label><input id="curso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"><datalist id="listaCursos"></datalist></div>
+      <div class="nn-c nn-co"><label for="nnCor">Correo electrónico</label><input id="nnCor" type="email" autocomplete="off" placeholder="estudiante@students.pupr.edu"></div><div class="nn-c nn-te"><label for="nnTel">Teléfono</label><input id="nnTel" inputmode="tel" autocomplete="off" placeholder="787-000-0000"></div>
       <input hidden type="time" id="hora">
     </div>
     
@@ -1334,11 +1371,9 @@ body.vs-abierto{overflow:hidden}
 <!-- ============ CARPETAS ============ -->
 <section class="tab" id="tab-carpetas">
   <div class="card" id="carpLista">
-    <h2>Expedientes de estudiantes</h2><div class="hint" style="margin-top:-6px">Cada estudiante tiene su expediente con sus notas, documentos y archivos.</div>
-    <label>Buscar estudiante</label><input id="buscarEst" placeholder="Nombre o número">
-    <label class="filtro-prior"><input type="checkbox" id="soloPriorEst"> Solo prioritarios ★</label>
-    <div class="hint" id="conteoEst"></div>
-    <div class="lista" id="listaCarp"></div>
+    <div class="xl-cab"><div class="hint" id="conteoEst" style="margin:0;align-self:center"></div><button type="button" class="btn" id="xlNuevo">+ Nuevo expediente</button></div>
+    <div class="xl-bar"><input id="buscarEst" placeholder="Buscar por nombre o ID…" aria-label="Buscar por nombre o ID"><select id="xlProg" aria-label="Programa"></select><select id="xlAnio" aria-label="Año de estudio"></select><select id="xlAlerta" aria-label="Alertas"><option value="">Todas las alertas</option><option value="acomodo">Con acomodo</option><option value="prob">Probatoria</option><option value="docs">Docs. pendientes</option><option value="prior">Prioritarios ★</option></select><select id="xlEstado" aria-label="Estado"><option value="activo">Activos</option><option value="cerrado">Cerrados</option><option value="">Todos</option></select><input type="checkbox" id="soloPriorEst" hidden></div>
+    <div id="listaCarp"></div>
   </div>
   <div class="card" id="carpDetalle" style="display:none"></div>
 </section>
@@ -1574,7 +1609,7 @@ const $ = id => document.getElementById(id);
 const sinAcento = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 // Notas cifradas con contraseña (AES-GCM). Si hay contraseña, las notas solo existen descifradas en memoria.
 const CIFRA={activa:false,clave:null,cache:null,cola:Promise.resolve()};
-const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma","np_carpetas","np_breves"]; // lo que queda protegido con la contraseña
+const ENC_KEYS=["np_notas","np_prior","np_citas","np_tipoEst","np_firma","np_carpetas","np_breves","np_expInfo"]; // lo que queda protegido con la contraseña
 try{CIFRA.activa=!!localStorage.getItem("np_lock")}catch(e){}
 const LS = {
   get(k,d){
@@ -2556,7 +2591,7 @@ function accionHist(e){
   const notas=LS.get("np_notas",[]);const n=notas.find(x=>x.id===b.dataset.id);if(!n)return;
   if(b.dataset.a==="abrir"){
     ["fecha","hora","horaFin","estudiante","numero","programa","genero","modalidad","nota","seguimiento","curso"].forEach(k=>$(k).value=n[k]||"");if($("modalidadOtra")){$("modalidadOtra").value=n.modalidadOtra||"";$("modalidadOtra").hidden=n.modalidad!=="otra"}
-    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];$("tituloNota").value=n.titulo||"";$("infProg").value=n.progInf||"";$("infAnio").value=n.anioEst||"";$("infServ").value=n.servInf||"";$("infCat").value=n.catAcom||"";setTimeout(()=>{try{pintarProgAnio()}catch(e){}},30);
+    $("notaPrivada").checked=!!n.privada;$("categoriaSel").value=n.categoria||"";ADJ.tmp=[];$("tituloNota").value=n.titulo||"";$("infProg").value=n.progInf||"";$("infAnio").value=n.anioEst||"";$("infServ").value=n.servInf||"";$("infCat").value=n.catAcom||"";setTimeout(()=>{try{pintarProgAnio();$("nnCor").value="";$("nnTel").value="";_llenarCT()}catch(e){}},30);
     $("tipo").value=n.tipoId||"otro";$("otroWrap").style.display=n.tipoId==="otro"?"block":"none";if(n.tipoId==="otro")$("otroTipo").value=n.tipoLabel;
     $("cReceptivo").checked=!!n.receptivo;$("cDudas").checked=!!n.dudas;$("cConfidencial").checked=!!n.confidencial;FIRMA_EST=n.firmaEst||"";FIRMA_CONS=n.firmaCons||"";INCL_FE=false;FIRMADA=false;renderFirmaEst();
     if(n.cuerpoHtml)$("resultado").innerHTML=limpiarHTML(n.cuerpoHtml);else $("resultado").value=n.cuerpo;MEJ=(htmlATexto($("resultado").innerHTML).replace(/\s+/g," ").trim()!==String(n.nota||"").replace(/\s+/g," ").trim());try{actMejorar()}catch(e){}notaActualId=n.id;$("metodo").textContent="· nota abierta (los cambios se guardan solos)";irTab("nueva");actualizarPanel();renderAdjEditor();renderInicio();setTimeout(()=>irAlEditor(),50);
@@ -4516,6 +4551,7 @@ function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.nota
   const prog=n.progInf||(ns.find(x=>x.progInf)||{}).progInf||progDeTexto(n.programa)||progDeTexto((ns.find(x=>x.programa)||{}).programa)||(g&&progDeTexto(g.programa))||"";
   let anio=n.anioEst||(ns.find(x=>x.anioEst)||{}).anioEst||"";let p2=prog;
   if((!p2||!anio)&&(n.numero||n.estudiante)){const bs=LS.get("np_breves",[]).filter(b=>(n.numero&&normNum(b.numero)===normNum(n.numero))||(!n.numero&&n.estudiante&&normNom(b.estudiante)===normNom(n.estudiante))).reverse();if(!p2)p2=(bs.find(b=>b.progInf)||{}).progInf||"";if(!anio)anio=(bs.find(b=>b.anioEst)||{}).anioEst||""}
+  if((!p2||!anio)&&typeof expInfoDe==="function"){const xi=expInfoDe(n.estudiante,n.numero);if(!p2)p2=xi.prog||"";if(!anio)anio=xi.anio||""}
   return {prog:p2,anio,g}}
 (function(){const d0=datos;datos=function(){const d=d0.apply(this,arguments);["infProg:progInf","infAnio:anioEst","infServ:servInf","infCat:catAcom"].forEach(x=>{const [id,k]=x.split(":");d[k]=($(id).value||"").trim()});return d}
   const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);["infProg","infAnio","infServ","infCat"].forEach(id=>$(id).value="");return r}
@@ -4685,6 +4721,129 @@ function infoExtraNota(d){if(!d)return {};const anio=(ANIOS_INF.find(a=>a[0]===d
   $("estudiante").addEventListener("change",auto);$("numero").addEventListener("change",auto);
   const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);pintarProgAnio();return r};
   pintarProgAnio()})();
+
+// ===================== EXPEDIENTES DIGITALES =====================
+const XP_DIAS_ALERTA=120;
+function xpKey(nombre,num){const k=normNum(num)||normNom(nombre);return k?"x:"+k:""}
+function expInfoTodo(){return LS.get("np_expInfo",{})}
+function expInfoDe(nombre,num){const t=expInfoTodo();const a=num&&t["x:"+normNum(num)],b=nombre&&t["x:"+normNom(nombre)];return a||b||{}}
+function expInfoGuardar(rec,cambios){const t=expInfoTodo();const k=rec.key;t[k]={...(t[k]||{}),...cambios};if(rec.nombre&&!t[k].nombre)t[k].nombre=rec.nombre;if(rec.numero&&!t[k].numero)t[k].numero=rec.numero;LS.set("np_expInfo",t)}
+function expedientes(){
+  const gs=grupos(),breves=LS.get("np_breves",[]),info=expInfoTodo(),recs=[];const usadas=new Set();
+  const mk=(id,nombre,numero,g)=>{const key=xpKey(nombre,numero);return {id,key,nombre:nombre||"",numero:numero||"",g,notas:g?g.notas.filter(n=>!n.deBreve):[],todasNotas:g?g.notas:[],breves:[]}};
+  gs.forEach(g=>recs.push(mk(g.id,g.nombre,g.numero,g)));
+  const buscar=(nom,num)=>recs.find(r=>(num&&normNum(r.numero)===normNum(num))||(nom&&normNom(r.nombre)===normNom(nom)&&(!num||!r.numero)));
+  breves.forEach(b=>{if(!b.estudiante&&!b.numero)return;let r=buscar(b.estudiante,b.numero);if(!r){r=mk("x"+(normNum(b.numero)||normNom(b.estudiante)),b.estudiante,b.numero,null);recs.push(r)}r.breves.push(b);if(!r.nombre&&b.estudiante)r.nombre=b.estudiante;if(!r.numero&&b.numero)r.numero=b.numero});
+  Object.entries(info).forEach(([k,v])=>{let r=buscar(v.nombre,v.numero);if(!r&&(v.nombre||v.numero)){r=mk("x"+k.slice(2),v.nombre,v.numero,null);recs.push(r)}});
+  const hoy=isoDe(new Date()),lim=isoDe(new Date(Date.now()-XP_DIAS_ALERTA*864e5));
+  recs.forEach(r=>{r.key=xpKey(r.nombre,r.numero)||r.key;r.info=info[r.key]||info["x:"+normNum(r.numero)]||info["x:"+normNom(r.nombre)]||{};
+    r.visitas=[...r.notas.map(n=>({...n,_t:"nota"})),...r.breves.map(b=>({...b,_breve:true,_t:"rapida"}))].sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));
+    const u=r.visitas[r.visitas.length-1]||r.todasNotas[r.todasNotas.length-1];r.ultima=u?u.fecha:"";r.primera=(r.visitas[0]||{}).fecha||"";
+    const inf=u?infoEstNota(u):{prog:r.info.prog||progDeTexto(r.g&&r.g.programa),anio:r.info.anio||""};r.prog=r.info.prog||inf.prog||"";r.anio=r.info.anio||inf.anio||"";
+    const rec=r.visitas.filter(v=>v.fecha>=lim);
+    const ac=rec.filter(v=>esAcomodo(v)||v.catAcom);r.acomodo=ac.length?{cat:([...ac].reverse().map(v=>String(v.catAcom||"").split(",").filter(Boolean)).find(x=>x.length)||[]).map(c=>({fisico:"Físico",emocional:"Emocional",pea:"PEA"}[c])).join(", "),fecha:ac[ac.length-1].fecha,n:ac.length}:null;
+    r.prob=rec.some(v=>servLista(v).includes("prob"));
+    const req=r.info.req;r.pend=req&&req.lista?(listasDoc()[req.lista]||[]).filter(x=>!(req.ok||[]).includes(x)).length:0;
+    r.estado=r.info.estado||"activo";r.prior=r.g?esPrior(r.g):false});
+  return recs.sort((a,b)=>(b.ultima||"").localeCompare(a.ultima||""))}
+function xpIni(r){return inicialesDe(r.nombre)||(r.numero?"ID":"?")}
+function xpTags(r,corto){return `${r.acomodo?`<span class="xt xt-ac">Acomodo${r.acomodo.cat&&!corto?" · "+esc(r.acomodo.cat):""}</span>`:""}${r.prob?'<span class="xt xt-pr">Probatoria</span>':""}${r.pend?`<span class="xt xt-rj">Docs. pendientes</span>`:""}`}
+const ANIO_CORTO={"1":"1er","2":"2do","3":"3er","4":"4to","5":"5to","6":"6to+","ext":"Ext."};
+(function(){const sp=$("xlProg"),sa=$("xlAnio");sp.innerHTML='<option value="">Todos los programas</option>'+PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>`<option value="${esc(n)}">${esc(progLargo(n))}</option>`).join("")}</optgroup>`).join("");
+  sa.innerHTML='<option value="">Todos los años</option>'+ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
+  ["xlProg","xlAnio","xlAlerta","xlEstado"].forEach(id=>$(id).onchange=()=>renderCarpetas());$("buscarEst").oninput=()=>renderCarpetas()})();
+renderCarpetas=function(){
+  const q=normNom($("buscarEst").value),qn=normNum($("buscarEst").value),fp=$("xlProg").value,fa=$("xlAnio").value,fl=$("xlAlerta").value,fe=$("xlEstado").value;
+  const todos=expedientes();
+  const l=todos.filter(r=>(!q||normNom(r.nombre).includes(q)||(qn&&normNum(r.numero).includes(qn)))&&(!fp||r.prog===fp)&&(!fa||r.anio===fa)&&(!fe||r.estado===fe)
+    &&(!fl||(fl==="acomodo"&&r.acomodo)||(fl==="prob"&&r.prob)||(fl==="docs"&&r.pend)||(fl==="prior"&&r.prior)));
+  const act=todos.filter(r=>r.estado==="activo");
+  $("conteoEst").textContent=`${act.length} ${act.length===1?"expediente activo":"expedientes activos"} · ${act.filter(r=>r.acomodo).length} con acomodo · ${act.filter(r=>r.prob).length} en probatoria`;
+  $("listaCarp").innerHTML=l.length?`<table class="xl-tab"><thead><tr><th>Estudiante</th><th>ID</th><th>Programa</th><th>Año</th><th>Última visita</th><th>Visitas</th><th>Alertas</th><th>Estado</th></tr></thead><tbody>${l.map(r=>`<tr class="xl-row" data-xg="${esc(r.id)}" tabindex="0">
+    <td class="xl-est"><span class="xl-av">${esc(xpIni(r))}</span><span class="xl-nom"><b>${r.prior?'<span class="xl-star" title="Prioritario">★</span>':""}${esc(r.nombre||"Estudiante")}</b><span class="xl-m">${esc([r.numero,r.prog?progLargo(r.prog):"",ANIO_CORTO[r.anio]].filter(Boolean).join(" · "))}</span></span></td>
+    <td class="xl-d">${esc(r.numero||"—")}</td><td class="xl-d">${esc(r.prog?progLargo(r.prog):"—")}</td><td class="xl-d">${esc(ANIO_CORTO[r.anio]||"—")}</td>
+    <td class="xl-u">${r.ultima?esc(fechaCorta(r.ultima)):"—"}</td><td class="xl-v">${r.visitas.length}<span class="xl-vt"> ${r.visitas.length===1?"visita":"visitas"}</span></td>
+    <td class="xl-al">${xpTags(r,true)}</td><td class="xl-es"><span class="xt ${r.estado==="activo"?"xt-ok":"xt-gr"}">${r.estado==="activo"?"Activo":"Cerrado"}</span></td></tr>`).join("")}</tbody></table>`
+    :`<div class="vacío">${todos.length?"No hay expedientes con esos filtros.":"Todavía no hay expedientes. Se crean solos al guardar una nota o una atención rápida con nombre o ID, o con <b>+ Nuevo expediente</b>."}</div>`;
+  $("carpLista").style.display="block";$("carpDetalle").style.display="none"};
+$("listaCarp").onclick=e=>{const r=e.target.closest("[data-xg]");if(r)abrirCarpeta(r.dataset.xg)};
+$("listaCarp").addEventListener("keydown",e=>{if(e.key==="Enter"){const r=e.target.closest("[data-xg]");if(r)abrirCarpeta(r.dataset.xg)}});
+function modalExpDatos(rec,nuevo){const i=rec?rec.info||{}:{};const opt=(v,t,s)=>`<option value="${esc(v)}"${v===s?" selected":""}>${esc(t)}</option>`;
+  $("modal").querySelector(".caja").classList.remove("caja-doc","caja-ehr");
+  $("modalCont").innerHTML=`<h3>${nuevo?"Nuevo expediente":"Datos del estudiante"}</h3>
+   <div class="ds-2"><div><label for="xdNom">Nombre</label><input id="xdNom" value="${esc(rec?rec.nombre:"")}"${nuevo?"":" disabled"}></div><div><label for="xdNum">ID</label><input id="xdNum" inputmode="numeric" value="${esc(rec?rec.numero:"")}"${nuevo||!(rec&&rec.numero)?"":" disabled"}></div></div>
+   <div class="ds-2"><div><label for="xdProg">Programa</label><select id="xdProg">${opt("","Sin escoger",rec&&rec.prog)}${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>opt(n,progLargo(n),rec&&rec.prog)).join("")}</optgroup>`).join("")}</select></div><div><label for="xdAnio">Año de estudio</label><select id="xdAnio">${opt("","Sin escoger",rec&&rec.anio)}${ANIOS_INF.map(([v,t])=>opt(v,t,rec&&rec.anio)).join("")}</select></div></div>
+   <div class="ds-2"><div><label for="xdCor">Correo <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="xdCor" type="email" value="${esc(i.correo||"")}"></div><div><label for="xdTel">Teléfono <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="xdTel" inputmode="tel" value="${esc(i.tel||"")}"></div></div>
+   <div class="btns"><button type="button" class="btn" id="xdOk">${nuevo?"Crear expediente":"Guardar"}</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
+  $("modal").hidden=false;setTimeout(()=>$(nuevo?"xdNom":"xdProg").focus(),50);
+  $("xdOk").onclick=()=>{const nom=nombrePropio($("xdNom").value.trim()),num=$("xdNum").value.trim();if(nuevo&&!nom&&!num){toast("Escribe el nombre o el ID");return}
+    const r=rec&&!nuevo?{...rec}:{nombre:nom,numero:num,key:xpKey(nom,num)};if(!r.key)r.key=xpKey(nom,num);if(!r.numero&&num){r.numero=num}
+    expInfoGuardar(r,{prog:$("xdProg").value,anio:$("xdAnio").value,correo:$("xdCor").value.trim(),tel:$("xdTel").value.trim(),...(nuevo?{abierto:isoDe(new Date()),nombre:nom,numero:num}:{}),...(!nuevo&&num&&!rec.numero?{numero:num}:{})});
+    cerrarModal();toast(nuevo?"Expediente creado":"Datos guardados");const x=expedientes().find(z=>z.key===r.key||(num&&normNum(z.numero)===normNum(num))||(nom&&normNom(z.nombre)===normNom(nom)));if(x)abrirCarpeta(x.id);else renderCarpetas()}}
+$("xlNuevo").onclick=()=>modalExpDatos(null,true);
+let XP_TAB="res";
+abrirCarpeta=function(gid,tab){
+  const r=expedientes().find(x=>x.id===gid);if(!r)return renderCarpetas();grupoAbierto=r.g||{id:r.id,nombre:r.nombre,numero:r.numero,notas:[],nums:new Set(normNum(r.numero)?[normNum(r.numero)]:[]),noms:new Set(normNom(r.nombre)?[normNom(r.nombre)]:[])};
+  if(tab)XP_TAB=tab;const g=grupoAbierto;
+  $("carpLista").style.display="none";const el=$("carpDetalle");el.style.display="block";
+  const hoy=isoDe(new Date());const prox=citas().filter(c=>!c.hecho&&c.fecha>=hoy&&c.estudiante&&normNom(c.estudiante)===normNom(r.nombre)).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))[0];
+  const lim=isoDe(new Date(Date.now()-90*864e5));const cnt={};r.visitas.filter(v=>v.fecha>=lim).forEach(v=>{servLista(v).forEach(k=>{const n=nomServ(k).replace(" (coordinación)","");if(n)cnt[n]=(cnt[n]||0)+1})});
+  const req=r.info.req||{};const L=listasDoc();
+  const notasDesc=r.todasNotas.slice().reverse();
+  const tabs=[["res","Resumen"],["notas",`Notas (${r.todasNotas.length})`],["serv","Servicios"],["docs","Documentos"],["tl","Línea de tiempo"]];
+  el.innerHTML=`<button type="button" class="ver-volver" id="volverCarp" style="margin:0 0 12px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Expedientes</button>
+  <div class="xd-grid"><aside class="xd-ficha">
+    <div class="xd-top"><span class="xd-av">${esc(xpIni(r))}</span><div class="xd-id"><h2>${r.g?estrellaHTML(r.g):""}${esc(r.nombre||"Estudiante")}</h2><div class="xd-sub">${r.numero?"ID "+esc(r.numero):"Sin ID"}</div><div class="xd-tags"><span class="xt ${r.estado==="activo"?"xt-ok":"xt-gr"}">${r.estado==="activo"?"Activo":"Cerrado"}</span>${xpTags(r)}</div></div></div>
+    <div class="xd-acc"><button type="button" class="btn" id="nuevaCarp">+ Nueva nota</button><details class="ehr-menu"><summary class="ehr-b ehr-mas" title="Más opciones" aria-label="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="ehr-menu-lista"><button type="button" class="ehr-b" id="xdEditar">Editar datos</button><button type="button" class="ehr-b" id="xpSubir">Subir documento</button><button type="button" class="ehr-b" id="docsCarp">Llenar y firmar un documento</button>${r.todasNotas.length?'<button type="button" class="ehr-b" id="plantCarp">Todas sus notas (Word)</button><button type="button" class="ehr-b" id="impCarp">Imprimir expediente</button>':""}<button type="button" class="ehr-b" id="xdEstado">${r.estado==="activo"?"Cerrar expediente":"Reabrir expediente"}</button></div></details></div>
+    <dl class="xd-kv"><div><dt>Programa</dt><dd>${esc(r.prog?progLargo(r.prog):"—")}</dd></div><div><dt>Año de estudio</dt><dd>${esc((ANIOS_INF.find(a=>a[0]===r.anio)||[,"—"])[1])}</dd></div>
+      <div><dt>Correo</dt><dd>${r.info.correo?`<a href="mailto:${esc(r.info.correo)}">${esc(r.info.correo)}</a>`:'<button type="button" class="xd-add" data-xdadd>Añadir</button>'}</dd></div><div><dt>Teléfono</dt><dd>${r.info.tel?`<a href="tel:${esc(r.info.tel)}">${esc(r.info.tel)}</a>`:'<button type="button" class="xd-add" data-xdadd>Añadir</button>'}</dd></div>
+      <div><dt>Expediente abierto</dt><dd>${esc(fechaCorta(r.info.abierto||r.primera)||"—")}</dd></div></dl>
+    ${r.acomodo?`<div class="xd-alerta"><b>Acomodo razonable</b>${r.acomodo.cat?"Categoría "+esc(r.acomodo.cat)+" · ":""}Último registro ${esc(fechaCorta(r.acomodo.fecha))}</div>`:""}
+    ${r.prob?`<div class="xd-alerta xd-al-pr"><b>Probatoria académica</b>Atendido por probatoria en los últimos meses</div>`:""}
+  </aside>
+  <section class="xd-main"><div class="xp-tabs xd-tabs" role="tablist">${tabs.map(([k,t])=>`<button type="button" role="tab" data-xptab="${k}" class="${k===XP_TAB?"act":""}">${esc(t)}</button>`).join("")}</div>
+   <div class="xp-pan" data-xppan="res"${XP_TAB==="res"?"":" hidden"}>
+     <div class="xd-stats"><div><b>${r.visitas.length}</b><span>${r.visitas.length===1?"visita":"visitas"}</span></div><div><b>${esc(r.ultima?fechaCorta(r.ultima).slice(0,5):"—")}</b><span>última visita</span></div><div><b>${prox?esc(fechaCorta(prox.fecha).slice(0,5)):"—"}</b><span>próxima cita</span></div><div><b id="xpNDocs">–</b><span>documentos</span></div></div>
+     <div class="xd-2c"><div><h4 class="xd-h">Actividad reciente</h4>${r.visitas.slice(-5).reverse().map(v=>`<div class="xd-act"${v._t==="nota"?` data-ver="${esc(v.id)}"`:""}><span class="xd-dot${v._t==="rapida"?" r":""}"></span><div><b>${esc(v._t==="nota"?temaCorto(v):((nomServ(v.servInf)||"").replace(" (coordinación)","")||"Atención rápida"))}</b><span>${esc([fechaCorta(v.fecha),modTxt(v),v._t==="rapida"?"Atención rápida":""].filter(Boolean).join(" · "))}</span></div></div>`).join("")||'<div class="hint">Sin visitas todavía.</div>'}</div>
+       <div><h4 class="xd-h">Servicios de los últimos 3 meses</h4><div class="xd-chips">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<span class="xt xt-gr">${esc(n)} · ${c}</span>`).join("")||'<span class="hint" style="margin:0">Ninguno marcado.</span>'}</div>
+         <h4 class="xd-h" style="margin-top:16px">Documentos requeridos</h4><select id="xdReqL" aria-label="Lista de documentos requeridos"><option value="">Escoger lista…</option>${Object.keys(L).map(k=>`<option${k===req.lista?" selected":""}>${esc(k)}</option>`).join("")}</select>
+         <div id="xdReq">${req.lista&&L[req.lista]?L[req.lista].map(x=>{const ok=(req.ok||[]).includes(x);return `<label class="xd-req"><input type="checkbox" data-xdreq="${esc(x)}"${ok?" checked":""}><span>${esc(x)}</span>${ok?"":'<span class="xt xt-rj">Pendiente</span>'}</label>`}).join(""):""}</div></div></div></div>
+   <div class="xp-pan" data-xppan="notas"${XP_TAB==="notas"?"":" hidden"}>${notasDesc.map(n=>`<details class="xp-nota"><summary><span class="xp-f"><b>${esc(fechaCorta(n.fecha))}</b>${horarioTxt(n)?`<span>${esc(horarioTxt(n))}</span>`:""}</span><span class="xp-t"><b class="xp-tit" data-xptitin="${n.id}" title="Toca para cambiar el título" role="button" tabindex="0">${esc(temaCorto(n))}</b><span>${esc([n.tipoLabel,modTxt(n)].filter(Boolean).join(" · "))}</span></span><span class="xp-fl" aria-hidden="true">▾</span></summary><div class="xp-cuerpo">${n.privada?'<i class="hint">Nota privada</i>':esc(n.cuerpo||"")}</div><div class="btns" style="margin:6px 0 2px"><button class="btn sec" data-a="abrir" data-id="${n.id}" style="padding:5px 12px;font-size:12.5px">Abrir / editar</button></div></details>`).join("")||'<div class="vacío">Todavía no hay notas. Toca <b>+ Nueva nota</b>.</div>'}</div>
+   <div class="xp-pan" data-xppan="serv"${XP_TAB==="serv"?"":" hidden"}>${r.visitas.length?`<div class="inf-scroll"><table class="xd-serv"><thead><tr><th>Fecha</th><th>Tipo</th><th>Servicios</th><th>Acomodo</th><th>Modalidad</th></tr></thead><tbody>${r.visitas.slice().reverse().map(v=>{const ix=infoExtraNota({...v,deBreve:v._breve?1:v.deBreve});const sv=v._t==="nota"&&!v.servInf?servLista(v).map(nomServ).join(", "):ix.serv;return `<tr${v._t==="nota"?` data-ver="${esc(v.id)}" class="xd-clic"`:""}><td>${esc(fechaCorta(v.fecha))}</td><td>${v._t==="nota"?"Nota":"Atención rápida"}</td><td>${esc(sv||"—")}</td><td>${esc(ix.acom||(esAcomodo(v)?"Coordinación":"")||"—")}</td><td>${esc(modTxt(v)||"—")}</td></tr>`}).join("")}</tbody></table></div>`:'<div class="vacío">Sin servicios registrados.</div>'}</div>
+   <div class="xp-pan" data-xppan="docs"${XP_TAB==="docs"?"":" hidden"}><div class="xd-docbar"><button type="button" class="btn" id="xdSubir2">Subir documento</button><button type="button" class="btn sec" id="xdLlenar">Llenar y firmar</button></div><div id="xpDocs"><div class="hint">Cargando…</div></div></div>
+   <div class="xp-pan" data-xppan="tl"${XP_TAB==="tl"?"":" hidden"}>${r.todasNotas.length&&r.g?lineaTiempo(r.g):'<div class="vacío">La línea de tiempo se forma con las notas.</div>'}</div>
+  </section></div>`;
+  $("volverCarp").onclick=renderCarpetas;
+  el.querySelectorAll("[data-xptab]").forEach(b=>b.onclick=()=>{XP_TAB=b.dataset.xptab;el.querySelectorAll("[data-xptab]").forEach(x=>x.classList.toggle("act",x===b));el.querySelectorAll("[data-xppan]").forEach(p=>p.hidden=p.dataset.xppan!==XP_TAB);if(XP_TAB==="tl")setTimeout(marcarAdjHitos,30)});
+  const kExp="xpd:"+(normNum(r.numero)||normNom(r.nombre));
+  const subir=()=>{window._trasSubir=()=>abrirCarpeta(gid,"docs");subirACarpeta(kExp)};$("xpSubir").onclick=subir;$("xdSubir2").onclick=subir;
+  const llenar=()=>{irTab("documentos");$("docEst").value=r.nombre||"";$("docId").value=r.numero||"";renderExpediente()};$("docsCarp").onclick=llenar;$("xdLlenar").onclick=llenar;
+  $("nuevaCarp").onclick=()=>{limpiarSinPreguntar();$("estudiante").value=r.nombre||"";$("numero").value=r.numero||"";if(r.prog){$("infProg").value=r.prog;$("programa").value=progLargo(r.prog)}if(r.anio)$("infAnio").value=r.anio;if(r.g&&r.g.genero)$("genero").value=r.g.genero;irTab("nueva");try{pintarProgAnio();_llenarCT();actualizarPanel()}catch(e){}$("nota").focus()};
+  if($("impCarp"))$("impCarp").onclick=()=>{$("printArea").innerHTML=htmlExpediente(r.g);window.print()};
+  if($("plantCarp"))$("plantCarp").onclick=()=>plantillaNotasWord(r.nombre,r.numero,r.todasNotas);
+  $("xdEditar").onclick=()=>modalExpDatos(r,false);el.querySelectorAll("[data-xdadd]").forEach(b=>b.onclick=()=>modalExpDatos(r,false));
+  $("xdEstado").onclick=()=>{expInfoGuardar(r,{estado:r.estado==="activo"?"cerrado":"activo"});toast(r.estado==="activo"?"Expediente cerrado":"Expediente reabierto");abrirCarpeta(gid)};
+  $("xdReqL").onchange=()=>{expInfoGuardar(r,{req:{lista:$("xdReqL").value,ok:[]}});abrirCarpeta(gid,"res")};
+  el.querySelectorAll("[data-xdreq]").forEach(c=>c.onchange=()=>{const ok=[...el.querySelectorAll("[data-xdreq]:checked")].map(x=>x.dataset.xdreq);expInfoGuardar(r,{req:{lista:req.lista,ok}});abrirCarpeta(gid,"res")});
+  pintarDocsExpR(r);window.scrollTo({top:0});
+};
+async function pintarDocsExpR(r){const g=r.g||{numero:r.numero,nombre:r.nombre,notas:[],nums:new Set(normNum(r.numero)?[normNum(r.numero)]:[]),noms:new Set(normNom(r.nombre)?[normNom(r.nombre)]:[])};
+  const fs=await docsExpediente(g);const box=$("xpDocs");if(!box)return;if($("xpNDocs"))$("xpNDocs").textContent=fs.length;
+  const sub=fs.filter(f=>f.propio),dn=fs.filter(f=>!f.propio);
+  box.innerHTML=(sub.length?`<h4 class="xd-h">Subidos al expediente (${sub.length})</h4><div class="ar-lista">${sub.map(f=>filaArchivo(f)).join("")}</div>`:"")+(dn.length?`<h4 class="xd-h" style="margin-top:14px">Adjuntos de notas (${dn.length})</h4><div class="ar-lista">${dn.map(f=>filaArchivo(f)).join("")}</div>`:"")+(!fs.length?'<div class="vacío">Todavía no hay documentos en su expediente.</div>':"")}
+pintarDocsExp=function(g){const r=expedientes().find(x=>x.id===(g&&g.id));if(r)pintarDocsExpR(r)};
+$("carpDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v&&!e.target.closest("button,a")){verNota(v.dataset.ver)}});
+
+// ---- Nueva nota: correo y teléfono (se guardan en el expediente del estudiante) ----
+(function(){const co=$("nnCor"),te=$("nnTel");if(!co)return;
+  const llenar=()=>{const n=$("estudiante").value.trim(),d=$("numero").value.trim();if(!n&&!d)return;const xi=expInfoDe(n,d);if(!co.value&&xi.correo)co.value=xi.correo;if(!te.value&&xi.tel)te.value=xi.tel};
+  $("estudiante").addEventListener("change",()=>setTimeout(llenar,70));$("numero").addEventListener("change",()=>setTimeout(llenar,70));
+  const guardarCT=()=>{const n=nombrePropio($("estudiante").value.trim()),d=$("numero").value.trim();if(!n&&!d)return;if(!co.value.trim()&&!te.value.trim())return;
+    const cambios={};if(co.value.trim())cambios.correo=co.value.trim();if(te.value.trim())cambios.tel=te.value.trim();expInfoGuardar({key:xpKey(n,d),nombre:n,numero:d},cambios)};
+  co.addEventListener("change",()=>{if(notaActualId)guardarCT()});te.addEventListener("change",()=>{if(notaActualId)guardarCT()});
+  const g0=guardar;guardar=function(){guardarCT();return g0.apply(this,arguments)};
+  const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);co.value="";te.value="";return r};
+  window._llenarCT=llenar})();
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
