@@ -1244,7 +1244,7 @@ body.vs-abierto{overflow:hidden}
       <div><label for="mesRes">Mes</label><input type="month" id="mesRes"></div>
       <div><label>&nbsp;</label><div class="btns" style="margin-top:0"><button class="btn" id="btnCopiarMes">Copiar para Excel</button><button class="btn sec" id="btnCSVMes">Exportar CSV</button></div></div>
     </div>
-    <div class="informe-caja"><div><b>Informe para tu supervisor</b><div class="hint" style="margin:2px 0 0">Solo números y totales del mes. No incluye nombres ni el texto de las notas.</div></div><div class="btns" style="margin:0"><button class="btn" id="btnInfWord">Word</button><button class="btn sec" id="btnInfPDF">PDF / Imprimir</button></div></div>
+    <div class="informe-caja"><div><b>Informe para tu supervisor</b><div class="hint" style="margin:2px 0 0">Solo números y totales del mes. No incluye nombres ni el texto de las notas.</div></div><div class="btns" style="margin:0"><button class="btn sec" id="btnInfVer">Ver</button><button class="btn" id="btnInfWord">Word</button><button class="btn sec" id="btnInfPDF">PDF / Imprimir</button></div></div>
     <div class="informe-caja"><div><b>Informe Mensual de Servicios</b><div class="hint" style="margin:2px 0 0">El formulario oficial del Centro, llenado con tus notas del mes. Lo revisas y lo descargas en Word.</div></div><div class="btns" style="margin:0"><button class="btn" id="btnInfOficial">Preparar informe</button></div></div>
     <div id="resumenMes"></div>
   </div>
@@ -4536,15 +4536,16 @@ function pintarInforme(){const c=calcInforme(INF.mes);INF.calc=c;const z=v=>v?St
    <div class="inf-t">Servicios ofrecidos <span class="hint" style="display:inline;margin:0;font-weight:400">(cada visita cuenta)</span></div>
    <div class="inf-serv">${SERV_INF.map(([g,l])=>`<div><div class="inf-sg">${esc(g)}</div>${l.map(([k,n])=>{const key="s_"+k;return `<label class="inf-sl"><span>${esc(n)}</span><input inputmode="numeric" data-infk="${key}" value="${esc(z(valInf(c,key,c.serv[k])))}"></label>`}).join("")}</div>`).join("")}</div>
    <p class="hint" style="margin:10px 0 0">La página 3 (reuniones, adiestramientos, talleres y actividades) y «Otros asuntos» quedan en blanco para llenarlas en Word.</p>
-   <div class="btns"><button type="button" class="btn" id="infWord">Descargar Word</button><button type="button" class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;
+   <div class="btns"><button type="button" class="btn sec" id="infVer">Ver documento</button><button type="button" class="btn" id="infWord">Descargar Word</button><button type="button" class="btn sec" onclick="cerrarModal()">Cerrar</button></div>`;
   $("modal").querySelector(".caja").classList.add("caja-doc");$("modal").hidden=false;
   $("infMes").onchange=e=>{INF.mes=e.target.value||INF.mes;INF.man={};pintarInforme()};
   $("infNom").oninput=e=>INF.nombre=e.target.value;$("infPue").oninput=e=>INF.puesto=e.target.value;
   $("modalCont").querySelectorAll("[data-infk]").forEach(i=>i.oninput=()=>{INF.man[i.dataset.infk]=+i.value.replace(/\D/g,"")||0});
   const asig=(attr,campo)=>$("modalCont").querySelectorAll(`[data-${attr}]`).forEach(sel=>sel.onchange=()=>{if(!sel.value)return;const ids=sel.dataset[attr].split(",");["np_notas","np_breves"].forEach(kk=>{const l=LS.get(kk,[]);let ch=false;l.forEach(n=>{if(ids.includes(n.id)){n[campo]=sel.value;ch=true}});if(ch)LS.set(kk,l)});toast("Guardado en sus notas");const y=$("modalCont").closest(".caja")?$("modalCont").closest(".caja").scrollTop:0;pintarInforme()});
   asig("infprog","progInf");asig("infanio","anioEst");
+  $("infVer").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent="Abriendo…";try{await informeWord(true)}catch(e){console.error(e);toast("No se pudo abrir")}b.disabled=false;b.textContent="Ver documento"};
   $("infWord").onclick=async ev=>{const b=ev.currentTarget;b.disabled=true;b.textContent="Creando…";try{await informeWord()}catch(e){console.error(e);toast("No se pudo crear el Word")}b.disabled=false;b.textContent="Descargar Word"}}
-async function informeWord(){await cargarJSZip();const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+async function informeWord(ver){await cargarJSZip();const W="http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const buf=await (await fetch("informe-mensual.docx",{cache:"no-cache"})).arrayBuffer();const zip=await JSZip.loadAsync(buf);
   const doc=new DOMParser().parseFromString(await zip.file("word/document.xml").async("string"),"application/xml");
   const kids=(el,n)=>[...el.children].filter(e=>e.localName===n);
@@ -4563,7 +4564,9 @@ async function informeWord(){await cargarJSZip();const W="http://schemas.openxml
     const rs=[...ct.getElementsByTagNameNS(W,"r")];if(!rs.length)continue;rs.slice(1).forEach(r=>r.remove());const r0=rs[0];[...r0.getElementsByTagNameNS(W,"rStyle")].forEach(x=>x.remove());const t=r0.getElementsByTagNameNS(W,"t")[0];if(t)t.textContent=v||""}
   zip.file("word/document.xml",new XMLSerializer().serializeToString(doc));
   const out=await zip.generateAsync({type:"uint8array",compression:"DEFLATE"});
-  descargar(`Informe_Mensual_${mesTexto(INF.mes).replace(/\s+/g,"_")}.docx`,out,"application/vnd.openxmlformats-officedocument.wordprocessingml.document");toast("Informe descargado")}
+  const nom=`Informe_Mensual_${mesTexto(INF.mes).replace(/\s+/g,"_")}.docx`,tp="application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  if(ver){await abrirVisor({cifrado:false,meta:{nombre:nom,tipo:tp},datos:out});return}
+  descargar(nom,out,tp);toast("Informe descargado")}
 $("btnInfOficial").onclick=abrirInformeOficial;
 
 // ===================== ATENCIÓN RÁPIDA (sin nota) =====================
@@ -4597,6 +4600,10 @@ function pintarBreves(){let box=$("brevesMes");if(!box){box=document.createEleme
   box.hidden=!l.length;const ab=box.open;
   box.innerHTML=`<summary><span>Atenciones rápidas del mes</span><span class="dia-aten-n">${l.length}</span><span class="dia-aten-fl" aria-hidden="true">▾</span></summary>${l.map(b=>`<div class="dia-item"><span style="min-width:84px" class="hint">${esc(fechaCorta(b.fecha))}${b.hora?"<br>"+esc(horaTxt(b.hora)):""}</span><span style="flex:1"><b>${esc(b.estudiante||(b.numero?"ID "+b.numero:"Estudiante"))}</b> · ${esc(nomServ(b.servInf))}${b.progInf?` <span class="hint" style="display:inline;margin:0">· ${esc(b.progInf)}</span>`:""}</span><button type="button" class="ar-carp-x" data-brevex="${esc(b.id)}" aria-label="Borrar esta atención" title="Borrar" style="position:static;transform:none"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("")}`;box.open=ab;
   box.onclick=e=>{const x=e.target.closest("[data-brevex]");if(!x)return;e.preventDefault();if(x.dataset.ok!=="1"){x.dataset.ok="1";x.innerHTML="¿Borrar?";x.style.width="auto";x.style.fontSize="12px";x.style.color="#B91C1C";return}LS.set("np_breves",LS.get("np_breves",[]).filter(b=>b.id!==x.dataset.brevex));toast("Atención borrada");pintarBreves()}}
+
+$("btnInfVer").addEventListener("click",async()=>{const d=informeListo();if(!d)return;
+  const html="<!DOCTYPE html><html><head><meta charset='utf-8'></head><body style=\"font-family:'Times New Roman';font-size:12pt;padding:24px\">"+htmlInforme(d)+"</body></html>";
+  await abrirVisor({cifrado:false,meta:{nombre:`Informe_mensual_${d.m}.doc`,tipo:"application/msword"},datos:new TextEncoder().encode(html)})});
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
