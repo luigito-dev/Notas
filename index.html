@@ -1106,6 +1106,9 @@ body.vs-abierto{overflow:hidden}
 #xdReqL{width:100%;min-height:38px;margin:0 0 6px}.xd-req{display:flex!important;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0F2F6;font-size:13.5px;margin:0!important;font-weight:400!important}.xd-req span:first-of-type{flex:1}.xd-req:last-child{border:0}
 .xd-serv{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}.xd-serv th{text-align:left;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#64748B;padding:8px 10px;background:#F8FAFC;border-bottom:1px solid #E3E8EF}.xd-serv td{padding:9px 10px;border-bottom:1px solid #EEF1F5}.xd-clic{cursor:pointer}.xd-clic:hover td{background:#F7FAFE}
 .xd-docbar{display:flex;gap:8px;margin:0 0 12px}
+.sv-acc .pg-sel{min-width:22px;text-align:center;padding:2px 7px}
+.sv-res{flex:2;min-width:0;font-size:12px;font-weight:500;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}.sv-res:empty{display:none}
+.sv-acc .pg-n{flex:0 1 auto;white-space:nowrap}.sv-acc .pg-fl{margin-left:auto}.sv-acc .sv-res+.pg-sel,.sv-acc .pg-sel{margin-left:0}.sv-acc .pg-esc[open] .sv-res{display:none}
 </style>
 </head>
 <body class="tema-pupr">
@@ -4560,10 +4563,11 @@ function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.nota
     const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(t)}</option>`;
     const w=document.createElement("details");w.className="ds-inf";if($("infServ").value||$("infCat").value)w.open=true;
     w.innerHTML=`<summary>Para el informe mensual <span class="hint" style="display:inline;margin:0">(opcional)</span></summary>
-     <div><label>Servicios ofrecidos <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="hint" id="dsServH" style="margin:0 0 6px">${svTocado?"Escogidos por ti.":sAutoL.length?"Detectados de lo que escribiste. Toca para cambiar.":"No se detectó ninguno. Toca los que apliquen."}</div><div class="sv-chips" id="dsServ">${chipsServ(selIni,false)}</div></div>
+     <div><label>Servicios ofrecidos</label><div class="hint" id="dsServH" style="margin:0 0 6px">${svTocado?"Escogidos por ti.":sAutoL.length?"Detectados de lo que escribiste. Toca para cambiar.":"No se detectó ninguno. Toca los que apliquen."}</div><div class="pg-acc sv-acc" id="dsServ">${accServ(selIni,true)}</div></div>
      <div id="dsCatW"${esAcomodo(d)?"":" hidden"}><label for="dsCat">Categoría del acomodo razonable</label><select id="dsCat">${opt("","Sin escoger",$("infCat").value)}${opt("fisico","Físico",$("infCat").value)}${opt("emocional","Emocional",$("infCat").value)}${opt("pea","PEA",$("infCat").value)}</select></div>`;
     grid.appendChild(w);
-    $("dsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");svTocado=true;$("dsServH").textContent="Escogidos por ti."};
+    $("dsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");svTocado=true;$("dsServH").textContent="Escogidos por ti.";resumenAcc($("dsServ"))};resumenAcc($("dsServ"));
+    $("dsServ").querySelectorAll(".pg-esc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$("dsServ").querySelectorAll(".pg-esc").forEach(o=>{if(o!==d)o.open=false})}));
     const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{const sl=chipsSel($("dsServ"));$("infServ").value=svTocado?(sl.length?sl.join(","):"ninguno"):"";$("infCat").value=$("dsCat").value},true);
     return r};
 })();
@@ -4646,8 +4650,8 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
   $("modalCont").innerHTML=`<div class="ar-cab"><h3>Atención rápida</h3><button type="button" class="ar-fecha" id="arFechaB" title="Cambiar la fecha">${esc(fechaCorta(isoDe(ahora)))}</button><input type="date" id="arFecha" value="${isoDe(ahora)}" hidden><input type="hidden" id="arHora" value="${String(ahora.getHours()).padStart(2,"0")}:${String(ahora.getMinutes()).padStart(2,"0")}"></div><p class="hint" style="margin:-2px 0 10px">Para interacciones cortas. Cuenta en el informe mensual y en el Resumen.</p>
    <div class="ds-2"><div><label for="arNom">Estudiante <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNom" list="listaEst" autocomplete="off" placeholder="Nombre"></div><div><label for="arNum">ID <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arNum" inputmode="numeric" autocomplete="off"></div></div>
    <div class="ds-2"><div><label for="arProg">Programa</label><select id="arProg"><option value="">Escoger programa…</option>${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>`<option value="${esc(n)}">${esc(progLargo(n))}</option>`).join("")}</optgroup>`).join("")}</select></div><div><label for="arAnio">Año de estudio</label><select id="arAnio"><option value="">Escoger año…</option>${ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select></div></div>
-   <label>Servicios <span class="hint" style="display:inline;margin:0">(puedes marcar varios)</span></label><div class="sv-chips" id="arServ">${chipsServ([],"sinAcomodo")}</div>
-   <label>Acomodo razonable <span class="hint" style="display:inline;margin:0">(marca lo que aplique)</span></label><div class="sv-fila" id="arAcomC"><button type="button" class="sv-chip" data-ac="acomodo" aria-pressed="false">Coordinación</button><span class="ac-sep" aria-hidden="true"></span><span class="ac-lab">Categoría:</span><button type="button" class="sv-chip" data-ac="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-ac="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-ac="pea" aria-pressed="false">PEA</button></div>
+   <label>Servicios</label><div class="pg-acc sv-acc" id="arServ">${accServ()}</div>
+   <label>Acomodo razonable</label><div class="sv-fila" id="arAcomC"><button type="button" class="sv-chip" data-ac="acomodo" aria-pressed="false">Coordinación</button><span class="ac-sep" aria-hidden="true"></span><span class="ac-lab">Categoría:</span><button type="button" class="sv-chip" data-ac="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-ac="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-ac="pea" aria-pressed="false">PEA</button></div>
    <label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select>
    <label for="arTxt">Nota breve <span class="hint" style="display:inline;margin:0">(opcional)</span></label><textarea id="arTxt" rows="3" placeholder="Ej. Se orientó sobre el proceso de baja y se le envió el formulario."></textarea><div class="hint" style="margin:4px 0 0">Si escribes algo, también se guarda en <b>Mis Notas</b> como gestión realizada.</div>
    <div class="btns"><button type="button" class="btn" id="arOk">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
@@ -4657,7 +4661,8 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
     const inf=infoEstNota({...n,id:"_"});if(inf.prog&&!$("arProg").value)$("arProg").value=inf.prog;if(inf.anio&&!$("arAnio").value)$("arAnio").value=inf.anio};
   $("arFechaB").onclick=()=>{$("arFechaB").hidden=true;const f=$("arFecha");f.hidden=false;f.focus();try{f.showPicker()}catch(e){}};$("arFecha").onchange=()=>{if($("arFecha").value)$("arFechaB").textContent=fechaCorta($("arFecha").value)};
   $("arNom").addEventListener("change",llenar);$("arNum").addEventListener("change",llenar);
-  $("arServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
+  $("arServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");resumenAcc($("arServ"))};
+  $("arServ").querySelectorAll(".pg-esc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$("arServ").querySelectorAll(".pg-esc").forEach(o=>{if(o!==d)o.open=false})}));
   $("arAcomC").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
   $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));const acs=[...$("arAcomC").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac);if(acs.includes("acomodo"))sl.push("acomodo");const cats=acs.filter(x=>x!=="acomodo");
     if(!sl.length&&!cats.length){toast("Marca al menos un servicio o algo de acomodo");return}
@@ -4843,6 +4848,12 @@ $("carpDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ve
   const g0=guardar;guardar=function(){guardarCT();return g0.apply(this,arguments)};
   const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){const r=l0.apply(this,arguments);co.value="";te.value="";return r};
   window._llenarCT=llenar})();
+
+function accServ(sel,sinOtros){sel=new Set(sel||[]);const fl='<svg class="pg-fl" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const grupos=SERV_INF.map(([g,l])=>[g,l.map(([k,n])=>[k,n])]).concat(sinOtros?[]:[["Otros del informe",EXTRA_INF.filter(([k])=>k!=="acomodo")]]);
+  return grupos.map(([g,l])=>`<details class="pg-esc"><summary><span class="pg-n">${esc(g)}</span><span class="sv-res"></span><span class="pg-sel"></span>${fl}</summary><div class="pg-ops">${l.map(([k,n])=>`<button type="button" class="sv-chip" data-sv="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(n)}</button>`).join("")}</div></details>`).join("")}
+function resumenAcc(c){c.querySelectorAll(".pg-esc").forEach(d=>{const on=[...d.querySelectorAll('.sv-chip[aria-pressed="true"]')];d.classList.toggle("tiene",!!on.length);
+  d.querySelector(".sv-res").textContent=on.map(b=>b.textContent).join(", ")})}
 </script>
 <script>
 if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update()})}).catch(()=>{});let recargo=false,habia=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(habia&&!recargo){recargo=true;location.reload()}})}
