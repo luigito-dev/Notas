@@ -4563,10 +4563,10 @@ function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.nota
     const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?" selected":""}>${esc(t)}</option>`;
     const w=document.createElement("details");w.className="ds-inf";if($("infServ").value||$("infCat").value)w.open=true;
     w.innerHTML=`<summary>Para el informe mensual <span class="hint" style="display:inline;margin:0">(opcional)</span></summary>
-     <div><label>Servicios ofrecidos</label><div class="hint" id="dsServH" style="margin:0 0 6px">${svTocado?"Escogidos por ti.":sAutoL.length?"Detectados de lo que escribiste. Toca para cambiar.":"No se detectó ninguno. Toca los que apliquen."}</div><div class="pg-acc sv-acc" id="dsServ">${accServ(selIni,true)}</div></div>
+     <div><label>Servicios ofrecidos</label><div class="pg-acc sv-acc" id="dsServ">${accServ(selIni,true)}</div></div>
      <div id="dsCatW"${esAcomodo(d)?"":" hidden"}><label for="dsCat">Categoría del acomodo razonable</label><select id="dsCat">${opt("","Sin escoger",$("infCat").value)}${opt("fisico","Físico",$("infCat").value)}${opt("emocional","Emocional",$("infCat").value)}${opt("pea","PEA",$("infCat").value)}</select></div>`;
     grid.appendChild(w);
-    $("dsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");svTocado=true;$("dsServH").textContent="Escogidos por ti.";resumenAcc($("dsServ"))};resumenAcc($("dsServ"));
+    $("dsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");svTocado=true;resumenAcc($("dsServ"))};resumenAcc($("dsServ"));
     $("dsServ").querySelectorAll(".pg-esc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$("dsServ").querySelectorAll(".pg-esc").forEach(o=>{if(o!==d)o.open=false})}));
     const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{const sl=chipsSel($("dsServ"));$("infServ").value=svTocado?(sl.length?sl.join(","):"ninguno"):"";$("infCat").value=$("dsCat").value},true);
     return r};
