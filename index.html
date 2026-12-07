@@ -4540,7 +4540,7 @@ const PROG_INF=[["Escuela de Arquitectura",[[3,"Diseño de Productos"],[4,"Arqui
 const PROG_RE=[[/product/,"Diseño de Productos"],[/interior/,"Diseño de Interiores"],[/arquitect|architect/,"Arquitectura"],[/gerencia de constr|construction man/,"Gerencia de Construcción"],[/contab|account/,"Contabilidad"],[/empresar|entrepren/,"Empresarismo"],[/mercad|marketing/,"Mercadeo"],[/agrimens|survey/,"Agrimensura"],[/suministr|logistic|supply/,"Cadena de Suministros y Logísticas"],[/aplicaciones|\bapps?\b/,"Desarrollo de Aplicaciones Computadorizadas"],[/mecanic|mechanical/,"Mecánica"],[/ingenieria (de )?comput|computer eng/,"Ingeniería de Computadoras"],[/ciencias? de (la )?comput|computer sci/,"Ciencias de Computadoras"],[/ambiental|environment/,"Ambiental"],[/biomed/,"Biomédica"],[/civil/,"Civil"],[/electric/,"Eléctrica"],[/industri/,"Industrial"],[/quimic|chemical/,"Química"],[/maestria|master|\bmba\b|\bms\b|\bme\b/,"Maestría"],[/doctor|phd/,"Doctorado"],[/gerencia|management|administracion de empresas/,"Gerencia"]];
 const PROG_LARGO={"Mecánica":"Ingeniería Mecánica","Ambiental":"Ingeniería Ambiental","Biomédica":"Ingeniería Biomédica","Civil":"Ingeniería Civil","Eléctrica":"Ingeniería Eléctrica","Industrial":"Ingeniería Industrial","Química":"Ingeniería Química","Agrimensura":"Agrimensura y Geomática","Gerencia":"Gerencia (Administración de Empresas)"};
 const progLargo=n=>PROG_LARGO[n]||n;
-const ANIOS_INF=[["1","1er año"],["2","2do año"],["3","3er año"],["4","4to año"],["5","5to año"],["6","6to o más"],["ext","Comunidad externa"]];
+const ANIOS_INF=[["1","1er año"],["2","2do año"],["3","3er año"],["4","4to año"],["5","5to año"],["6","6to o más"],["trans","Transferencia"],["ext","Comunidad externa"]];
 const SERV_INF=[["Consejería Personal",[["prev","Prevención de Suicidio",/suicid/],["emoc","Asunto Emocional",/emocional|ansiedad|estres|triste|depres|llanto|duelo/],["inter","Relaciones Interpersonales",/interpersonal|companer|amistad|amig[oa]s|pareja|novi[oa]/],["fam","Relaciones familiares",/famili|padre|madre|herman|hogar/],["ajuste","Ajuste a la vida universitaria",/ajuste|adapta|nuevo ingreso|primer ano|vida universitaria/],["decis","Toma de Decisiones",/decision|decidir/],["tiempo","Manejo del Tiempo",/manejo del tiempo|organizacion del tiempo|organizar(se)? (su|el) tiempo/],["autoc","Autoconocimiento",/autoconoc|autoestima|fortalezas/],["refpsi","Referido a servicios psicológicos",/refer\w* .{0,40}psic|psicolog/],["refext","Referido a servicios externos",/refer\w* .{0,40}extern|agencia extern/]]],
  ["Consejería Académica",[["prob","Probatoria Académica",/probatori|progreso academico|\bsap\b|suspension academica/],["plan","Plan Académico",/plan academico|plan de estudio|secuencia|degree audit|evaluacion de (progreso|creditos)/],["matr","Matrículas",/matricul|cambio de curso|subir (el|un) curso|seleccion de cursos|horario/],["readm","Readmisiones",/readmisi/],["transf","Transferencias",/transferencia|convalidaci/],["comite","Comités",/comite/],["facul","Facultad",/profesor|facultad|decan[oa]|director de departamento/]]],
  ["Consejería Vocacional",[["explo","Exploración Vocacional",/vocacion|intereses|exploracion/],["vida","Planificación de Vida y Carrera",/carrera|empleo|internado|internship|vida y carrera|metas/],["concen","Cambios de Concentración",/cambio de (concentracion|programa|carrera|bachillerato)/]]]];
@@ -4593,7 +4593,7 @@ function calcInforme(mes){
       const inf=infoEstNota(n);const row=(PROG_INF.flatMap(([,l])=>l).find(([,x])=>x===inf.prog)||[])[0];
       if(!row){fp.push(n.id);continue}
       const f=filas[row];f[1]++;
-      if(inf.anio==="ext")f[8]++;else if(inf.anio)f[1+ +inf.anio]++;else fa.push(n.id);
+      if(inf.anio==="ext")f[8]++;else if(inf.anio==="trans"){}else if(inf.anio)f[1+ +inf.anio]++;else fa.push(n.id);
       if(esAcomodo(n))f[9]++;const cs=String(n.catAcom||"").split(",");if(cs.includes("fisico"))f[10]++;if(cs.includes("emocional"))f[11]++;if(cs.includes("pea"))f[12]++;
       if(esBaja(n))f[13]++;if(esCancel(n))f[14]++}
     if(fp.length)sinProg.push({k:e.k,nom,num,ids:fp,n:fp.length});if(fa.length)sinAnio.push({k:e.k,nom,num,ids:fa,n:fa.length})}
@@ -4767,7 +4767,7 @@ function expedientes(){
   return recs.sort((a,b)=>(b.ultima||"").localeCompare(a.ultima||""))}
 function xpIni(r){return inicialesDe(r.nombre)||(r.numero?"ID":"?")}
 function xpTags(r,corto){return `${r.acomodo?`<span class="xt xt-ac">Acomodo${r.acomodo.cat&&!corto?" · "+esc(r.acomodo.cat):""}</span>`:""}${r.prob?'<span class="xt xt-pr">Probatoria</span>':""}${r.pend?`<span class="xt xt-rj">Docs. pendientes</span>`:""}`}
-const ANIO_CORTO={"1":"1er","2":"2do","3":"3er","4":"4to","5":"5to","6":"6to+","ext":"Ext."};
+const ANIO_CORTO={"1":"1er","2":"2do","3":"3er","4":"4to","5":"5to","6":"6to+","trans":"Transf.","ext":"Ext."};
 (function(){const sp=$("xlProg"),sa=$("xlAnio");sp.innerHTML='<option value="">Todos los programas</option>'+PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>`<option value="${esc(n)}">${esc(progLargo(n))}</option>`).join("")}</optgroup>`).join("");
   sa.innerHTML='<option value="">Todos los años</option>'+ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("");
   ["xlProg","xlAnio","xlAlerta","xlEstado"].forEach(id=>$(id).onchange=()=>renderCarpetas());$("buscarEst").oninput=()=>renderCarpetas()})();
