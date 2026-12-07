@@ -307,7 +307,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .xd-sub-est{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.xd-est{display:inline-flex;border:1px solid #D0D7E2;border-radius:999px;padding:1px;background:#F4F6FA}.xd-est button{border:0;background:none;font:600 11px Inter,system-ui,sans-serif;color:#5B6779;padding:2px 8px;border-radius:999px;cursor:pointer;line-height:1.4}.xd-est button[aria-pressed="true"][data-xest="activo"]{background:#E5F4EC;color:#146C43;box-shadow:0 0 0 1px #B8E0C9 inset}.xd-est button[aria-pressed="true"][data-xest="cerrado"]{background:#ECEEF2;color:#3A4658;box-shadow:0 0 0 1px #CDD3DC inset}.xd-tags:empty{display:none}
 .hd-atras{display:none;align-items:center;justify-content:center;width:40px;height:40px;margin:0 6px 0 -8px;border:0;background:none;color:var(--ink);border-radius:10px;cursor:pointer;flex:none}.hd-atras:hover{background:rgba(0,0,0,.05)}.encabezado .con-atras{display:flex;align-items:center}.encabezado .con-atras .hd-atras{display:inline-flex}
 .cu-grp{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap}.cu-grp .cu-chk{margin:0!important}.cu-grp .qs-link{margin:0}.acciones .cu-grp{margin-left:auto;margin-right:6px}.ar-btns .cu-grp{margin-right:auto}.qs-link{background:none;border:0;padding:0;margin:0 0 0 2px;font:500 13px Inter,system-ui,sans-serif;color:#0B4DA2;text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
-.qs-pan{border:1px solid #DDE3EC;border-radius:10px;background:#F8FAFC;padding:10px 14px;margin:0 0 12px;font-size:13.5px;line-height:1.45}.qs-pan h5{margin:0 0 6px;font-size:13px;color:#062253}.qs-pan dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.qs-pan dt{color:#5B6779}.qs-pan dd{margin:0;color:#1d2735;font-weight:500}.qs-pan .qs-av{color:#9A5B00;font-weight:600}.qs-pan .qs-no{color:#3A4658}
+.qs-pan{border:1px solid #DDE3EC;border-radius:10px;background:#F8FAFC;padding:10px 14px;margin:0 0 12px;font-size:13.5px;line-height:1.45}.qs-cab{display:flex;align-items:center;gap:10px;margin:0 0 8px}.qs-pan h5{margin:0;font-size:13px;color:#062253}.qs-est{font:600 11.5px Inter,system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:#ECEEF2;color:#3A4658}.qs-ok{background:#E5F4EC;color:#146C43}.qs-falta{background:#FFF1DB;color:#8A4B00}.qs-ed{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center}.qs-ed>label{margin:0;font-size:13px;color:#5B6779;font-weight:500}.qs-ed select{margin:0;min-height:36px;padding:6px 10px;font-size:14px;max-width:520px}.qs-ed .qs-acc{margin:0;max-width:520px}.qs-ed .sv-fila{margin:0}@media(max-width:560px){.qs-ed{grid-template-columns:1fr;gap:4px}.qs-ed>label{margin-top:6px}}.qs-pan dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px}.qs-pan dt{color:#5B6779}.qs-pan dd{margin:0;color:#1d2735;font-weight:500}.qs-pan .qs-av{color:#9A5B00;font-weight:600}.qs-pan .qs-no{color:#3A4658}
 .hist-ed [data-hed]{cursor:text;border-radius:3px;outline:none}.hist-ed [data-hed]:hover{background:#FFF8DB}.hist-ed [data-hed]:focus{background:#FFF8DB;box-shadow:0 0 0 2px #F2C94C}.hist-ed [data-hlock]{cursor:pointer}.hist-ayuda{font-size:12.5px;color:#5B6779;margin:0 0 8px}
 .aviso{background:var(--tinte);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
 .archivo-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -4576,7 +4576,7 @@ function servLista(n){if(!n.servInf||n.servInf==="ninguno")return [];return Stri
 function chipsServ(sel,conExtra){sel=new Set(sel);const ch=(k,n)=>`<button type="button" class="sv-chip" data-sv="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(n)}</button>`;
   return SERV_INF.map(([g,l])=>`<div class="sv-g"><div class="sv-gt">${esc(g)}</div>${l.map(([k,n])=>ch(k,n)).join("")}</div>`).join("")+(conExtra?`<div class="sv-g"><div class="sv-gt">Otros del informe</div>${EXTRA_INF.filter(([k])=>conExtra!=="sinAcomodo"||k!=="acomodo").map(([k,n])=>ch(k,n)).join("")}</div>`:"")}
 function chipsSel(cont){return [...cont.querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv)}
-function esAcomodo(n){if(n._breve)return String(n.servInf).split(",").includes("acomodo");return n.tipoId==="acomodo"||/acomodo/.test(txtNota(n))}
+function esAcomodo(n){if(n._breve||String(n.servInf||"").split(",").includes("acomodo"))return String(n.servInf).split(",").includes("acomodo");return n.tipoId==="acomodo"||/acomodo/.test(txtNota(n))}
 function esBaja(n){if(n._breve)return String(n.servInf).split(",").includes("baja");return n.tipoId==="baja"||/\bbaja(s)? (parcial|total)|\bbaja de|procesar? (la )?baja|solicit\w* (una )?baja/.test(txtNota(n))}
 function esCancel(n){if(n._breve)return String(n.servInf).split(",").includes("cancel");return /cancelaci|cancelar (la )?matricula/.test(txtNota(n))}
 function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.notas.slice().reverse():[n];
@@ -4598,7 +4598,7 @@ function infoEstNota(n){const g=grupoDe(n.estudiante,n.numero);const ns=g?g.nota
     grid.appendChild(w);
     $("dsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");svTocado=true;resumenAcc($("dsServ"))};resumenAcc($("dsServ"));
     $("dsServ").querySelectorAll(".pg-esc").forEach(d=>d.addEventListener("toggle",()=>{if(d.open)$("dsServ").querySelectorAll(".pg-esc").forEach(o=>{if(o!==d)o.open=false})}));
-    const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{const sl=chipsSel($("dsServ"));$("infServ").value=svTocado?(sl.length?sl.join(","):"ninguno"):"";$("infCat").value=$("dsCat").value},true);
+    const ok=$("dsOk");if(ok)ok.addEventListener("click",()=>{const sl=chipsSel($("dsServ"));if(String($("infServ").value).split(",").includes("acomodo")&&!sl.includes("acomodo")){sl.push("acomodo");svTocado=true}$("infServ").value=svTocado?(sl.length?sl.join(","):"ninguno"):"";$("infCat").value=$("dsCat").value},true);
     return r};
 })();
 
@@ -4966,29 +4966,51 @@ function atras(){const v=$("visor");if(v&&!v.hidden){v.querySelector(".vs-x").cl
   document.addEventListener("click",()=>setTimeout(()=>{pintarAtras();const t=tabActual();if(t!=="inicio"||!$("modal").hidden)guardaNav()},0));
   pintarAtras()})();
 
-// ===== ¿Qué se suma en el informe mensual? =====
+// ===== Datos del informe (ver y completar) =====
+function infAvisos(inf){const f=[];if(!inf.prog)f.push("programa");if(!inf.anio)f.push("año");return f}
+function infCab(n,inf){const mes=n.fecha?mesTexto(String(n.fecha).slice(0,7)):"";const f=infAvisos(inf);
+  return `<div class="qs-cab"><h5>Informe mensual${mes?" · "+esc(mes):""}</h5>${f.length?`<span class="qs-est qs-falta">Falta: ${f.join(" y ")}</span>`:'<span class="qs-est qs-ok">Listo</span>'}</div>`}
 function queSumaHTML(n,incluido){
-  if(!incluido)return '<h5>Informe mensual</h5><div class="qs-no">Esta visita no se suma en el informe mensual.</div>';
-  const inf=infoEstNota(n);const fila=[];const av=t=>`<span class="qs-av">${esc(t)}</span>`;
-  const mes=n.fecha?mesTexto(String(n.fecha).slice(0,7)):"";
-  fila.push(["Programa",inf.prog?esc(progLargo(inf.prog)):av("Falta escoger el programa. Sin programa no se suma en la tabla.")]);
-  const an=(ANIOS_INF.find(a=>a[0]===inf.anio)||[,""])[1];
-  fila.push(["Año de estudio",inf.anio==="trans"?"Transferencia (cuenta en Cantidad, no en las columnas de año)":(an?esc(an):av("Falta escoger el año"))]);
+  if(!incluido)return '<div class="qs-cab"><h5>Informe mensual</h5><span class="qs-est">No se incluye</span></div>';
+  const inf=infoEstNota(n);const an=(ANIOS_INF.find(a=>a[0]===inf.anio)||[,""])[1];
   const sv=servLista(n).filter(k=>!EXTRA_INF.some(x=>x[0]===k)).map(nomServ).filter(Boolean);
-  fila.push(["Servicios",sv.length?esc(sv.join(", ")):'<span class="qs-no">Ninguno marcado</span>']);
   const ac=[];if(esAcomodo(n))ac.push("Coordinación");String(n.catAcom||"").split(",").filter(Boolean).forEach(c=>ac.push({fisico:"Físico",emocional:"Emocional",pea:"PEA"}[c]||c));
-  if(ac.length)fila.push(["Acomodo",esc(ac.join(", "))]);
-  const ot=[];if(esBaja(n))ot.push("Baja");if(esCancel(n))ot.push("Cancelación");if(ot.length)fila.push(["También",esc(ot.join(", "))]);
-  return `<h5>Se suma en el informe${mes?" de "+esc(mes):""} como 1 visita</h5><dl>${fila.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`}
-function enlaceQueSuma(lbl,antesDe,obtener){if(!lbl||lbl.querySelector(".qs-link"))return;const a=document.createElement("button");a.type="button";a.className="qs-link";a.textContent="¿Qué se suma?";const gr=document.createElement("span");gr.className="cu-grp";lbl.before(gr);gr.append(lbl,a);
-  const pan=document.createElement("div");pan.className="qs-pan";pan.hidden=true;pan.setAttribute("aria-live","polite");antesDe.before(pan);
-  const pinta=()=>{try{const o=obtener();pan.innerHTML=queSumaHTML(o.n,o.inc)}catch(e){pan.innerHTML='<div class="qs-no">No se pudo calcular.</div>'}};
-  a.onclick=()=>{pan.hidden=!pan.hidden;a.textContent=pan.hidden?"¿Qué se suma?":"Ocultar";if(!pan.hidden)pinta()};
-  const form=antesDe.closest(".caja,#tab-nueva")||document;["change","click","input"].forEach(ev=>form.addEventListener(ev,()=>{if(pan.isConnected&&!pan.hidden)setTimeout(pinta,30)}));return pan}
-(function(){const lbl=$("nnCuenta")&&$("nnCuenta").closest("label");const ac=$("btnGuardar")&&$("btnGuardar").closest(".acciones");if(lbl&&ac)enlaceQueSuma(lbl,ac,()=>{const d=datos();d.id=d.id||"_";return {n:d,inc:$("nnCuenta").checked}})})();
-(function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);const lbl=$("arCuenta")&&$("arCuenta").closest("label"),fila=lbl&&lbl.closest(".ar-btns");
-  if(lbl&&fila)enlaceQueSuma(lbl,fila,()=>{const sl=[...$("arServ").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv);const ch=[...$("arAcomC").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac);
-    if(ch.includes("acomodo"))sl.push("acomodo");return {n:{_breve:true,id:"_",fecha:$("arFecha").value,estudiante:$("arNom").value.trim(),numero:$("arNum").value.trim(),progInf:$("arProg").value,anioEst:$("arAnio").value,servInf:sl.join(","),catAcom:ch.filter(c=>c!=="acomodo").join(",")},inc:$("arCuenta").checked}});return r}})();
+  const fila=[["Programa",inf.prog?esc(progLargo(inf.prog)):"—"],["Año",an?esc(an):"—"],["Servicios",sv.length?esc(sv.join(", ")):"—"],["Acomodo",ac.length?esc(ac.join(", ")):"—"]];
+  return infCab(n,inf)+`<dl>${fila.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`}
+function enlaceQueSuma(lbl,antesDe,pintar){if(!lbl||lbl.querySelector(".qs-link"))return;const a=document.createElement("button");a.type="button";a.className="qs-link";a.textContent="Datos del informe";const gr=document.createElement("span");gr.className="cu-grp";lbl.before(gr);gr.append(lbl,a);
+  const pan=document.createElement("div");pan.className="qs-pan";pan.hidden=true;antesDe.before(pan);
+  const pinta=()=>{try{pintar(pan)}catch(e){pan.innerHTML='<div class="qs-no">No se pudo calcular.</div>'}};pan._pinta=pinta;
+  a.onclick=()=>{pan.hidden=!pan.hidden;a.textContent=pan.hidden?"Datos del informe":"Ocultar";if(!pan.hidden)pinta()};
+  const cb=lbl.querySelector("input");if(cb)cb.addEventListener("change",()=>{if(!pan.hidden)pinta()});return pan}
+// Nueva nota: se completa ahí mismo
+function pintarInfNueva(pan){const inc=$("nnCuenta").checked;const d=datos();d.id=d.id||"_";
+  if(!inc){pan.innerHTML=queSumaHTML(d,false);return}
+  const inf=infoEstNota(d);const sel=servLista(d);const cats=String($("infCat").value||"").split(",").filter(Boolean);const coord=esAcomodo(d);
+  const progs=$("nnProg").innerHTML;
+  pan.innerHTML=`<div class="qs-cab-w">${infCab(d,inf)}</div>
+   <div class="qs-ed"><label for="qsProg">Programa</label><select id="qsProg">${progs}</select>
+    <label for="qsAnio">Año</label><select id="qsAnio">${$("nnAnio").innerHTML}</select>
+    <label>Servicios</label><div class="pg-acc sv-acc qs-acc" id="qsServ">${accServ(sel.filter(k=>k!=="acomodo"),true)}</div>
+    <label>Acomodo</label><div class="sv-fila" id="qsAc"><button type="button" class="sv-chip" data-ac="acomodo" aria-pressed="${coord}">Coordinación</button><span class="ac-sep" aria-hidden="true"></span>${[["fisico","Físico"],["emocional","Emocional"],["pea","PEA"]].map(([k,t])=>`<button type="button" class="sv-chip" data-ac="${k}" aria-pressed="${cats.includes(k)}">${t}</button>`).join("")}</div></div>`;
+  $("qsProg").value=$("nnProg").value;$("qsAnio").value=$("nnAnio").value;resumenAcc($("qsServ"));
+  const cab=()=>{const d2=datos();d2.id=d2.id||"_";pan.querySelector(".qs-cab-w").innerHTML=infCab(d2,infoEstNota(d2))};
+  const auto=()=>{if(notaActualId)try{guardar("silencio")}catch(e){}};
+  $("qsProg").onchange=()=>{$("nnProg").value=$("qsProg").value;$("nnProg").dispatchEvent(new Event("change"));setTimeout(cab,30)};
+  $("qsAnio").onchange=()=>{$("nnAnio").value=$("qsAnio").value;$("nnAnio").dispatchEvent(new Event("change"));setTimeout(cab,30)};
+  const guardaServ=()=>{const sl=[...$("qsServ").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv);
+    if($("qsAc").querySelector('[data-ac="acomodo"]').getAttribute("aria-pressed")==="true")sl.push("acomodo");
+    $("infServ").value=sl.length?sl.join(","):"ninguno";
+    $("infCat").value=[...$("qsAc").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac).filter(k=>k!=="acomodo").join(",");auto()};
+  $("qsServ").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");resumenAcc($("qsServ"));guardaServ()};
+  $("qsServ").querySelectorAll(".pg-esc").forEach(x=>x.addEventListener("toggle",()=>{if(x.open)$("qsServ").querySelectorAll(".pg-esc").forEach(o=>{if(o!==x)o.open=false})}));
+  $("qsAc").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");guardaServ()}}
+(function(){const lbl=$("nnCuenta")&&$("nnCuenta").closest("label");const ac=$("btnGuardar")&&$("btnGuardar").closest(".acciones");if(!lbl||!ac)return;const pan=enlaceQueSuma(lbl,ac,pintarInfNueva);
+  ["nnProg","nnAnio","estudiante","numero"].forEach(id=>$(id).addEventListener("change",()=>{if(pan&&!pan.hidden)setTimeout(()=>{const q=$("qsProg");if(q&&document.activeElement&&pan.contains(document.activeElement))return;pan._pinta()},80)}))})();
+(function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);const lbl=$("arCuenta")&&$("arCuenta").closest("label"),fila=lbl&&lbl.closest(".ar-btns");if(!lbl||!fila)return r;
+  const datosAR=()=>{const sl=[...$("arServ").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.sv);const ch=[...$("arAcomC").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac);
+    if(ch.includes("acomodo"))sl.push("acomodo");return {_breve:true,id:"_",fecha:$("arFecha").value,estudiante:$("arNom").value.trim(),numero:$("arNum").value.trim(),progInf:$("arProg").value,anioEst:$("arAnio").value,servInf:sl.join(","),catAcom:ch.filter(c=>c!=="acomodo").join(",")}};
+  const pan=enlaceQueSuma(lbl,fila,p=>{p.innerHTML=queSumaHTML(datosAR(),$("arCuenta").checked)});
+  const caja=$("modalCont");const re=()=>{if(pan&&pan.isConnected&&!pan.hidden)setTimeout(pan._pinta,30)};caja.addEventListener("change",re);caja.addEventListener("click",re);return r}})();
 
 // ===== Historial: editar iniciales y texto ahí mismo =====
 (function(){const ci=$("cfgIni");if(ci){ci.value=cfg.iniciales||"";ci.placeholder=inicialesDe(cfg.nombre)||"Ej. LM";ci.onchange=()=>{cfg.iniciales=ci.value.trim().toUpperCase();ci.value=cfg.iniciales;LS.set("np_cfg",cfg);toast("Iniciales guardadas")}}})();
