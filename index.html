@@ -303,6 +303,7 @@ body.oscuro .resumen .cifra b{color:var(--acentoClaro)}
 .clave-estado{font-size:14px;margin-bottom:8px}
 .ayuda h3{font-size:16px;margin:20px 0 6px}
 .ayuda code{background:var(--tinte);padding:2px 6px;border-radius:6px}
+.leg p{font-size:13.5px;line-height:1.55;margin:0 0 10px;color:var(--ink,#1d2735)}.leg h4{font-size:13px;margin:14px 0 4px;color:#062253;letter-spacing:.2px}.leg h4:first-child{margin-top:2px}.leg .leg-pie{font-size:12px;color:#6B778A;margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.av-lst{margin:6px 0 12px;padding-left:18px;font-size:14px;line-height:1.5}.av-lst li{margin:0 0 6px}
 .aviso{background:var(--tinte);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
 .archivo-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .archivo-fila:first-child{border-top:0}
@@ -1484,6 +1485,19 @@ body.vs-abierto{overflow:hidden}
     </div>
     <div class="hint" id="probarMsg"></div>
     <div class="aviso">La IA corre dentro de tu computadora. Esta página tiene un bloqueo técnico que impide conectarse a cualquier sitio de internet; solo puede comunicarse con Ollama en este mismo equipo. La única excepción es el dictado por voz, y solo si tú lo activas.</div>
+</div></details>
+<details class="cfg-sec" id="secLegal"><summary><span class="cfg-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="cfg-tit">Aviso legal y uso<small>Privacidad, IA y derechos de autor</small></span><span class="cfg-fl" aria-hidden="true">▾</span></summary><div class="cfg-cuerpo leg">
+<h4>Herramienta personal de apoyo</h4><p>Notas es una herramienta independiente creada para apoyar el trabajo del consejero. No es un sistema oficial de la Universidad Politécnica de Puerto Rico, no está avalada por la institución y no sustituye sus sistemas, expedientes ni políticas.</p>
+<h4>Privacidad y confidencialidad</h4><p>La información se guarda solo en este dispositivo, protegida con cifrado, y no se envía a ningún servidor. Quien usa la app es responsable de proteger el equipo con bloqueo y contraseña, de compartir documentos solo con personas autorizadas y de cumplir con FERPA y con las normas de confidencialidad de la institución y de su profesión.</p>
+<p>Excepción: el dictado por voz usa el reconocimiento del navegador (por ejemplo, Google o Apple), que puede procesar el audio fuera del equipo. Evita dictar nombres o datos que identifiquen al estudiante.</p>
+<h4>Respaldo de la información</h4><p>Si se borran los datos del navegador o se pierde el equipo, las notas se pierden. Haz respaldos con regularidad y guárdalos en un lugar seguro.</p>
+<h4>Inteligencia artificial</h4><p>Esta aplicación fue desarrollada con ayuda de inteligencia artificial (Claude, de Anthropic), bajo la dirección y revisión de su autor. La app no usa servicios de IA en internet: la redacción y el corrector funcionan con reglas dentro del equipo, y la IA local opcional corre en tu propia computadora. Todo texto redactado o corregido debe revisarse antes de firmarlo o enviarlo.</p>
+<h4>Responsabilidad profesional</h4><p>Las notas, informes y números que produce la app son un borrador de apoyo. El consejero es responsable de verificar su exactitud. La app no ofrece diagnósticos ni asesoría clínica o legal.</p>
+<h4>Sin garantía</h4><p>La app se ofrece «tal como está», sin garantías de ningún tipo. El autor no se hace responsable por pérdida de información, errores u otros daños que resulten de su uso.</p>
+<h4>Derechos de autor</h4><p>© 2026 Luigui. Todos los derechos reservados. No se permite copiar, distribuir ni modificar esta aplicación sin autorización del autor.</p>
+<p>El nombre, el logo y el membrete de la Universidad Politécnica de Puerto Rico pertenecen a la institución y se usan solo en los documentos institucionales del usuario.</p>
+<h4>Componentes de terceros</h4><p>pdf.js (Mozilla, licencia Apache 2.0), pdf-lib (licencia MIT), JSZip (licencia MIT), docx-preview (licencia Apache 2.0) y las fuentes incluidas con pdf.js, cada uno bajo su propia licencia.</p>
+<div class="leg-pie">Última actualización: diciembre de 2026</div>
 </div></details>
 </div>
 </section>
@@ -4899,6 +4913,15 @@ function informeVistaHTML(lh){const c=INF.calc,z=v=>v?String(v):"";const V=(k,a)
    <div class="sub" style="margin-top:22px">Servicios ofrecidos</div><table class="sv"><tr><th>Servicio</th><th>Cantidad</th><th>Servicio</th><th>Cantidad</th></tr>${srows.join("")}</table>
    <div class="nota">La página de reuniones, adiestramientos, talleres y actividades se completa en el Word.</div></div></div>`}
 
+// ---- Aviso de uso (primera vez) ----
+function verAvisoLegal(){cerrarModal();irTab("config");const d=$("secLegal");if(d){d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)}}
+function modalAviso(){$("modal").querySelector(".caja").classList.remove("caja-doc","caja-ehr");
+  $("modalCont").innerHTML=`<h3>Antes de comenzar</h3><ul class="av-lst"><li>Notas es una herramienta personal de apoyo. No es un sistema oficial de la Universidad Politécnica de Puerto Rico.</li><li>Todo se guarda solo en este dispositivo. Protégelo con bloqueo y contraseña, y cumple con FERPA y las normas de tu institución.</li><li>La app fue desarrollada con ayuda de inteligencia artificial. Revisa cada nota e informe antes de firmarlo o enviarlo.</li></ul>
+   <div class="btns"><button type="button" class="btn" id="avOk">Entiendo y acepto</button><button type="button" class="btn sec" id="avVer">Leer aviso completo</button></div>`;
+  $("modal").hidden=false;
+  const ok=()=>{LS.set("np_aviso","2026-12");cerrarModal();setTimeout(()=>{try{if(!(cfg.nombre||"").trim()&&!LS.get("np_pidioNombre",false)){LS.set("np_pidioNombre",true);modalNombre(true)}}catch(e){}},200)};
+  $("avOk").onclick=ok;$("avVer").onclick=()=>{LS.set("np_aviso","2026-12");verAvisoLegal()}}
+setTimeout(()=>{try{if(!LS.get("np_aviso",false)&&$("modal").hidden)modalAviso()}catch(e){}},600);
 // ---- ¿Cuenta para el informe mensual? (nota) ----
 (function(){const gb=$("btnGuardar");if(!gb)return;const l=document.createElement("label");l.className="cu-chk";l.title="Desmárcalo si esta nota es una gestión que no va en el informe";
   l.innerHTML='<input type="checkbox" id="nnCuenta" checked>Incluir en el informe mensual';gb.before(l);gb.style.marginLeft="0";const b=$("nnCuenta");
