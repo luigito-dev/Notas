@@ -5014,6 +5014,22 @@ function pintarInfNueva(pan){const inc=$("nnCuenta").checked;const d=datos();d.i
   const pan=enlaceQueSuma(lbl,fila,p=>{p.innerHTML=queSumaHTML(datosAR(),$("arCuenta").checked)});
   const caja=$("modalCont");const re=()=>{if(pan&&pan.isConnected&&!pan.hidden)setTimeout(pan._pinta,30)};caja.addEventListener("change",re);caja.addEventListener("click",re);return r}})();
 
+// ===== Datos previos del estudiante: se llenan solos (Nueva nota y Atención rápida) =====
+function estConocido(nombre,num){const nm=normNom(nombre),nu=normNum(num);if(!nm&&!nu)return null;let rs=[];try{rs=expedientes()}catch(e){return null}
+  return rs.find(r=>nu&&normNum(r.numero)===nu)||rs.find(r=>nm&&normNom(r.nombre)===nm&&(!nu||!r.numero))||null}
+function datosPrevios(nombre,num){const r=estConocido(nombre,num);if(!r)return null;const inf=infoEstNota({id:"_",estudiante:r.nombre,numero:r.numero});const xi=expInfoDe(r.nombre,r.numero)||{};
+  return {nombre:r.nombre||"",numero:r.numero||"",prog:inf.prog||xi.prog||"",anio:inf.anio||xi.anio||"",correo:xi.correo||"",tel:xi.tel||""}}
+function llenarSiVacio(id,v,ev){const e=$(id);if(!e||!v||String(e.value||"").trim())return false;if(e.tagName==="SELECT"&&![...e.options].some(o=>o.value===v))return false;e.value=v;if(ev)e.dispatchEvent(new Event("change"));return true}
+(function(){let ult="";const llenar=()=>{const d=datosPrevios($("estudiante").value,$("numero").value);if(!d)return;const clave=d.nombre+"|"+d.numero;
+    let n=0;if(llenarSiVacio("estudiante",d.nombre))n++;if(llenarSiVacio("numero",d.numero))n++;if(llenarSiVacio("nnProg",d.prog,true))n++;if(llenarSiVacio("nnAnio",d.anio,true))n++;if(llenarSiVacio("nnCor",d.correo))n++;if(llenarSiVacio("nnTel",d.tel))n++;
+    if(n&&clave!==ult){ult=clave;toast("Se completaron los datos que ya tenías del estudiante")}try{actualizarPanel()}catch(e){}};
+  ["estudiante","numero"].forEach(i=>{$(i).addEventListener("change",()=>setTimeout(llenar,140));$(i).addEventListener("input",()=>{const v=$(i).value;if(i==="estudiante"?estConocido(v,""):(normNum(v).length>=4&&estConocido("",v)))setTimeout(llenar,140)})});
+  const l0=llenarListaEst;llenarListaEst=function(){const r=l0.apply(this,arguments);try{const ya=new Set(grupos().map(g=>normNom(g.nombre)));const extra=expedientes().filter(x=>x.nombre&&!ya.has(normNom(x.nombre)));
+    $("listaEst").insertAdjacentHTML("beforeend",extra.map(x=>`<option value="${esc(x.nombre)}">${x.numero?"ID "+esc(x.numero):""}</option>`).join(""))}catch(e){}return r};try{llenarListaEst()}catch(e){}})();
+(function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);if(!$("arNom"))return r;
+  const llenar=()=>{const d=datosPrevios($("arNom").value,$("arNum").value);if(!d)return;llenarSiVacio("arNom",d.nombre);llenarSiVacio("arNum",d.numero);llenarSiVacio("arProg",d.prog,true);llenarSiVacio("arAnio",d.anio,true)};
+  ["arNom","arNum"].forEach(i=>{$(i).addEventListener("change",()=>setTimeout(llenar,100));$(i).addEventListener("blur",()=>setTimeout(llenar,100));$(i).addEventListener("input",()=>{const v=$(i).value;if(i==="arNom"?estConocido(v,""):(normNum(v).length>=4&&estConocido("",v)))setTimeout(llenar,100)})});return r}})();
+
 // ===== Historial: editar iniciales y texto ahí mismo =====
 (function(){const ci=$("cfgIni");if(ci){ci.value=cfg.iniciales||"";ci.placeholder=inicialesDe(cfg.nombre)||"Ej. LM";ci.onchange=()=>{cfg.iniciales=ci.value.trim().toUpperCase();ci.value=cfg.iniciales;LS.set("np_cfg",cfg);toast("Iniciales guardadas")}}})();
 document.addEventListener("focusout",e=>{const c=e.target.closest&&e.target.closest("[data-hnf],[data-hni]");if(!c)return;const tr=c.closest("tr");if(e.relatedTarget&&tr.contains(e.relatedTarget))return;const t=tr.querySelector('[data-hed="nuevo"]');if(t)histNuevaNota(t)});
