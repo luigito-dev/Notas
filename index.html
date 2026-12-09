@@ -347,8 +347,8 @@ body.nota-amp{overflow:hidden}
 #blqNota.amp #hojaNota .editor{min-height:60vh;font-size:16.5px}
 @media(max-width:760px){body.escribiendo .lado{display:none!important}body.escribiendo .app{padding-bottom:0!important}}
 textarea{transition:height .12s ease}
-.adj-item{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 8px}.adj-item .adj-chip{align-self:flex-start;max-width:100%}.adj-item .adj-chip .tam{white-space:nowrap}
-.adj-desc{width:100%;min-height:38px;padding:7px 10px!important;font-size:14px!important;line-height:1.45!important;border:1px solid #DDE3EC!important;border-radius:8px!important;background:#fff;resize:none;overflow:hidden}
+.adj-item{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 8px}.adj-item .adj-chip{align-self:flex-start;max-width:100%}.adj-item .adj-chip{flex-wrap:wrap;row-gap:2px}.adj-item .adj-chip a,.adj-item .adj-chip>span:not(.ext):not(.tam){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.adj-desc-uno{margin-top:10px;display:block}.adj-desc{width:100%;min-height:38px;padding:7px 10px!important;font-size:14px!important;line-height:1.45!important;border:1px solid #DDE3EC!important;border-radius:8px!important;background:#fff;resize:none;overflow:hidden}
 .adj-desc:focus{border-color:#0B4DA2!important;outline:none;box-shadow:0 0 0 3px rgba(11,77,162,.12)}
 .ar-fila .ar-desc{flex:1 1 100%;margin:2px 0 0 56px;width:calc(100% - 56px)}@media(max-width:560px){.ar-fila .ar-desc{margin-left:0;width:100%}}
 .aviso{background:var(--tinte);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
@@ -2966,9 +2966,10 @@ function extDe(n){const m=/\.([a-z0-9]{1,4})$/i.exec(n||"");return m?m[1].toUppe
 async function renderAdjEditor(){
   const el=$("adjLista");const fijos=notaActualId?await adjDeNota(notaActualId):[];
   const filas=[];
-  for(const r of fijos){const m=await adjMeta(r);if(!m)continue;filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-adjbajar="${esc(r.id)}" title="Descargar">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span><button data-adjquitar="${esc(r.id)}" aria-label="Quitar ${esc(m.nombre)}">×</button></span><textarea class="adj-desc" rows="1" data-adjdesc="${esc(r.id)}" aria-label="Descripción de ${esc(m.nombre)}">${esc(m.desc||"")}</textarea></div>`)}
-  ADJ.tmp.forEach((f,i)=>filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(f.name))}</span><span>${esc(f.name)}</span><span class="tam">${tamTxt(f.size)} · se guarda con la nota</span><button data-adjtmp="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span><textarea class="adj-desc" rows="1" data-adjtmpdesc="${i}" aria-label="Descripción de ${esc(f.name)}">${esc(f._desc||"")}</textarea></div>`));
-  el.innerHTML=filas.join("")||'<span class="hint" style="margin:0">Ninguno</span>';
+  for(const r of fijos){const m=await adjMeta(r);if(!m)continue;filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-adjbajar="${esc(r.id)}" title="Descargar">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span><button data-adjquitar="${esc(r.id)}" aria-label="Quitar ${esc(m.nombre)}">×</button></span></div>`)}
+  ADJ.tmp.forEach((f,i)=>filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(f.name))}</span><span>${esc(f.name)}</span><span class="tam">${tamTxt(f.size)} · se guarda con la nota</span><button data-adjtmp="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span></div>`));
+  if(notaActualId&&ADJ._descFor!==notaActualId){const nn=LS.get("np_notas",[]).find(x=>x.id===notaActualId);if(nn){ADJ.desc=nn.adjDesc||"";ADJ._descFor=notaActualId}}
+  el.innerHTML=(filas.join("")+(filas.length?`<textarea class="adj-desc adj-desc-uno" rows="2" id="adjDescNota" aria-label="Sobre los documentos adjuntos">${esc(ADJ.desc||"")}</textarea>`:""))||'<span class="hint" style="margin:0">Ninguno</span>';
   const cj=$("adjCaja");if(cj)cj.hidden=!filas.length;
 }
 async function agregarAdjuntos(files){
@@ -4519,7 +4520,7 @@ async function docsExpediente(g){const cl=new Set();cl.add("xpd:"+(normNum(g.num
 const ICO_CARP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>';
 function extEt(m){return /^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)||/\.pdf$/i.test(m.nombre)?"PDF":/word|\.docx?$/i.test(m.tipo+m.nombre)?"WORD":(extDe(m.nombre)||"ARCH").toUpperCase().slice(0,4)}
 function filaArchivo(f,opc){const m=f.m;return `<div class="ar-fila"><span class="ar-ext">${esc(extEt(m))}</span><div class="ar-nom" data-vsver="${esc(f.r.id)}"><b title="${esc(m.nombre)}">${esc(m.nombre)}</b><span>${[m.fecha?fechaCorta(String(m.fecha).slice(0,10)):"",tamTxt(m.tam),f.origen].filter(Boolean).map(esc).join(" · ")}</span></div>
-  <div class="ar-acc"><button type="button" class="ar-b" data-vsver="${esc(f.r.id)}">Ver</button><button type="button" class="ar-b" data-expbajar="${esc(f.r.id)}">Descargar</button>${f.nota&&(!opc||!opc.sinNota)?`<button type="button" class="ar-b" data-arnota="${esc(f.nota)}">Nota</button>`:""}${f.propio?`<button type="button" class="ar-b ar-rojo" data-arborrar="${esc(f.r.id)}">Borrar</button>`:""}</div><textarea class="adj-desc ar-desc" rows="1" data-adjdesc="${esc(f.r.id)}" aria-label="Descripción de ${esc(m.nombre)}">${esc(m.desc||"")}</textarea></div>`}
+  <div class="ar-acc"><button type="button" class="ar-b" data-vsver="${esc(f.r.id)}">Ver</button><button type="button" class="ar-b" data-expbajar="${esc(f.r.id)}">Descargar</button>${f.nota&&(!opc||!opc.sinNota)?`<button type="button" class="ar-b" data-arnota="${esc(f.nota)}">Nota</button>`:""}${f.propio?`<button type="button" class="ar-b ar-rojo" data-arborrar="${esc(f.r.id)}">Borrar</button>`:""}</div></div>`}
 let CARP_ACT=null;
 renderArchivos=async function(){
   const el=$("listaArchivos");if(!el)return;const cs=await carpetasArchivos();
@@ -4534,7 +4535,7 @@ function pintarCarpetaArch(c){const el=$("listaArchivos");const g=c.g;
   el.innerHTML=`<button type="button" class="ver-volver" id="arVolver" style="margin:0 0 8px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Carpetas</button>
    <div class="ar-cab"><span class="ar-ic">${ICO_CARP}</span><div style="flex:1;min-width:0"><b class="ar-tit">${esc(c.nombre)}</b><span class="hint" style="margin:0">${c.files.length} ${c.files.length===1?"archivo":"archivos"}${c.num?" · ID "+esc(c.num):""}</span></div></div>
    <div class="ehr-tools carp-tools">${c.k!=="__sin"?'<button type="button" class="ehr-b prim" id="arSubir">+ Subir archivos</button>':""}${g?'<button type="button" class="ehr-b" id="arExp">Ver expediente</button>':""}</div>
-   <div class="ar-lista">${c.files.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Carpeta vacía. Toca <b>+ Subir archivos</b> para añadir documentos o fotos.</div>'}</div>`;
+   <div class="ar-lista">${c.files.map(f=>filaArchivo(f)).join("")||'<div class="vacío">Carpeta vacía. Toca <b>+ Subir archivos</b> para añadir documentos o fotos.</div>'}</div>${c.files.length?`<textarea class="adj-desc adj-desc-uno" rows="2" data-carpdesc="${esc(c.k)}" aria-label="Sobre los archivos de esta carpeta">${esc((carpetasReg().find(x=>x.k===c.k)||{}).desc||"")}</textarea>`:""}`;
   $("arVolver").onclick=()=>{CARP_ACT=null;renderArchivos()};
   if($("arSubir"))$("arSubir").onclick=()=>subirACarpeta(c.k);
   if($("arExp"))$("arExp").onclick=()=>{irTab("carpetas");abrirCarpeta(g.id)};
@@ -5014,7 +5015,7 @@ abrirCarpeta=function(gid,tab){
 async function pintarDocsExpR(r){const g=r.g||{numero:r.numero,nombre:r.nombre,notas:[],nums:new Set(normNum(r.numero)?[normNum(r.numero)]:[]),noms:new Set(normNom(r.nombre)?[normNom(r.nombre)]:[])};
   const fs=await docsExpediente(g);const box=$("xpDocs");if(!box)return;if($("xpNDocs"))$("xpNDocs").textContent=fs.length;
   const sub=fs.filter(f=>f.propio),dn=fs.filter(f=>!f.propio);
-  box.innerHTML=(sub.length?`<h4 class="xd-h">Subidos al expediente (${sub.length})</h4><div class="ar-lista">${sub.map(f=>filaArchivo(f)).join("")}</div>`:"")+(dn.length?`<h4 class="xd-h" style="margin-top:14px">Adjuntos de notas (${dn.length})</h4><div class="ar-lista">${dn.map(f=>filaArchivo(f)).join("")}</div>`:"")+(!fs.length?'<div class="vacío">Todavía no hay documentos en su expediente.</div>':"")}
+  box.innerHTML=(sub.length?`<h4 class="xd-h">Subidos al expediente (${sub.length})</h4><div class="ar-lista">${sub.map(f=>filaArchivo(f)).join("")}</div>`:"")+(dn.length?`<h4 class="xd-h" style="margin-top:14px">Adjuntos de notas (${dn.length})</h4><div class="ar-lista">${dn.map(f=>filaArchivo(f)).join("")}</div>`:"")+(!fs.length?'<div class="vacío">Todavía no hay documentos en su expediente.</div>':`<textarea class="adj-desc adj-desc-uno" rows="2" data-xpdesc="${esc(r.id)}" aria-label="Sobre los documentos del expediente">${esc((expInfoDe(r.nombre,r.numero)||{}).docsDesc||"")}</textarea>`)}
 pintarDocsExp=function(g){const r=expedientes().find(x=>x.id===(g&&g.id));if(r)pintarDocsExpR(r)};
 $("carpDetalle").addEventListener("click",e=>{const v=e.target.closest("[data-ver]");if(v&&!e.target.closest("button,a")){verNota(v.dataset.ver)}});
 
@@ -5211,13 +5212,13 @@ document.addEventListener("focusin",e=>{if(e.target.tagName==="TEXTAREA")autoAlt
 document.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll("#modal textarea,.tab.act textarea").forEach(autoAlto),60));
 (function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);setTimeout(()=>document.querySelectorAll("#modal textarea").forEach(autoAlto),80);return r}})();
 
-// ===== Descripción libre de cada archivo adjunto =====
-async function adjSetDesc(id,txt){const st=await adjStore("readonly");const r=await idbReq(st.get(id));if(!r)return;
-  if(r.cifrado){if(!CIFRA.clave)return;const m=await descifrarObj(CIFRA.clave,r.meta);m.desc=txt;r.meta=await cifrarObj(CIFRA.clave,m)}else{r.meta={...r.meta,desc:txt}}await adjPut(r)}
-(function(){const tm={};document.addEventListener("input",e=>{const t=e.target;if(!t.classList||!t.classList.contains("adj-desc"))return;
-  if(t.dataset.adjtmpdesc!==undefined){const f=ADJ.tmp[+t.dataset.adjtmpdesc];if(f)f._desc=t.value;return}
-  const id=t.dataset.adjdesc;if(!id)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>adjSetDesc(id,t.value.trim()).catch(()=>{}),500)});
-  document.addEventListener("focusout",e=>{const t=e.target;if(t.classList&&t.classList.contains("adj-desc")&&t.dataset.adjdesc){clearTimeout(tm[t.dataset.adjdesc]);adjSetDesc(t.dataset.adjdesc,t.value.trim()).catch(()=>{})}})})();
+// ===== Un espacio para escribir sobre los archivos (nota, expediente y carpeta) =====
+(function(){const d0=datos;datos=function(){const d=d0.apply(this,arguments);d.adjDesc=ADJ.desc||"";return d};
+  const l0=limpiarSinPreguntar;limpiarSinPreguntar=function(){ADJ.desc="";ADJ._descFor=null;return l0.apply(this,arguments)}})();
+(function(){let tN,tX,tC;document.addEventListener("input",e=>{const t=e.target;
+  if(t.id==="adjDescNota"){ADJ.desc=t.value;if(notaActualId){clearTimeout(tN);tN=setTimeout(()=>{const ns=LS.get("np_notas",[]);const n=ns.find(x=>x.id===notaActualId);if(n){n.adjDesc=t.value.trim();LS.set("np_notas",ns)}},500)}return}
+  if(t.dataset&&t.dataset.xpdesc){clearTimeout(tX);tX=setTimeout(()=>{const r=expedientes().find(x=>x.id===t.dataset.xpdesc);if(r)expInfoGuardar(r,{docsDesc:t.value.trim()})},500);return}
+  if(t.dataset&&t.dataset.carpdesc){clearTimeout(tC);tC=setTimeout(()=>{const k=t.dataset.carpdesc;const l=carpetasReg();let c=l.find(x=>x.k===k);if(!c){c={k};l.push(c)}c.desc=t.value.trim();LS.set("np_carpetas",l)},500)}})})();
 // ===== Historial: editar iniciales y texto ahí mismo =====
 (function(){const ci=$("cfgIni");if(ci){ci.value=cfg.iniciales||"";ci.placeholder=inicialesDe(cfg.nombre)||"Ej. LM";ci.onchange=()=>{cfg.iniciales=ci.value.trim().toUpperCase();ci.value=cfg.iniciales;LS.set("np_cfg",cfg);toast("Iniciales guardadas")}}})();
 document.addEventListener("focusout",e=>{const c=e.target.closest&&e.target.closest("[data-hnf],[data-hni]");if(!c)return;const tr=c.closest("tr");if(e.relatedTarget&&tr.contains(e.relatedTarget))return;const t=tr.querySelector('[data-hed="nuevo"]');if(t)histNuevaNota(t)});
