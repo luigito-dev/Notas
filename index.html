@@ -346,6 +346,7 @@ body.nota-amp{overflow:hidden}
 #blqNota.amp .doc-e>*:not(.cuerpo){display:none!important}
 #blqNota.amp #hojaNota .editor{min-height:60vh;font-size:16.5px}
 @media(max-width:760px){body.escribiendo .lado{display:none!important}body.escribiendo .app{padding-bottom:0!important}}
+textarea{transition:height .12s ease}
 .aviso{background:var(--tinte);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
 .archivo-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .archivo-fila:first-child{border-top:0}
@@ -5196,6 +5197,14 @@ function caretVisible(){try{const sel=getSelection();if(!sel.rangeCount)return;c
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&blq.classList.contains("amp"))ampliarNota(false)});
   if(typeof atras==="function"){const a0=atras;atras=function(){if(blq.classList.contains("amp")){ampliarNota(false);return true}return a0.apply(this,arguments)}}
   if(typeof irTab==="function"){const i0=irTab;irTab=function(){if(blq.classList.contains("amp"))ampliarNota(false);return i0.apply(this,arguments)}}})();
+
+// ===== Cuadros de texto que crecen solos con el contenido =====
+function autoAlto(t){if(!t||t.tagName!=="TEXTAREA"||t.offsetParent===null)return;const max=Math.max(160,Math.round((window.visualViewport?visualViewport.height:innerHeight)*0.6));
+  t.style.height="auto";const h=Math.min(t.scrollHeight+2,max);t.style.height=h+"px";t.style.overflowY=t.scrollHeight+2>max?"auto":"hidden"}
+document.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")autoAlto(e.target)});
+document.addEventListener("focusin",e=>{if(e.target.tagName==="TEXTAREA")autoAlto(e.target)});
+document.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll("#modal textarea,.tab.act textarea").forEach(autoAlto),60));
+(function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);setTimeout(()=>document.querySelectorAll("#modal textarea").forEach(autoAlto),80);return r}})();
 // ===== Historial: editar iniciales y texto ahí mismo =====
 (function(){const ci=$("cfgIni");if(ci){ci.value=cfg.iniciales||"";ci.placeholder=inicialesDe(cfg.nombre)||"Ej. LM";ci.onchange=()=>{cfg.iniciales=ci.value.trim().toUpperCase();ci.value=cfg.iniciales;LS.set("np_cfg",cfg);toast("Iniciales guardadas")}}})();
 document.addEventListener("focusout",e=>{const c=e.target.closest&&e.target.closest("[data-hnf],[data-hni]");if(!c)return;const tr=c.closest("tr");if(e.relatedTarget&&tr.contains(e.relatedTarget))return;const t=tr.querySelector('[data-hed="nuevo"]');if(t)histNuevaNota(t)});
