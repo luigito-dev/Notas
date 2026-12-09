@@ -1724,6 +1724,7 @@ const TIPOS = [
   {id:"seguimiento", label:"Seguimiento", motivo:"dar seguimiento a gestiones previas", cierre:""},
   {id:"atleta", label:"Estudiante-atleta / elegibilidad", motivo:"revisar su estatus académico como estudiante-atleta", cierre:"Se le orientó sobre los requisitos académicos para mantener su elegibilidad."},
   {id:"documentos", label:"Documentos / certificaciones", motivo:"gestionar documentos o certificaciones", cierre:""},
+  {id:"excusa", label:"Excusa / justificación de ausencias", motivo:"presentar una excusa para justificar sus ausencias", cierre:"Se le orientó a comunicarse con sus profesores para coordinar la reposición del trabajo pendiente."},
   {id:"otro", label:"Otro (especificar)", motivo:"", cierre:""},
   {id:"general", label:"Atención al estudiante", motivo:"", cierre:"", oculto:true}
 ];
@@ -1733,7 +1734,7 @@ const DETECTAR = [
   ["probatoria",/probatoria|progreso academico|suspension|apelacion/],["cambio",/cambio de (concentracion|programa|carrera)/],
   ["atleta",/atleta|elegibilidad|deport/],["matricula",/matricul/],["plan",/degree audit|plan de estudio|cursos pendientes|graduacion|auditoria/],
   ["incidente",/incidente|altercado|queja|situacion ocurrida/],["personal",/ansiedad|estres|emocional|personal|duelo|bienestar|familiar/],
-  ["documentos",/certificacion|carta|documento|transcripcion/],["seguimiento",/^seguimiento/],["referido",/^referid/]
+  ["excusa",/excusa|justificar (sus |las )?ausencias|justificacion de ausencia/],["documentos",/certificacion|carta|documento|transcripcion/],["seguimiento",/^seguimiento/],["referido",/^referid/]
 ];
 function detectarTipo(nota){const t=sinAcento(nota).trim();let mejor=null,pos=1e9;for(const[id,re]of DETECTAR){const m=t.match(re);if(m&&m.index<pos){pos=m.index;mejor=id}}return mejor||"general"}
 const RE_ACUERDO=/^(seguimiento|proxima|próxima|cita|traera|traerá|volvera|volverá|regresara|regresará|enviara|enviará|pendiente|acuerdo|se acordo|se acordó|acordamos|quedo en|quedó en|debe )/i;
