@@ -347,6 +347,10 @@ body.nota-amp{overflow:hidden}
 #blqNota.amp #hojaNota .editor{min-height:60vh;font-size:16.5px}
 @media(max-width:760px){body.escribiendo .lado{display:none!important}body.escribiendo .app{padding-bottom:0!important}}
 textarea{transition:height .12s ease}
+.adj-item{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 8px}.adj-item .adj-chip{align-self:flex-start;max-width:100%}.adj-item .adj-chip .tam{white-space:nowrap}
+.adj-desc{width:100%;min-height:38px;padding:7px 10px!important;font-size:14px!important;line-height:1.45!important;border:1px solid #DDE3EC!important;border-radius:8px!important;background:#fff;resize:none;overflow:hidden}
+.adj-desc:focus{border-color:#0B4DA2!important;outline:none;box-shadow:0 0 0 3px rgba(11,77,162,.12)}
+.ar-fila .ar-desc{flex:1 1 100%;margin:2px 0 0 56px;width:calc(100% - 56px)}@media(max-width:560px){.ar-fila .ar-desc{margin-left:0;width:100%}}
 .aviso{background:var(--tinte);border-radius:12px;padding:10px 14px;font-size:13px;margin-top:12px}
 .archivo-fila{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .archivo-fila:first-child{border-top:0}
@@ -2940,7 +2944,7 @@ async function adjBorrar(id){return idbReq((await adjStore("readwrite")).delete(
 async function cifrarBytes(clave,buf){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:b64(iv),d:await crypto.subtle.encrypt({name:"AES-GCM",iv},clave,buf)}}
 async function descifrarBytes(clave,o){return crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(o.iv)},clave,o.d)}
 async function adjGuardar(file,notaId){
-  const buf=await file.arrayBuffer();const meta={nombre:file.name,tipo:file.type||"application/octet-stream",tam:file.size,fecha:new Date().toISOString()};
+  const buf=await file.arrayBuffer();const meta={nombre:file.name,tipo:file.type||"application/octet-stream",tam:file.size,fecha:new Date().toISOString(),desc:file._desc||""};
   const id="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   if(CIFRA.activa&&CIFRA.clave)await adjPut({id,notaId,cifrado:true,meta:await cifrarObj(CIFRA.clave,meta),datos:await cifrarBytes(CIFRA.clave,buf)});
   else await adjPut({id,notaId,cifrado:false,meta,datos:buf});
@@ -2962,8 +2966,8 @@ function extDe(n){const m=/\.([a-z0-9]{1,4})$/i.exec(n||"");return m?m[1].toUppe
 async function renderAdjEditor(){
   const el=$("adjLista");const fijos=notaActualId?await adjDeNota(notaActualId):[];
   const filas=[];
-  for(const r of fijos){const m=await adjMeta(r);if(!m)continue;filas.push(`<span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-adjbajar="${esc(r.id)}" title="Descargar">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span><button data-adjquitar="${esc(r.id)}" aria-label="Quitar ${esc(m.nombre)}">×</button></span>`)}
-  ADJ.tmp.forEach((f,i)=>filas.push(`<span class="adj-chip"><span class="ext">${esc(extDe(f.name))}</span><span>${esc(f.name)}</span><span class="tam">${tamTxt(f.size)} · se guarda con la nota</span><button data-adjtmp="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span>`));
+  for(const r of fijos){const m=await adjMeta(r);if(!m)continue;filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(m.nombre))}</span><a href="#" data-adjbajar="${esc(r.id)}" title="Descargar">${esc(m.nombre)}</a><span class="tam">${tamTxt(m.tam)}</span><button data-adjquitar="${esc(r.id)}" aria-label="Quitar ${esc(m.nombre)}">×</button></span><textarea class="adj-desc" rows="1" data-adjdesc="${esc(r.id)}" aria-label="Descripción de ${esc(m.nombre)}">${esc(m.desc||"")}</textarea></div>`)}
+  ADJ.tmp.forEach((f,i)=>filas.push(`<div class="adj-item"><span class="adj-chip"><span class="ext">${esc(extDe(f.name))}</span><span>${esc(f.name)}</span><span class="tam">${tamTxt(f.size)} · se guarda con la nota</span><button data-adjtmp="${i}" aria-label="Quitar ${esc(f.name)}">×</button></span><textarea class="adj-desc" rows="1" data-adjtmpdesc="${i}" aria-label="Descripción de ${esc(f.name)}">${esc(f._desc||"")}</textarea></div>`));
   el.innerHTML=filas.join("")||'<span class="hint" style="margin:0">Ninguno</span>';
   const cj=$("adjCaja");if(cj)cj.hidden=!filas.length;
 }
@@ -4515,7 +4519,7 @@ async function docsExpediente(g){const cl=new Set();cl.add("xpd:"+(normNum(g.num
 const ICO_CARP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M2 6.5A2.5 2.5 0 0 1 4.5 4h5l2 2.5h8A2.5 2.5 0 0 1 22 9v9.5a2.5 2.5 0 0 1-2.5 2.5h-15A2.5 2.5 0 0 1 2 18.5z"/></svg>';
 function extEt(m){return /^image\//.test(m.tipo)?"FOTO":/pdf/i.test(m.tipo)||/\.pdf$/i.test(m.nombre)?"PDF":/word|\.docx?$/i.test(m.tipo+m.nombre)?"WORD":(extDe(m.nombre)||"ARCH").toUpperCase().slice(0,4)}
 function filaArchivo(f,opc){const m=f.m;return `<div class="ar-fila"><span class="ar-ext">${esc(extEt(m))}</span><div class="ar-nom" data-vsver="${esc(f.r.id)}"><b title="${esc(m.nombre)}">${esc(m.nombre)}</b><span>${[m.fecha?fechaCorta(String(m.fecha).slice(0,10)):"",tamTxt(m.tam),f.origen].filter(Boolean).map(esc).join(" · ")}</span></div>
-  <div class="ar-acc"><button type="button" class="ar-b" data-vsver="${esc(f.r.id)}">Ver</button><button type="button" class="ar-b" data-expbajar="${esc(f.r.id)}">Descargar</button>${f.nota&&(!opc||!opc.sinNota)?`<button type="button" class="ar-b" data-arnota="${esc(f.nota)}">Nota</button>`:""}${f.propio?`<button type="button" class="ar-b ar-rojo" data-arborrar="${esc(f.r.id)}">Borrar</button>`:""}</div></div>`}
+  <div class="ar-acc"><button type="button" class="ar-b" data-vsver="${esc(f.r.id)}">Ver</button><button type="button" class="ar-b" data-expbajar="${esc(f.r.id)}">Descargar</button>${f.nota&&(!opc||!opc.sinNota)?`<button type="button" class="ar-b" data-arnota="${esc(f.nota)}">Nota</button>`:""}${f.propio?`<button type="button" class="ar-b ar-rojo" data-arborrar="${esc(f.r.id)}">Borrar</button>`:""}</div><textarea class="adj-desc ar-desc" rows="1" data-adjdesc="${esc(f.r.id)}" aria-label="Descripción de ${esc(m.nombre)}">${esc(m.desc||"")}</textarea></div>`}
 let CARP_ACT=null;
 renderArchivos=async function(){
   const el=$("listaArchivos");if(!el)return;const cs=await carpetasArchivos();
@@ -5206,6 +5210,14 @@ document.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")autoAlto(
 document.addEventListener("focusin",e=>{if(e.target.tagName==="TEXTAREA")autoAlto(e.target)});
 document.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll("#modal textarea,.tab.act textarea").forEach(autoAlto),60));
 (function(){const m0=modalRapida;modalRapida=function(){const r=m0.apply(this,arguments);setTimeout(()=>document.querySelectorAll("#modal textarea").forEach(autoAlto),80);return r}})();
+
+// ===== Descripción libre de cada archivo adjunto =====
+async function adjSetDesc(id,txt){const st=await adjStore("readonly");const r=await idbReq(st.get(id));if(!r)return;
+  if(r.cifrado){if(!CIFRA.clave)return;const m=await descifrarObj(CIFRA.clave,r.meta);m.desc=txt;r.meta=await cifrarObj(CIFRA.clave,m)}else{r.meta={...r.meta,desc:txt}}await adjPut(r)}
+(function(){const tm={};document.addEventListener("input",e=>{const t=e.target;if(!t.classList||!t.classList.contains("adj-desc"))return;
+  if(t.dataset.adjtmpdesc!==undefined){const f=ADJ.tmp[+t.dataset.adjtmpdesc];if(f)f._desc=t.value;return}
+  const id=t.dataset.adjdesc;if(!id)return;clearTimeout(tm[id]);tm[id]=setTimeout(()=>adjSetDesc(id,t.value.trim()).catch(()=>{}),500)});
+  document.addEventListener("focusout",e=>{const t=e.target;if(t.classList&&t.classList.contains("adj-desc")&&t.dataset.adjdesc){clearTimeout(tm[t.dataset.adjdesc]);adjSetDesc(t.dataset.adjdesc,t.value.trim()).catch(()=>{})}})})();
 // ===== Historial: editar iniciales y texto ahí mismo =====
 (function(){const ci=$("cfgIni");if(ci){ci.value=cfg.iniciales||"";ci.placeholder=inicialesDe(cfg.nombre)||"Ej. LM";ci.onchange=()=>{cfg.iniciales=ci.value.trim().toUpperCase();ci.value=cfg.iniciales;LS.set("np_cfg",cfg);toast("Iniciales guardadas")}}})();
 document.addEventListener("focusout",e=>{const c=e.target.closest&&e.target.closest("[data-hnf],[data-hni]");if(!c)return;const tr=c.closest("tr");if(e.relatedTarget&&tr.contains(e.relatedTarget))return;const t=tr.querySelector('[data-hed="nuevo"]');if(t)histNuevaNota(t)});
