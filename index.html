@@ -4363,7 +4363,7 @@ async function plantillaNotasWord(est,num,notas){
   const ini=cfg.iniciales||inicialesDe(cfg.nombre);
   const nuevas=orden.map(n=>{const txt=String(n.cuerpo||"").split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean);
     const ad=(n.adendas||[]).map(a=>"Adenda ("+fechaDMA(String(a.fecha).slice(0,10))+"): "+a.texto);
-    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celda(anchos[0]||1615,par(fechaDMA(n.fecha)))}${celda(anchos[1]||2070,par(n.ini||ini))}${celda(anchos[2]||5665,(txt.concat(ad).map(t=>par(t)).join("")||par("")))}</w:tr>`}).join("");
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${celda(anchos[0]||1615,par(fechaDMA(n.fecha)))}${celda(anchos[1]||2070,par(n.ini||ini))}${celda(anchos[2]||5665,((n.curso?["Curso: "+n.curso]:[]).concat(txt,ad).map(t=>par(t)).join("")||par("")))}</w:tr>`}).join("");
   const relleno=Array.from({length:Math.max(3,12-orden.length)},()=>vacia).join("");
   tbl=tbl.replace(/<w:tr[ >][\s\S]*<\/w:tr>/,cab+nuevas+relleno);
   x=x.slice(0,ti)+tbl+x.slice(tf);zip.file("word/document.xml",x);
@@ -4380,7 +4380,7 @@ function htmlHistorialPlantilla(nombre,num,notas,ed){
   const F="font-family:Aptos,Calibri,Arial,Helvetica,sans-serif";
   const filas=orden.map(n=>{const cu=String(n.cuerpo||"").split(/\n\s*\n|\n/).map(s=>s.trim()).filter(Boolean),ad=(n.adendas||[]).map(a=>"Adenda ("+fechaDMA(String(a.fecha).slice(0,10))+"): "+a.texto);
     const iniC=ed?`<span data-hed="ini" data-id="${esc(n.id)}" contenteditable="true" spellcheck="false">${esc(n.ini||ini)}</span>`:esc(n.ini||ini);
-    const txC=ed?`<div data-hed="tx" data-id="${esc(n.id)}" contenteditable="true">${cu.map(esc).join("<br>")}</div>`+(ad.length?`<div>${ad.map(esc).join("<br>")}</div>`:""):cu.concat(ad).map(esc).join("<br>");
+    const cuC=n.curso?`<div style="font-weight:700">Curso: ${esc(n.curso)}</div>`:"";const txC=cuC+(ed?`<div data-hed="tx" data-id="${esc(n.id)}" contenteditable="true">${cu.map(esc).join("<br>")}</div>`+(ad.length?`<div>${ad.map(esc).join("<br>")}</div>`:""):cu.concat(ad).map(esc).join("<br>"));
     return `<tr><td style="border:1px solid #000;padding:4px 6px;vertical-align:top;white-space:nowrap">${fechaDMA(n.fecha)}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${iniC}</td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top">${txC}</td></tr>`}).join("");
   const nVac=Math.max(2,8-orden.length);const ref=orden.length?orden[orden.length-1].id:"";
   const filaNueva=ed&&ref?`<tr class="h-nueva"><td style="border:1px solid #000;padding:4px 6px;vertical-align:top;white-space:nowrap"><div data-hnf contenteditable="true" spellcheck="false" inputmode="numeric"></div></td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top"><div data-hni contenteditable="true" spellcheck="false"></div></td><td style="border:1px solid #000;padding:4px 6px;vertical-align:top"><div data-hed="nuevo" data-ref="${esc(ref)}" contenteditable="true"></div></td></tr>`:"";
@@ -4803,7 +4803,7 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
    <div class="ds-2"><div><label for="arProg">Programa</label><select id="arProg"><option value="">Escoger programa…</option>${PROG_INF.map(([e,l])=>`<optgroup label="${esc(e)}">${l.map(([,n])=>`<option value="${esc(n)}">${esc(progLargo(n))}</option>`).join("")}</optgroup>`).join("")}</select></div><div><label for="arAnio">Año de estudio</label><select id="arAnio"><option value="">Escoger año…</option>${ANIOS_INF.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join("")}</select></div></div>
    <label>Servicios</label><div class="pg-acc sv-acc" id="arServ">${accServ()}</div>
    <label>Acomodo razonable</label><div class="sv-fila" id="arAcomC"><button type="button" class="sv-chip" data-ac="acomodo" aria-pressed="false">Coordinación</button><span class="ac-sep" aria-hidden="true"></span><span class="ac-lab">Categoría:</span><button type="button" class="sv-chip" data-ac="fisico" aria-pressed="false">Físico</button><button type="button" class="sv-chip" data-ac="emocional" aria-pressed="false">Emocional</button><button type="button" class="sv-chip" data-ac="pea" aria-pressed="false">PEA</button></div>
-   <label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select>
+   <div class="ds-2"><div><label for="arMod">Modalidad</label><select id="arMod">${mods.map(([v,t])=>opt(v,t)).join("")}</select></div><div><label for="arCurso">Curso <span class="hint" style="display:inline;margin:0">(opcional)</span></label><input id="arCurso" list="listaCursos" autocomplete="off" placeholder="Ej. MATH 0102"></div></div>
    <div class="ar-txtcab"><label for="arTxt">Nota breve <span class="hint" style="display:inline;margin:0">(opcional)</span></label><span class="ar-txtacc"><button type="button" class="fe-link" id="arFrases">Frases</button><button type="button" class="fe-link" id="arCorr">Corregir ortografía</button></span></div><div id="arFrasesPop" class="frases-pop ar-fp" hidden></div><textarea id="arTxt" rows="3" placeholder="Ej. Se orientó sobre el proceso de baja y se le envió el formulario."></textarea><div class="hint" style="margin:4px 0 0">Si escribes algo, también se guarda en <b>Mis Notas</b> como gestión realizada.</div>
    <div class="btns ar-btns"><label class="cu-chk" title="Desmárcalo si fue una gestión que no va en el informe"><input type="checkbox" id="arCuenta" checked>Incluir en el informe mensual</label><button type="button" class="btn" id="arOk">Guardar</button><button type="button" class="btn sec" onclick="cerrarModal()">Cancelar</button></div>`;
   $("modal").hidden=false;setTimeout(()=>$("arNom").focus(),50);
@@ -4822,7 +4822,7 @@ function modalRapida(){const ahora=new Date();const opt=(v,t)=>`<option value="$
   $("arAcomC").onclick=e=>{const b=e.target.closest(".sv-chip");if(!b)return;b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true")};
   $("arOk").onclick=()=>{const sl=chipsSel($("arServ"));const acs=[...$("arAcomC").querySelectorAll('.sv-chip[aria-pressed="true"]')].map(b=>b.dataset.ac);if(acs.includes("acomodo"))sl.push("acomodo");const cats=acs.filter(x=>x!=="acomodo");
     if(!sl.length&&!cats.length){toast("Marca al menos un servicio o algo de acomodo");return}
-    const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:sl.join(","),catAcom:cats.join(","),noInforme:!$("arCuenta").checked,progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,creado:new Date().toISOString()};
+    const b={id:"b"+Date.now().toString(36),fecha:$("arFecha").value||isoDe(new Date()),hora:$("arHora").value,estudiante:nombrePropio($("arNom").value.trim()),numero:$("arNum").value.trim(),servInf:sl.join(","),catAcom:cats.join(","),noInforme:!$("arCuenta").checked,progInf:$("arProg").value,anioEst:$("arAnio").value,modalidad:$("arMod").value,curso:($("arCurso").value||"").trim().toUpperCase(),creado:new Date().toISOString()};
     const txt=$("arTxt").value.trim();let nn=null;if(txt){nn=notaDeBreve(b,txt);b.notaId=nn.id}
     const l=LS.get("np_breves",[]);l.push(b);if(!LS.set("np_breves",l)){toast("No se pudo guardar");return}
     if(nn){const ns=LS.get("np_notas",[]);ns.unshift(nn);LS.set("np_notas",ns);try{render();llenarListaEst()}catch(e){}}
@@ -4837,7 +4837,7 @@ function notaDeBreve(b,txt){try{txt=corregirTexto(txt).trim()||txt}catch(e){}con
   let t=txt.replace(/\s+$/,"");if(!/[.!?]$/.test(t))t+=".";
   return {id:"r"+Date.now().toString(36),fecha:b.fecha,hora:b.hora,modalidad:b.modalidad,estudiante:b.estudiante,numero:b.numero,programa:b.progInf||"",
     tipoId:"rapida",tipoLabel:"Atención rápida",titulo:tit,nota:txt,cuerpo:t.charAt(0).toUpperCase()+t.slice(1),
-    progInf:b.progInf,anioEst:b.anioEst,servInf:b.servInf,catAcom:b.catAcom,deBreve:b.id,noInforme:!!b.noInforme,creado:new Date().toISOString()}}
+    progInf:b.progInf,anioEst:b.anioEst,servInf:b.servInf,catAcom:b.catAcom,curso:b.curso||"",deBreve:b.id,noInforme:!!b.noInforme,creado:new Date().toISOString()}}
 $("tRapida").addEventListener("click",()=>modalRapida());
 // En Resumen: lista plegable de atenciones rápidas del mes
 (function(){const r0=renderResumenMes;renderResumenMes=function(){const r=r0.apply(this,arguments);try{pintarBreves()}catch(e){console.error(e)}return r}})();
